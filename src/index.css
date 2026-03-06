@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  --color-rack-dark: #1a1a1e;
+  --color-rack-mid: #2a2a2e;
+  --color-rack-light: #3a3a3e;
+  --color-rack-border: #4a4a4e;
+  --color-jack-ring: #555;
+  --color-jack-hole: #0a0a0a;
+  --color-cable-yellow: #f5c542;
+  --color-cable-coral: #e8735a;
+  --color-cable-teal: #4ecdc4;
+  --color-cable-lavender: #b39ddb;
+  --color-cable-orange: #ff8a65;
+}
+
+body {
+  margin: 0;
+  background: #111114;
+  color: #ccc;
+  font-family: var(--font-mono);
+}
+
+#root {
+  min-height: 100vh;
+}
