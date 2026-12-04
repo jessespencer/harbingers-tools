@@ -5,6 +5,7 @@ import { useStore } from './store'
 import { startSync } from './sync'
 import { ConflictBanner } from './components/SyncStatus'
 import { DialogHost } from './components/Dialog'
+import { TooltipLayer } from './components/Tooltip'
 
 startSync()
 
@@ -32,7 +33,7 @@ export default function App() {
   const m = route.match(/^\/p\/([^/]+)/)
   if (m) {
     const project = projects.find((p) => p.id === m[1])
-    if (project) return <><Board project={project} /><ConflictBanner /><DialogHost /></>
+    if (project) return <><Board project={project} /><ConflictBanner /><DialogHost /><TooltipLayer /></>
   }
-  return <><Dashboard /><ConflictBanner /><DialogHost /></>
+  return <><Dashboard /><ConflictBanner /><DialogHost /><TooltipLayer /></>
 }

@@ -40,11 +40,11 @@
   --led-socket: #24221f;
   --led-ring: #4a463f;
   --led-socket-depth: rgba(0,0,0,.8);
-  /* whiteboard: a dark glass board with chalk-white marker */
+  /* whiteboard: a dark board in the same warm charcoal, with chalk-white marker */
   --wb-surface:
-    radial-gradient(ellipse at 20% 0%, rgba(255,255,255,0.05), transparent 60%),
-    linear-gradient(180deg, #1d1d20, #161618);
-  --wb-frame: #34343a;
+    radial-gradient(ellipse at 20% 0%, rgba(255,240,220,0.04), transparent 60%),
+    linear-gradient(180deg, #1c1a18, #151413);
+  --wb-frame: #2e2b27;
   --wb-ink: #efebe3;
   --wb-blue: #7cb9ff;
   --wb-red: #ff6b6b;
@@ -153,6 +153,11 @@ body {
   color: var(--muted);
 }
 
+/* board header over project artwork: lift the small text off the image */
+.art-header .label { color: color-mix(in srgb, var(--text) 72%, transparent); }
+.art-header .label, .art-header input { text-shadow: 0 1px 10px color-mix(in srgb, var(--inset) 90%, transparent); }
+
+
 @keyframes row-glow {
   0% { background-color: rgba(94,240,143,0.16); }
   100% { background-color: transparent; }
@@ -197,3 +202,5 @@ kbd {
   border-radius: 4px;
   color: var(--text);
 }
+
+@keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }

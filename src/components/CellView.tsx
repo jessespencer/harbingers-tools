@@ -14,7 +14,7 @@ export function CellView({
   const sel = selected ? (whiteboard ? 'bg-[var(--wb-blue)]/15' : 'bg-[var(--led-amber)]/10') : ''
 
   return (
-    <div className={`relative h-full w-full grid place-items-center select-none ${ring} ${sel}`} title={note}>
+    <div className={`relative h-full w-full grid place-items-center select-none ${ring} ${sel}`} data-tip={note}>
       {whiteboard ? <Mark state={state} /> : <Led state={state} />}
       {note && (
         <span className={`absolute top-[7px] right-[7px] size-[5px] rounded-full ${whiteboard ? 'bg-[var(--wb-red)]' : 'bg-[var(--led-blue)] shadow-[0_0_4px_var(--led-blue)]'}`} />

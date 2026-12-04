@@ -1,3 +1,4 @@
+import { Ellipsis } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useStore, selectData } from '../store'
 import { downloadBackup, readBackupFile } from '../data'
@@ -35,9 +36,9 @@ export function DataMenu() {
   const item = 'w-full text-left px-2.5 py-2 rounded-md text-[13.5px] text-[var(--text)]/85 hover:bg-[var(--hover-2)]'
   return (
     <div className="relative">
-      <button onClick={() => setOpen((v) => !v)} title="Backup"
+      <button onClick={() => setOpen((v) => !v)} data-tip="Backup" aria-label="Backup"
         className={`h-8 w-8 grid place-items-center rounded-md border text-[var(--muted)] hover:text-[var(--text)] ${open ? 'border-[var(--line-2)] bg-[var(--panel-2)]' : 'border-[var(--line)] bg-[var(--bg)] hover:border-[var(--line-2)]'}`}>
-        <span className="text-base leading-none tracking-[0.1em] -mt-1">···</span>
+        <Ellipsis size={16} strokeWidth={1.75} />
       </button>
       {open && (
         <>

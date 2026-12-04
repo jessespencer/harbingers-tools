@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { uploadArtwork } from '../artwork'
 import { Cover } from './Cover'
@@ -50,7 +51,7 @@ export function ProjectSettingsDialog({ project, onClose }: { project: Project; 
       >
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Project settings</h2>
-          <button type="button" onClick={onClose} className="text-[var(--muted)] hover:text-[var(--text)]">✕</button>
+          <button type="button" onClick={onClose} data-tip="Close" aria-label="Close" className="size-7 grid place-items-center rounded-md text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--hover-2)]"><X size={16} strokeWidth={1.75} /></button>
         </div>
 
         <label className="label flex flex-col gap-1.5">Title

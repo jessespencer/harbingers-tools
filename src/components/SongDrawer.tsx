@@ -1,3 +1,4 @@
+import { Lock, LockOpen, X } from 'lucide-react'
 import { useStore } from '../store'
 import { songTally, pct } from '../progress'
 import { ProgressBar } from './ProgressBar'
@@ -23,7 +24,7 @@ export function SongDrawer({ project, songId, onClose }: { project: Project; son
       >
         <div className="flex items-center justify-between">
           <span className="text-xs uppercase tracking-wider text-[var(--muted)]">Song</span>
-          <button onClick={onClose} className="text-[var(--muted)] hover:text-[var(--text)]">✕</button>
+          <button onClick={onClose} data-tip="Close" data-tip-key="Esc" aria-label="Close" className="size-7 grid place-items-center rounded-md text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--hover-2)]"><X size={16} strokeWidth={1.75} /></button>
         </div>
         <input className={`${input} text-lg font-semibold`} value={song.title}
           onChange={(e) => updateSong(project.id, song.id, { title: e.target.value })} />
@@ -35,7 +36,7 @@ export function SongDrawer({ project, songId, onClose }: { project: Project; son
           onClick={() => updateSong(project.id, song.id, { locked: !song.locked })}
           className={`rounded-md border px-3 py-2 text-sm text-left ${song.locked ? 'border-[var(--ok)]/40 bg-[var(--ok)]/10 text-[var(--ok)]' : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--text)]'}`}
         >
-          {song.locked ? '🔒 Locked: you’re happy with this one' : '🔓 Not locked yet'} <kbd className="ml-2">L</kbd>
+          <span className="flex items-center gap-2">{song.locked ? <><Lock size={14} strokeWidth={2} />Locked: you’re happy with this one</> : <><LockOpen size={14} strokeWidth={2} />Not locked yet</>}<kbd className="ml-auto">L</kbd></span>
         </button>
         <label className="text-xs text-[var(--muted)] flex flex-col gap-1">Notes
           <textarea className={`${input} h-36 resize-none`} value={song.notes} placeholder="Refs, ideas, what’s left…"
