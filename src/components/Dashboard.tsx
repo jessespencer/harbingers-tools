@@ -13,9 +13,45 @@ import { Cover } from './Cover'
 
 const TYPE_LABEL = { single: 'Single', ep: 'EP', album: 'Album' }
 
+interface ArtistGroup { key: string; name: string; projects: Project[] }
+
+/**
+ * Projects by artist, in the order each artist first appears. Names match
+ * ignoring case and spacing; the group shows the most-used spelling.
+ */
+function groupByArtist(projects: Project[]): ArtistGroup[] {
+  const groups = new Map<string, ArtistGroup & { spellings: Map<string, number> }>()
+  for (const p of projects) {
+    const name = p.artist.trim().replace(/\s+/g, ' ')
+    const key = name.toLowerCase()
+    let g = groups.get(key)
+    if (!g) groups.set(key, (g = { key, name, projects: [], spellings: new Map() }))
+    g.projects.push(p)
+    g.spellings.set(name, (g.spellings.get(name) ?? 0) + 1)
+  }
+  const out = [...groups.values()].map(({ spellings, ...g }) => ({
+    ...g, name: [...spellings].sort((a, b) => b[1] - a[1])[0][0] || 'No artist',
+  }))
+  // projects with no artist go last
+  return [...out.filter((g) => g.key), ...out.filter((g) => !g.key)]
+}
+
+function ArtistHeader({ g }: { g: ArtistGroup }) {
+  const w = useStore((s) => s.settings.inProgressWeight)
+  const t = tally(g.projects.flatMap((p) => p.songs.flatMap((s) => songStates(p, s))), w)
+  return (
+    <div className="flex items-baseline gap-3 mb-4">
+      <h2 className={`text-[22px] leading-none font-semibold tracking-tight ${g.key ? '' : 'text-[var(--muted)] italic font-normal'}`}>{g.name}</h2>
+      <span className="label">{g.projects.length} {g.projects.length === 1 ? 'project' : 'projects'}</span>
+      <span className="flex-1 h-px self-center bg-[var(--line-2)]" />
+      <span className="font-mono text-[15px] text-[var(--muted)] tabular-nums">{Math.round(t.percent * 100)}%</span>
+    </div>
+  )
+}
+
 const usePreview = () => useStore((s) => s.settings.dashboardPreview ?? 'status')
 
-function ProjectTile({ p }: { p: Project }) {
+function ProjectTile({ p, grouped }: { p: Project; grouped: boolean }) {
   const w = useStore((s) => s.settings.inProgressWeight)
   const preview = usePreview()
   const t = projectTally(p, w)
@@ -30,7 +66,7 @@ function ProjectTile({ p }: { p: Project }) {
           <span className="label !text-[var(--faint)]">·</span><span className="label">{p.songs.length} songs</span>
         </div>
         <div className="text-[19px] font-semibold tracking-tight leading-snug truncate" title={p.title}>{p.title}</div>
-        {p.artist && <div className="text-[13px] text-[var(--muted)] truncate">{p.artist}</div>}
+        {p.artist && !grouped && <div className="text-[13px] text-[var(--muted)] truncate">{p.artist}</div>}
       </div>
       {preview === 'artwork' ? <Cover project={p} className="w-full" /> : (
         <div className="rounded-md bg-[var(--inset)] border border-[var(--line)] p-3 shadow-[var(--shadow-inset)] grid place-items-center min-h-[92px]">
@@ -86,7 +122,7 @@ function PreviewToggle() {
   ]} />
 }
 
-function ProjectRow({ p }: { p: Project }) {
+function ProjectRow({ p, grouped }: { p: Project; grouped: boolean }) {
   const w = useStore((s) => s.settings.inProgressWeight)
   const preview = usePreview()
   const t = projectTally(p, w)
@@ -102,7 +138,7 @@ function ProjectRow({ p }: { p: Project }) {
       <div className="min-w-0 flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <span className="label">{TYPE_LABEL[p.type]}</span>
-          {p.artist && <><span className="label !text-[var(--faint)]">·</span><span className="label">{p.artist}</span></>}
+          {p.artist && !grouped && <><span className="label !text-[var(--faint)]">·</span><span className="label">{p.artist}</span></>}
           <span className="label !text-[var(--faint)]">·</span><span className="label">{p.songs.length} songs</span>
         </div>
         <div className="text-[22px] font-semibold tracking-tight group-hover:text-[var(--text)]">{p.title}</div>
@@ -129,6 +165,9 @@ export function Dashboard() {
   const [creating, setCreating] = useState(false)
   const all = projects.flatMap((p) => p.songs.flatMap((s) => songStates(p, s)))
   const t = tally(all, w)
+  const groups = groupByArtist(projects)
+  // sections only once there's more than one artist
+  const grouped = groups.length > 1
   return (
     <div className="max-w-5xl mx-auto px-8 py-12">
       <header className="flex items-end justify-between mb-10">
@@ -160,15 +199,22 @@ export function Dashboard() {
             <PreviewToggle />
             <ViewToggle />
           </div>
-          {view === 'tiles' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {projects.map((p) => <ProjectTile key={p.id} p={p} />)}
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {projects.map((p) => <ProjectRow key={p.id} p={p} />)}
-            </div>
-          )}
+          <div className="flex flex-col gap-12">
+            {groups.map((g) => (
+              <section key={g.key} aria-label={grouped ? g.name : undefined}>
+                {grouped && <ArtistHeader g={g} />}
+                {view === 'tiles' ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {g.projects.map((p) => <ProjectTile key={p.id} p={p} grouped={grouped} />)}
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-3">
+                    {g.projects.map((p) => <ProjectRow key={p.id} p={p} grouped={grouped} />)}
+                  </div>
+                )}
+              </section>
+            ))}
+          </div>
         </>
       )}
       <footer className="mt-16 pt-6 border-t border-[var(--line)] flex justify-center">
