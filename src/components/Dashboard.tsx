@@ -1,5 +1,6 @@
 import { Wordmark } from './Wordmark'
-import { Image, LayoutGrid, Plus, Rows3 } from 'lucide-react'
+import { ArrowDownUp, Image, LayoutGrid, Plus, Rows3 } from 'lucide-react'
+import { Menu, MenuRadio } from './Menu'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { projectTally, partsComplete, songStates, tally } from '../progress'
@@ -7,11 +8,45 @@ import { Meter } from './ProgressBar'
 import { LedMatrix } from './LedMatrix'
 import { NewProjectDialog } from './NewProjectDialog'
 import { navigate } from '../App'
-import type { Project } from '../types'
+import type { DashboardSort, Project } from '../types'
 import { ThemeToggle } from './ThemeToggle'
 import { DataMenu } from './DataMenu'
 import { SyncStatus } from './SyncStatus'
 import { Cover } from './Cover'
+
+const SORTS: { v: DashboardSort; label: string }[] = [
+  { v: 'artist', label: 'By artist' },
+  { v: 'left', label: 'Most left to do' },
+  { v: 'done', label: 'Closest to done' },
+  { v: 'az', label: 'A–Z' },
+]
+
+/**
+ * The home list in the chosen order. "By artist" keeps creation order inside
+ * each artist; the others are one flat list.
+ */
+function arrange(projects: Project[], sort: DashboardSort, w: number): ArtistGroup[] {
+  if (sort === 'artist') return groupByArtist(projects)
+  const pct = new Map(projects.map((p) => [p.id, projectTally(p, w).percent]))
+  const byTitle = (a: Project, b: Project) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true })
+  const sorted = [...projects].sort(
+    sort === 'az' ? byTitle
+      : sort === 'left' ? (a, b) => pct.get(a.id)! - pct.get(b.id)! || byTitle(a, b)
+      : (a, b) => pct.get(b.id)! - pct.get(a.id)! || byTitle(a, b))
+  return [{ key: 'all', name: '', projects: sorted }]
+}
+
+function SortMenu() {
+  const sort = useStore((s) => s.settings.dashboardSort ?? 'artist')
+  const updateSettings = useStore((s) => s.updateSettings)
+  return (
+    <Menu label="Sort" align="left" width="w-48" icon={<ArrowDownUp size={14} strokeWidth={1.75} aria-hidden />} text={SORTS.find((o) => o.v === sort)!.label}>
+      {(close) => SORTS.map((o) => (
+        <MenuRadio key={o.v} checked={sort === o.v} onClick={() => { close(); updateSettings({ dashboardSort: o.v }) }}>{o.label}</MenuRadio>
+      ))}
+    </Menu>
+  )
+}
 
 const TYPE_LABEL = { single: 'Single', ep: 'EP', album: 'Album' }
 
@@ -168,7 +203,8 @@ export function Dashboard() {
   const [creating, setCreating] = useState(false)
   const all = projects.flatMap((p) => p.songs.flatMap((s) => songStates(p, s)))
   const t = tally(all, w)
-  const groups = groupByArtist(projects)
+  const sort = useStore((s) => s.settings.dashboardSort ?? 'artist')
+  const groups = arrange(projects, sort, w)
   // sections only once there's more than one artist
   const grouped = groups.length > 1
   return (
@@ -206,16 +242,21 @@ export function Dashboard() {
 
       {/* list toolbar: the top of the list, set apart from the hero by space alone.
           Both view switches share one control, split by a hairline */}
-      <div className="mt-14 sm:mt-16 mb-6 flex items-center justify-between gap-3">
+      <div className="mt-14 sm:mt-16 mb-6 flex items-center justify-between gap-2">
         {projects.length > 0 ? (
-          <div className="flex items-center h-8 rounded-md bg-[var(--bg)] border border-[var(--line)] p-0.5">
-            <PreviewToggle />
-            <span className="mx-1 h-4 w-px bg-[var(--line-2)]" aria-hidden />
-            <ViewToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* how the list looks */}
+            <div className="flex items-center h-8 rounded-md bg-[var(--bg)] border border-[var(--line)] p-0.5">
+              <PreviewToggle />
+              <span className="mx-1 h-4 w-px bg-[var(--line-2)]" aria-hidden />
+              <ViewToggle />
+            </div>
+            {/* what order it's in */}
+            <SortMenu />
           </div>
         ) : <span />}
         <button onClick={() => setCreating(true)}
-          className="hit h-8 pl-3 pr-4 rounded-md flex items-center gap-2 text-[13px] font-medium bg-[var(--text)] text-[var(--bg)] hover:opacity-90 shadow-[var(--shadow-bevel)]">
+          className="hit h-8 pl-3 pr-4 shrink-0 whitespace-nowrap rounded-md flex items-center gap-2 text-[13px] font-medium bg-[var(--text)] text-[var(--bg)] hover:opacity-90 shadow-[var(--shadow-bevel)]">
           <Plus size={15} strokeWidth={2} />New project
         </button>
       </div>
