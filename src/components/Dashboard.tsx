@@ -96,7 +96,7 @@ function Segmented<T extends string>({ label, value, options, onChange }: {
   options: { v: T; label: string; icon: React.ReactNode }[]
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex h-8 rounded-md bg-[var(--bg)] border border-[var(--line)] p-0.5">
+    <div role="radiogroup" aria-label={label} className="flex self-stretch">
       {options.map((o) => (
         <button key={o.v} role="radio" aria-checked={value === o.v} aria-label={o.label} data-tip={`${label}: ${o.label}`} onClick={() => onChange(o.v)}
           className={`hit w-8 grid place-items-center rounded-[5px] ${value === o.v ? 'text-[var(--text)] bg-[var(--panel-2)] shadow-[inset_0_0_0_1px_var(--line-2)]' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>
@@ -204,11 +204,13 @@ export function Dashboard() {
         )}
       </header>
 
-      {/* list toolbar: how the list looks, and adding to it */}
-      <div className="mt-12 sm:mt-14 mb-8 pt-6 border-t border-[var(--line)] flex items-center justify-between gap-3">
+      {/* list toolbar: the top of the list, set apart from the hero by space alone.
+          Both view switches share one control, split by a hairline */}
+      <div className="mt-14 sm:mt-16 mb-6 flex items-center justify-between gap-3">
         {projects.length > 0 ? (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center h-8 rounded-md bg-[var(--bg)] border border-[var(--line)] p-0.5">
             <PreviewToggle />
+            <span className="mx-1 h-4 w-px bg-[var(--line-2)]" aria-hidden />
             <ViewToggle />
           </div>
         ) : <span />}
