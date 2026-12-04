@@ -1,0 +1,73 @@
+import { useState } from 'react'
+import { useStore } from '../store'
+import { TEMPLATES } from '../templates'
+import { navigate } from '../App'
+import type { ProjectType } from '../types'
+
+export const ACCENTS = ['#f59e0b', '#22c55e', '#38bdf8', '#f472b6', '#a78bfa', '#f87171', '#e5e7eb']
+
+export function NewProjectDialog({ onClose }: { onClose: () => void }) {
+  const createProject = useStore((s) => s.createProject)
+  const [title, setTitle] = useState('')
+  const [artist, setArtist] = useState('')
+  const [type, setType] = useState<ProjectType>('ep')
+  const [templateId, setTemplateId] = useState(TEMPLATES[0].id)
+  const [songs, setSongs] = useState('')
+  const [accent, setAccent] = useState(ACCENTS[Math.floor(Math.random() * ACCENTS.length)])
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!title.trim()) return
+    const id = createProject({
+      title: title.trim(), artist: artist.trim(), type, templateId, accent,
+      songTitles: songs.split('\n').map((s) => s.trim()).filter(Boolean),
+    })
+    navigate(`/p/${id}`)
+  }
+
+  const input = 'w-full rounded-md bg-[var(--bg)] border border-[var(--line)] px-3 py-2 text-sm outline-none focus:border-[var(--focus)]'
+  return (
+    <div className="fixed inset-0 z-50 bg-[var(--overlay)] grid place-items-center p-4" onMouseDown={onClose}>
+      <form
+        onSubmit={submit}
+        onMouseDown={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.key === 'Escape' && onClose()}
+        className="w-full max-w-lg rounded-xl bg-[var(--panel)] border border-[var(--line)] p-6 flex flex-col gap-4"
+      >
+        <h2 className="text-lg font-semibold">New project</h2>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="col-span-2 text-xs text-[var(--muted)] flex flex-col gap-1">Title
+            <input autoFocus className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Album or EP title" />
+          </label>
+          <label className="text-xs text-[var(--muted)] flex flex-col gap-1">Artist
+            <input className={input} value={artist} onChange={(e) => setArtist(e.target.value)} placeholder="Optional" />
+          </label>
+          <label className="text-xs text-[var(--muted)] flex flex-col gap-1">Type
+            <select className={input} value={type} onChange={(e) => setType(e.target.value as ProjectType)}>
+              <option value="single">Single</option><option value="ep">EP</option><option value="album">Album</option>
+            </select>
+          </label>
+          <label className="col-span-2 text-xs text-[var(--muted)] flex flex-col gap-1">Template
+            <select className={input} value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
+              {TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.columns.length} columns)</option>)}
+            </select>
+          </label>
+          <label className="col-span-2 text-xs text-[var(--muted)] flex flex-col gap-1">Songs, one per line
+            <textarea className={`${input} h-28 resize-none`} value={songs} onChange={(e) => setSongs(e.target.value)} />
+          </label>
+          <div className="col-span-2 flex items-center gap-2">
+            <span className="text-xs text-[var(--muted)] mr-1">Color</span>
+            {ACCENTS.map((a) => (
+              <button type="button" key={a} onClick={() => setAccent(a)}
+                className={`size-6 rounded-full border-2 ${a === accent ? 'border-[var(--text)]' : 'border-transparent'}`} style={{ background: a }} />
+            ))}
+          </div>
+        </div>
+        <div className="flex justify-end gap-2 pt-2">
+          <button type="button" onClick={onClose} className="px-4 py-2 text-sm rounded-md text-[var(--muted)] hover:text-[var(--text)]">Cancel</button>
+          <button className="px-4 py-2 text-sm rounded-md bg-[var(--text)] text-[var(--bg)] font-medium disabled:opacity-40" disabled={!title.trim()}>Create</button>
+        </div>
+      </form>
+    </div>
+  )
+}

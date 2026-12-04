@@ -1,0 +1,64 @@
+// npm run test:server
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import http from 'node:http'
+import { openDb, makeStore, makeApi } from './index.mjs'
+
+const data = (title) => ({ inProgressWeight: 0.5, projects: [{ id: 'p1', title, songs: [], columns: [], cells: {}, events: [] }] })
+
+async function withServer(fn) {
+  const store = makeStore(openDb(':memory:'))
+  const api = makeApi(store)
+  const server = http.createServer((req, res) => api(req, res, new URL(req.url, 'http://x')))
+  await new Promise((r) => server.listen(0, '127.0.0.1', r))
+  const base = `http://127.0.0.1:${server.address().port}`
+  try { await fn(base, store) } finally { server.close() }
+}
+const put = (base, body) => fetch(`${base}/api/state`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+
+test('empty server reports version 0 and no data', () => withServer(async (base) => {
+  const r = await (await fetch(`${base}/api/state`)).json()
+  assert.deepEqual(r, { version: 0, updatedAt: null, data: null })
+}))
+
+test('save from the current version bumps it; stale saves get a 409 with the server copy', () => withServer(async (base) => {
+  let r = await put(base, { baseVersion: 0, data: data('A'), clientId: 'laptop' })
+  assert.equal(r.status, 200)
+  assert.equal((await r.json()).version, 1)
+
+  r = await put(base, { baseVersion: 1, data: data('B'), clientId: 'laptop' })
+  assert.equal((await r.json()).version, 2)
+
+  // the iPad still thinks it's on version 1
+  r = await put(base, { baseVersion: 1, data: data('C'), clientId: 'ipad' })
+  assert.equal(r.status, 409)
+  const c = await r.json()
+  assert.equal(c.version, 2)
+  assert.equal(c.data.projects[0].title, 'B')
+
+  const s = await (await fetch(`${base}/api/state`)).json()
+  assert.equal(s.data.projects[0].title, 'B')
+}))
+
+test('polling with the known version returns no data', () => withServer(async (base) => {
+  await put(base, { baseVersion: 0, data: data('A') })
+  const r = await (await fetch(`${base}/api/state?known=1`)).json()
+  assert.equal(r.unchanged, true)
+  assert.equal(r.data, undefined)
+}))
+
+test('junk payloads are rejected', () => withServer(async (base) => {
+  assert.equal((await put(base, { baseVersion: 0, data: { nope: 1 } })).status, 400)
+  assert.equal((await put(base, { data: data('A') })).status, 400)
+  const r = await fetch(`${base}/api/state`, { method: 'PUT', body: '{not json' })
+  assert.equal(r.status, 400)
+}))
+
+test('every save is kept in history for recovery', () => withServer(async (base) => {
+  await put(base, { baseVersion: 0, data: data('A') })
+  await put(base, { baseVersion: 1, data: data('B') })
+  const list = await (await fetch(`${base}/api/history`)).json()
+  assert.deepEqual(list.map((h) => h.version), [2, 1])
+  const v1 = await (await fetch(`${base}/api/history/1`)).json()
+  assert.equal(v1.data.projects[0].title, 'A')
+}))

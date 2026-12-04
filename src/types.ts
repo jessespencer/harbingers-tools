@@ -1,0 +1,62 @@
+export type CellState = 'next' | 'progress' | 'done' | 'na'
+export type ColumnKind = 'part' | 'stage'
+export type ProjectType = 'single' | 'ep' | 'album'
+
+export interface Column {
+  id: string
+  name: string
+  kind: ColumnKind
+}
+
+export interface Song {
+  id: string
+  title: string
+  locked: boolean
+  notes: string
+}
+
+export interface Cell {
+  state: CellState
+  note?: string
+}
+
+export interface CellEvent {
+  songId: string
+  columnId: string
+  from: CellState
+  to: CellState
+  at: number
+}
+
+export interface Project {
+  id: string
+  title: string
+  artist: string
+  type: ProjectType
+  accent: string
+  createdAt: number
+  columns: Column[]
+  songs: Song[]
+  /** keyed by `${songId}:${columnId}`; missing = 'next' */
+  cells: Record<string, Cell>
+  events: CellEvent[]
+}
+
+export interface Settings {
+  inProgressWeight: number
+  boardStyle: 'clean' | 'whiteboard'
+  theme?: 'dark' | 'light'
+  /** Home page layout, per device. */
+  dashboardView?: 'rows' | 'tiles'
+}
+
+export const cellKey = (songId: string, columnId: string) => `${songId}:${columnId}`
+
+export const STATE_ORDER: CellState[] = ['next', 'progress', 'done']
+
+export const STATE_LABEL: Record<CellState, string> = {
+  next: 'Next up',
+  progress: 'In progress',
+  done: 'Done',
+  na: 'N/A',
+}

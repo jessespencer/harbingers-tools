@@ -1,0 +1,38 @@
+import type { CellState } from '../types'
+
+export function Led({ state, animate = true }: { state: CellState; animate?: boolean }) {
+  if (state === 'na') return <span className="led led-na" />
+  return <span key={state} className={`led ${state === 'done' ? `led-done ${animate ? 'led-pop' : ''}` : state === 'progress' ? 'led-progress' : ''}`} />
+}
+
+export function CellView({
+  state, note, whiteboard, selected, cursor,
+}: { state: CellState; note?: string; whiteboard: boolean; selected: boolean; cursor: boolean }) {
+  const ring = cursor
+    ? whiteboard ? 'outline-2 outline-[var(--wb-blue)] -outline-offset-4 rounded-md' : 'outline outline-[1.5px] outline-[var(--text)] -outline-offset-[5px] rounded-md'
+    : ''
+  const sel = selected ? (whiteboard ? 'bg-[var(--wb-blue)]/15' : 'bg-[var(--led-amber)]/10') : ''
+
+  return (
+    <div className={`relative h-full w-full grid place-items-center select-none ${ring} ${sel}`} title={note}>
+      {whiteboard ? <Mark state={state} /> : <Led state={state} />}
+      {note && (
+        <span className={`absolute top-[7px] right-[7px] size-[5px] rounded-full ${whiteboard ? 'bg-[var(--wb-red)]' : 'bg-[var(--led-blue)] shadow-[0_0_4px_var(--led-blue)]'}`} />
+      )}
+    </div>
+  )
+}
+
+function Mark({ state }: { state: CellState }) {
+  const base = 'font-marker leading-none'
+  switch (state) {
+    case 'done':
+      return <span key="d" className={`${base} text-[30px] text-[var(--wb-ink)] stroke-in`}>✕</span>
+    case 'progress':
+      return <span key="p" className={`${base} text-[28px] text-[var(--wb-blue)]`}>/</span>
+    case 'next':
+      return <span key="n" className={`${base} text-[26px] text-[var(--wb-ink)]/70`}>○</span>
+    case 'na':
+      return <span key="x" className={`${base} text-[22px] text-[var(--wb-ink)]/25`}>–</span>
+  }
+}

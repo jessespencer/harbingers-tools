@@ -1,0 +1,20 @@
+# Security
+
+## Punch List has no login — read this before exposing it
+
+Punch List is a single-user, self-hosted app with **no authentication**. Anyone who can reach the server over the network can read and change every board on it. That's deliberate: the network is the security boundary, the same as [Zero](https://github.com/jessespencer/zero-budget).
+
+- Run it on your own machine, your home network, or a private network like Tailscale.
+- **Never port-forward it to the public internet.** If you need access from outside your network, put an authentication layer in front of it: Tailscale, Cloudflare Access, or a reverse proxy with authentication.
+
+## Your data stays out of this repo
+
+Your boards live in a SQLite file outside the code (`PUNCH_DB_PATH`, e.g. `~/.local/share/punch-list/punch-list.db`) and in each browser's own storage. `.env.local`, `data/` and `backups/` are git-ignored. The projects that ship in `src/seed.ts` are made up.
+
+## Reporting a vulnerability
+
+Please report security problems **privately**, not in a public issue: open this repository's **Security** tab and choose **Report a vulnerability**. Include what you found, how to reproduce it, and what an attacker could do with it.
+
+In scope: anything that lets someone without network access to an instance read or change its data; cross-site scripting (for example through an imported backup, project or song name, or note); path traversal in the server's static file handling; a dependency vulnerability that's actually reachable.
+
+Out of scope: anything that needs network access to the instance, since it has no login by design.

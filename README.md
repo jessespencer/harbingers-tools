@@ -1,0 +1,39 @@
+# Punch List
+
+**The studio progress board, without the spreadsheet.** Songs down the side, parts across the top (drums, bass, guitars, vocals, mix ready…), and a light in every cell: next up, in progress, done, or not needed. Self-hosted and free, like [Zero](https://github.com/jessespencer/zero-budget).
+
+## What's inside
+
+- **The board** — click a cell to step it through next up → in progress → done; drag to select a range; right-click for N/A or a note. Keyboard-first: arrows, `1 2 3 0`, `/` to filter "everything still needing BGVs".
+- **Honest progress** — N/A cells leave the math entirely, so a song can reach 100%; in-progress counts for partial credit. Song and project numbers always agree.
+- **Ready-to-mix moment** — a row lights up when its last part is done.
+- **Console or whiteboard** — LED hardware look, or hand-drawn ✕ / ○ marks; dark and light themes.
+- **Dashboard** — every record at a glance, as rows or tiles.
+- **Syncs between your devices** — laptop and iPad at the console share one board through a small server you run; it keeps working offline and never silently overwrites.
+- **Your data in one file** — a single SQLite database on your own machine, with timestamped backups and JSON export/import.
+
+## Quick start
+
+```bash
+git clone https://github.com/jessespencer/punch-list.git
+cd punch-list
+npm install
+npm run build
+npm start
+```
+
+Then open `http://localhost:4050`. Running it on a Raspberry Pi, keeping it always on, backups and updates: see the **[install guide](docs/INSTALL.md)**.
+
+> **Punch List has no login, by design.** Keep it on your own machine or a private network, never on the open internet — see [SECURITY.md](SECURITY.md).
+
+## Developing
+
+```bash
+npm run dev:server   # sync server on :4050 with a local DB in data/
+npm run dev          # the app on :5173, /api forwarded to the server
+npm run test:server  # server tests
+```
+
+## License
+
+[AGPL-3.0](LICENSE). Use it, change it and self-host it freely; if you run a modified version as a service for other people, share your source with them.

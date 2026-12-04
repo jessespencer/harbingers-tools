@@ -1,0 +1,18 @@
+node_modules
+dist
+.env*
+.DS_Store
+*.tsbuildinfo
+data
+backups
+!.env.example
+*.log
+
+# private planning notes (brainstorm, build plan): kept local, never published
+notes/
+
+# claude code — unignore project-level config so skills travel with the repo (as in Zero)
+!.claude/
+.claude/settings.local.json
+.claude/worktrees/
+.claude/launch.json

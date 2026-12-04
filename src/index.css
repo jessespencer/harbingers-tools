@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-marker: "Permanent Marker", "Marker Felt", cursive;
+}
+
+:root {
+  color-scheme: dark;
+  /* warm charcoal, like a powder-coated rack */
+  --bg: #0f0e0d;
+  --panel: #181715;
+  --panel-2: #1f1e1b;
+  --inset: #121110;
+  /* the song + progress rail on the board: its own surface, since it's clickable */
+  --rail: #1e1c1a;
+  --rail-hi: #272522;
+  --line: #2b2925;
+  --line-2: #3a3732;
+  --text: #ece6da;
+  --muted: #8a8378;
+  --faint: #57524a;
+  --hover: rgba(255,255,255,.025);
+  --hover-2: rgba(255,255,255,.06);
+  --focus: rgba(255,255,255,.4);
+  --overlay: rgba(0,0,0,.55);
+  --danger: #fb7185;
+  --ok: #5ef08f;
+  --shadow-pop: 0 12px 40px rgba(0,0,0,.6);
+  --shadow-panel: 0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px rgba(0,0,0,.35);
+  --shadow-inset: inset 0 2px 6px rgba(0,0,0,.5);
+  --shadow-bevel: 0 1px 0 rgba(255,255,255,.05) inset;
+  /* LEDs */
+  --led-green: #5ef08f;
+  --led-amber: #ffb340;
+  --led-off: #2e2b27;
+  --led-off-shadow: inset 0 1px 1px rgba(0,0,0,.6);
+  --led-blue: #6cb6ff;
+  --led-socket: #24221f;
+  --led-ring: #4a463f;
+  --led-socket-depth: rgba(0,0,0,.8);
+  /* whiteboard: a dark glass board with chalk-white marker */
+  --wb-surface:
+    radial-gradient(ellipse at 20% 0%, rgba(255,255,255,0.05), transparent 60%),
+    linear-gradient(180deg, #1d1d20, #161618);
+  --wb-frame: #34343a;
+  --wb-ink: #efebe3;
+  --wb-blue: #7cb9ff;
+  --wb-red: #ff6b6b;
+  --wb-active: #ffb340;
+  --wb-line: rgba(255,255,255,.13);
+  --wb-shadow: 0 20px 60px rgba(0,0,0,.5);
+}
+
+/* light: warm off-white, like cream-faced vintage gear */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2efe9;
+  --panel: #fbfaf7;
+  --panel-2: #ffffff;
+  --inset: #ebe7df;
+  --rail: #f3f0ea;
+  --rail-hi: #eae5dc;
+  --line: #dfd9ce;
+  --line-2: #cbc3b5;
+  --text: #1f1c18;
+  --muted: #6d665b;
+  --faint: #a1998c;
+  --hover: rgba(0,0,0,.025);
+  --hover-2: rgba(0,0,0,.05);
+  --focus: rgba(0,0,0,.35);
+  --overlay: rgba(30,26,20,.3);
+  --danger: #e11d48;
+  --ok: #15a34a;
+  --shadow-pop: 0 12px 36px rgba(60,45,25,.18);
+  --shadow-panel: 0 1px 0 rgba(255,255,255,.8) inset, 0 6px 20px rgba(60,45,25,.07);
+  --shadow-inset: inset 0 1px 3px rgba(60,45,25,.12);
+  --shadow-bevel: 0 1px 0 rgba(255,255,255,.9) inset;
+  --led-green: #1fbf5c;
+  --led-amber: #f39c12;
+  --led-off: #e3ded4;
+  --led-off-shadow: inset 0 1px 1px rgba(60,45,25,.15);
+  --led-blue: #2f80ed;
+  --led-socket: #ece8e0;
+  --led-ring: #c4bcae;
+  --led-socket-depth: rgba(60,45,25,.18);
+  /* the classic whiteboard */
+  --wb-surface:
+    radial-gradient(ellipse at 20% 0%, rgba(255,255,255,0.9), transparent 60%),
+    linear-gradient(180deg, #fbfaf8, #efeeea);
+  --wb-frame: #c9ccd1;
+  --wb-ink: #1b1b1b;
+  --wb-blue: #1d4ed8;
+  --wb-red: #dc2626;
+  --wb-active: #d97706;
+  --wb-line: rgba(43,43,43,.25);
+  --wb-shadow: 0 14px 40px rgba(60,45,25,.15);
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: #ffb34055; }
+
+/* ---------- LEDs ---------- */
+.led {
+  width: 15px; height: 15px; border-radius: 999px;
+  background: var(--led-socket);
+  box-shadow: inset 0 0 0 1.5px var(--led-ring), inset 0 1px 3px var(--led-socket-depth);
+  transition: background-color 120ms, box-shadow 160ms;
+}
+.led-done {
+  background: radial-gradient(circle at 35% 30%, #d8ffe5 0 18%, var(--led-green) 45%, #2fb862 100%);
+  box-shadow: 0 0 6px rgba(94,240,143,.55), 0 0 14px rgba(94,240,143,.25);
+}
+.led-progress {
+  background: radial-gradient(circle at 35% 30%, #fff1d6 0 16%, var(--led-amber) 45%, #c97c12 100%);
+  box-shadow: 0 0 6px rgba(255,179,64,.5), 0 0 12px rgba(255,179,64,.2);
+  animation: led-breathe 2.4s ease-in-out infinite;
+}
+@keyframes led-breathe { 50% { box-shadow: 0 0 3px rgba(255,179,64,.35); filter: brightness(.88); } }
+.led-na {
+  width: 14px; height: 2px; border-radius: 2px; background: var(--line-2); box-shadow: none;
+}
+@keyframes led-pop {
+  0% { transform: scale(.5); filter: brightness(2.2); }
+  55% { transform: scale(1.3); }
+  100% { transform: scale(1); filter: none; }
+}
+.led-pop { animation: led-pop 280ms cubic-bezier(.2,.8,.3,1.3); }
+
+/* ---------- segment meter ---------- */
+.seg { flex: 1; border-radius: 1.5px; background: var(--led-off); }
+.seg-done { background: var(--led-green); box-shadow: 0 0 4px rgba(94,240,143,.45); }
+.seg-progress { background: var(--led-amber); box-shadow: 0 0 4px rgba(255,179,64,.35); opacity: .9; }
+
+/* ---------- panels ---------- */
+.panel {
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-panel);
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@keyframes row-glow {
+  0% { background-color: rgba(94,240,143,0.16); }
+  100% { background-color: transparent; }
+}
+.row-glow { animation: row-glow 1800ms ease-out; }
+
+@keyframes toast-in {
+  from { transform: translate(-50%, 12px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+.toast-in { animation: toast-in 220ms ease-out; }
+
+@keyframes dialog-pop {
+  from { transform: translateY(6px) scale(.98); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.toast-pop { animation: dialog-pop 160ms ease-out; }
+
+/* ---------- whiteboard ---------- */
+@keyframes stroke-in {
+  0% { transform: scale(0.4) rotate(-12deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+.stroke-in { animation: stroke-in 260ms cubic-bezier(.2,.8,.3,1.2); }
+.whiteboard {
+  background: var(--wb-surface);
+  color: var(--wb-ink);
+}
+.whiteboard .wb-line { border-color: var(--wb-line); }
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  min-width: 18px;
+  display: inline-block;
+  text-align: center;
+  padding: 1px 4px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--text);
+}
