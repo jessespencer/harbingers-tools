@@ -1,3 +1,4 @@
+import { Wordmark } from './Wordmark'
 import { toast, undoable } from './Toasts'
 import { useFocusTrap } from '../useFocusTrap'
 import { Select } from './Select'
@@ -535,6 +536,9 @@ export function Board({ project }: { project: Project }) {
             className={`flex items-center gap-1.5 -mx-2 px-2 py-1 rounded-md ${showHelp ? 'bg-[var(--panel-2)] text-[var(--text)]' : 'hover:text-[var(--text)] hover:bg-[var(--hover-2)]'}`}>
             <kbd>?</kbd>All keys
           </button>
+          {/* the plugins' quiet sign-off */}
+          <span className="h-3 w-px bg-[var(--line-2)]" aria-hidden />
+          <Wordmark className="h-4 text-[var(--logo)]" />
         </div>
         {showHelp && <HelpPanel onClose={() => setShowHelp(false)} />}
       </footer>

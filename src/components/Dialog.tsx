@@ -91,7 +91,7 @@ export function DialogHost() {
             </button>
           )}
           <button ref={confirmRef} onClick={() => close(true)}
-            className={`h-8 px-3.5 rounded-md text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] ${d.danger ? 'bg-[var(--danger)] text-white' : 'bg-[var(--text)] text-[var(--bg)]'}`}>
+            className={`h-8 px-3.5 rounded-md text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${d.danger ? 'bg-[var(--danger)] text-white' : 'bg-[var(--text)] text-[var(--bg)]'}`}>
             {d.confirmLabel}
           </button>
         </div>

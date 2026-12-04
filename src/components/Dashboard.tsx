@@ -1,3 +1,4 @@
+import { Wordmark } from './Wordmark'
 import { Image, LayoutGrid, Plus, Rows3 } from 'lucide-react'
 import { useState } from 'react'
 import { useStore } from '../store'
@@ -176,9 +177,10 @@ export function Dashboard() {
       <div className="flex items-center justify-between h-8">
         <div className="flex items-center gap-2.5">
           <span className="led led-done !size-2.5" />
-          {/* the suite, then this tool */}
-          <div className="flex flex-col gap-1 leading-none">
-            <span className="label !text-[9px] !tracking-[0.2em] !text-[var(--muted)]">Harbingers</span>
+          {/* the suite, then this tool, like a plugin's cover */}
+          <div className="flex items-center gap-3">
+            <Wordmark className="h-[22px] text-[var(--muted)]" />
+            <span className="h-4 w-px bg-[var(--line-2)]" aria-hidden />
             <span className="label !text-[var(--text)]/80">Punch List</span>
           </div>
         </div>
