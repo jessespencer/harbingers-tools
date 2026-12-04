@@ -32,7 +32,7 @@ export function useMenuKeys(ref: RefObject<HTMLElement | null>, onClose: () => v
 /** A `···`-style icon button that opens a menu below it. Focus goes back to the button on close. */
 export function Menu({ label, icon, text, align = 'right', width = 'w-52', children }: {
   label: string; icon: ReactNode; width?: string
-  /** Show this beside the icon (with a chevron) instead of an icon-only button. Phones show just the icon. */
+  /** Show the label and this value beside the icon (with a chevron) instead of an icon-only button. */
   text?: string
   align?: 'left' | 'right'
   /** Menu items; call `close` before an item's action. */
@@ -46,7 +46,7 @@ export function Menu({ label, icon, text, align = 'right', width = 'w-52', child
       {text ? (
         <button ref={trigger} type="button" aria-haspopup="menu" aria-expanded={open} aria-label={`${label}: ${text}`} onClick={() => setOpen((v) => !v)}
           className={`hit h-8 pl-2.5 pr-2 rounded-md flex items-center gap-2 text-[13px] border transition-colors ${open ? 'border-[var(--line-2)] bg-[var(--panel-2)] text-[var(--text)]' : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--line-2)]'}`}>
-          {icon}<span className="whitespace-nowrap hidden sm:inline">{text}</span><ChevronDown size={14} strokeWidth={1.75} aria-hidden />
+          {icon}<span className="whitespace-nowrap">{label}<span className="text-[var(--faint)] mx-1.5" aria-hidden>·</span><span className="text-[var(--text)]">{text}</span></span><ChevronDown size={14} strokeWidth={1.75} aria-hidden />
         </button>
       ) : (
         <IconButton ref={trigger} label={label} active={open} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
@@ -87,6 +87,16 @@ export function MenuRadio({ checked, children, ...props }: ButtonHTMLAttributes<
       <span className="w-3.5 shrink-0 text-[var(--gold)]">{checked && <Check size={14} strokeWidth={2} aria-hidden />}</span>
       {children}
     </button>
+  )
+}
+
+/** A labelled set of pick-one items inside a menu. */
+export function MenuGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className="py-1 [&+&]:mt-1 [&+&]:border-t [&+&]:border-[var(--line)] [&+&]:pt-2">
+      <div className="label px-2.5 pb-1.5" aria-hidden>{label}</div>
+      {children}
+    </div>
   )
 }
 
