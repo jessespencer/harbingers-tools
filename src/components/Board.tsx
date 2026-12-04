@@ -24,7 +24,7 @@ const KEY_STATE: Record<string, CellState> = { '1': 'next', '2': 'progress', '3'
 
 export function Board({ project }: { project: Project }) {
   const settings = useStore((s) => s.settings)
-  const { setCells, cycleCell, setNote, updateSong, placeSong, addSong, addColumn, renameColumn, deleteColumn, moveColumn, updateSettings, updateProject, deleteProject } = useStore()
+  const { setCells, cycleCell, setNote, updateSong, placeSong, addSong, addColumn, renameColumn, deleteColumn, moveColumn, placeColumn, updateSettings, updateProject, deleteProject } = useStore()
   const whiteboard = settings.boardStyle === 'whiteboard'
   const w = settings.inProgressWeight
 
@@ -253,6 +253,56 @@ export function Board({ project }: { project: Project }) {
     window.addEventListener('pointerup', up)
     return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
   }, [project.id, placeSong])
+  // drag a column by its name to reorder, within its own section (Tracking or Stages)
+  const tableRef = useRef<HTMLDivElement>(null)
+  const [dragColId, setDragColId] = useState<string | null>(null)
+  const [colDrop, setColDrop] = useState<{ id: string; after: boolean; x: number } | null>(null)
+  const colPress = useRef<{ id: string; x: number; moved: boolean } | null>(null)
+  const colDropRef = useRef<{ id: string; after: boolean; x: number } | null>(null)
+  const suppressColClick = useRef(false)
+  useEffect(() => {
+    const target = (x: number, kind: string) => {
+      const heads = [...document.querySelectorAll<HTMLElement>(`[data-col-head][data-col-kind="${kind}"]`)]
+      const box = tableRef.current?.getBoundingClientRect()
+      if (!heads.length || !box) return null
+      const at = (el: HTMLElement, after: boolean) => {
+        const b = el.getBoundingClientRect()
+        return { id: el.dataset.colHead!, after, x: (after ? b.right : b.left) - box.left }
+      }
+      for (const el of heads) {
+        const b = el.getBoundingClientRect()
+        if (x < b.right) return at(el, x > b.left + b.width / 2)
+      }
+      return at(heads[heads.length - 1], true)
+    }
+    const move = (e: PointerEvent) => {
+      const p = colPress.current
+      if (!p) return
+      if (!p.moved && Math.abs(e.clientX - p.x) < 6) return
+      p.moved = true
+      setDragColId(p.id)
+      const kind = document.querySelector<HTMLElement>(`[data-col-head="${p.id}"]`)?.dataset.colKind ?? 'part'
+      colDropRef.current = target(e.clientX, kind)
+      setColDrop(colDropRef.current)
+    }
+    const up = () => {
+      const p = colPress.current
+      colPress.current = null
+      if (p?.moved) {
+        const d = colDropRef.current
+        if (d) placeColumn(project.id, p.id, d.id, d.after)
+        suppressColClick.current = true
+        setTimeout(() => { suppressColClick.current = false }, 0)
+      }
+      colDropRef.current = null
+      setColDrop(null)
+      setDragColId(null)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
+  }, [project.id, placeColumn])
+
   const narrow = useNarrow()
   // compact rail: just the % (no meter) when the panel is open or the screen is narrow
   const compactRail = !!drawerSong || narrow
@@ -364,7 +414,12 @@ export function Board({ project }: { project: Project }) {
 
       {/* ---------- board ---------- */}
       <div id="main" role="main" tabIndex={-1} className="outline-none flex-1 min-h-0 overflow-auto px-3 md:px-8 py-4 md:py-6">
-        <div onMouseLeave={() => setHovering(false)} className={`inline-block min-w-fit ${whiteboard ? 'whiteboard block w-full rounded-lg p-5 shadow-[var(--wb-shadow)] border-[10px] border-[var(--wb-frame)]' : 'panel rounded-xl block w-full ![background:var(--panel)]'}`}>
+        <div ref={tableRef} onMouseLeave={() => setHovering(false)} className={`relative inline-block min-w-fit ${whiteboard ? 'whiteboard block w-full rounded-lg p-5 shadow-[var(--wb-shadow)] border-[10px] border-[var(--wb-frame)]' : 'panel rounded-xl block w-full ![background:var(--panel)]'}`}>
+          {/* where a dragged column will land: a line down the whole table */}
+          {colDrop && (
+            <span className="absolute top-2 bottom-2 w-[2px] -ml-px z-[6] pointer-events-none rounded-full"
+              style={{ left: colDrop.x, background: whiteboard ? 'var(--wb-blue)' : project.accent, boxShadow: whiteboard ? undefined : `0 0 8px ${project.accent}` }} />
+          )}
           {/* section labels */}
           {!whiteboard && (
             <div className="grid border-b border-[var(--line)]" style={{ gridTemplateColumns: gridTemplate }}>
@@ -389,10 +444,15 @@ export function Board({ project }: { project: Project }) {
           <div className="grid" style={{ gridTemplateColumns: gridTemplate }}>
             <div style={{ gridColumn: '1 / span 2' }} className={whiteboard ? 'font-marker text-[var(--wb-ink)]/65 px-3 flex items-end pb-2' : 'sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)]'}>{whiteboard ? 'SONG' : ''}</div>
             {cols.map((c, i) => (
-              <div key={c.id} style={{ gridColumn: gc(i) }}>
+              <div key={c.id} style={{ gridColumn: gc(i) }} data-col-head={c.id} data-col-kind={c.kind}
+                className={dragColId === c.id ? 'opacity-40' : ''}
+                onPointerDown={(e) => { if (e.button === 0 && renaming !== c.id && !(e.target as HTMLElement).closest('[data-col-tools]')) colPress.current = { id: c.id, x: e.clientX, moved: false } }}>
                 <ColumnHeader col={c} whiteboard={whiteboard} active={filterCol === c.id} hot={showHot && cursor.c === i}
                   renaming={renaming === c.id}
-                  onFilter={() => { setFilterCol((f) => (f === c.id ? null : c.id)); setAnchor(null) }}
+                  onFilter={() => {
+                    if (suppressColClick.current) { suppressColClick.current = false; return }
+                    setFilterCol((f) => (f === c.id ? null : c.id)); setAnchor(null)
+                  }}
                   onRename={(name) => { if (name.trim()) renameColumn(project.id, c.id, name.trim()); setRenaming(null) }}
                   onStartRename={() => setRenaming(c.id)}
                   onMove={(d) => moveColumn(project.id, c.id, d)}
@@ -457,7 +517,7 @@ export function Board({ project }: { project: Project }) {
                   const hotCol = showHot && cursor.c === ci
                   return (
                     <div key={c.id} style={{ gridColumn: gc(ci) }}
-                      className={`cursor-pointer ${whiteboard ? 'border-l wb-line' : hotCol ? 'bg-[var(--hover)]' : ''}`}
+                      className={`cursor-pointer ${whiteboard ? 'border-l wb-line' : hotCol ? 'bg-[var(--hover)]' : ''} ${dragColId === c.id ? 'opacity-40' : ''}`}
                       onMouseDown={(e) => onCellDown(e, r, ci)} onMouseEnter={(e) => onCellEnter(e, r, ci)} onMouseUp={onCellUp}
                       onContextMenu={(e) => {
                         e.preventDefault()
@@ -596,17 +656,17 @@ function ColumnHeader({ col, whiteboard, active, hot, renaming, onFilter, onRena
   }
   return (
     <div className={`group relative ${whiteboard ? 'h-32' : 'h-16'} ${!whiteboard && hot ? 'bg-[var(--hover)]' : ''}`}>
-      <button onClick={onFilter} onDoubleClick={onStartRename} data-tip="Click: songs still needing this · Double-click: rename"
+      <button onClick={onFilter} onDoubleClick={onStartRename} data-tip="Click: songs still needing this · Drag: reorder · Double-click: rename"
         className={whiteboard
           ? `absolute bottom-2 left-1/2 origin-bottom-left -rotate-[58deg] whitespace-nowrap font-marker text-[15px] uppercase ${active ? 'text-[var(--wb-active)]' : hot ? 'text-[var(--wb-blue)]' : 'text-[var(--wb-ink)]/80'}`
-          : `absolute inset-0 flex items-end justify-center pb-3`}>
+          : `absolute inset-0 flex items-end justify-center pb-3 select-none active:cursor-grabbing`}>
         {whiteboard ? col.name : (
           <span className={`font-mono text-[11.5px] leading-[1.25] uppercase tracking-[0.08em] text-center px-1 transition-colors ${active ? 'text-[var(--warn-text)]' : hot ? 'text-[var(--text)]' : 'text-[var(--muted)]'}`}>
             {col.name}
           </span>
         )}
       </button>
-      <div className={`absolute top-0.5 inset-x-0 hidden group-hover:flex justify-center gap-1 text-[9px] ${whiteboard ? 'text-[var(--wb-ink)]/60' : 'text-[var(--muted)]'}`}>
+      <div data-col-tools className={`absolute top-0.5 inset-x-0 hidden group-hover:flex justify-center gap-1 text-[9px] ${whiteboard ? 'text-[var(--wb-ink)]/60' : 'text-[var(--muted)]'}`}>
         <button className="p-0.5 rounded hover:text-[var(--text)]" data-tip="Move left" aria-label="Move column left" onClick={() => onMove(-1)}><ChevronLeft size={12} strokeWidth={2} /></button>
         <button className="p-0.5 rounded hover:text-[var(--danger-text)]" data-tip="Delete column" aria-label="Delete column" onClick={onDelete}><X size={12} strokeWidth={2} /></button>
         <button className="p-0.5 rounded hover:text-[var(--text)]" data-tip="Move right" aria-label="Move column right" onClick={() => onMove(1)}><ChevronRight size={12} strokeWidth={2} /></button>
@@ -659,6 +719,7 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
     ['Alt-click', 'Toggle N/A'],
     ['Right-click', 'Cell menu: state, N/A, note'],
     ['Drag song name', 'Reorder songs'],
+    ['Drag column name', 'Reorder columns'],
   ]
   const keys: [string[], string][] = [
     [['←', '↑', '→', '↓'], 'Move cursor (Shift selects)'],

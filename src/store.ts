@@ -41,6 +41,8 @@ interface State {
   renameColumn: (projectId: string, columnId: string, name: string) => void
   deleteColumn: (projectId: string, columnId: string) => void
   moveColumn: (projectId: string, columnId: string, delta: number) => void
+  /** Drop a column next to another of the same kind (parts stay with parts, stages with stages). */
+  placeColumn: (projectId: string, columnId: string, targetId: string, after: boolean) => void
   updateSettings: (patch: Partial<Settings>) => void
   /** Replace all projects (and the shared settings) wholesale: import and sync use this. */
   replaceData: (data: AppData) => void
@@ -187,6 +189,20 @@ export const useStore = create<State>()(
           projects: mapProject(s.projects, projectId, (p) => ({
             ...p, columns: move(p.columns, p.columns.findIndex((c) => c.id === columnId), delta),
           })),
+        })),
+
+      placeColumn: (projectId, columnId, targetId, after) =>
+        set((s) => ({
+          projects: mapProject(s.projects, projectId, (p) => {
+            if (columnId === targetId) return p
+            const col = p.columns.find((c) => c.id === columnId)
+            const target = p.columns.find((c) => c.id === targetId)
+            if (!col || !target || col.kind !== target.kind) return p
+            const rest = p.columns.filter((c) => c.id !== columnId)
+            const at = rest.findIndex((c) => c.id === targetId)
+            rest.splice(after ? at + 1 : at, 0, col)
+            return { ...p, columns: rest }
+          }),
         })),
 
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
