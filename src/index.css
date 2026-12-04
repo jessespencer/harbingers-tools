@@ -197,6 +197,15 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .seg-progress { background: var(--led-amber); box-shadow: 0 0 4px color-mix(in srgb, var(--led-amber) 25%, transparent); }
 
 /* ---------- panels ---------- */
+/* project cards: lift, brighten and edge up on hover, so it's clear what you're about to open.
+   The inset shadow is the tint: it paints over the panel gradient but under the content. */
+.card-lift { transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease; }
+.card-lift:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--muted) 55%, transparent);
+  box-shadow: var(--shadow-pop), inset 0 0 0 999px var(--hover-2);
+}
+.card-lift:active { transform: translateY(-1px); transition-duration: 80ms; }
 .panel {
   background: linear-gradient(180deg, var(--panel-2), var(--panel));
   border: 1px solid var(--line);
