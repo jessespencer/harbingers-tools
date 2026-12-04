@@ -6,7 +6,7 @@ import { TEMPLATES } from '../templates'
 import { navigate } from '../App'
 import type { ProjectType } from '../types'
 
-export const ACCENTS = ['#f59e0b', '#22c55e', '#38bdf8', '#f472b6', '#a78bfa', '#f87171', '#e5e7eb']
+import { ACCENTS, ColorPicker } from './ColorPicker'
 
 export function NewProjectDialog({ onClose }: { onClose: () => void }) {
   const createProject = useStore((s) => s.createProject)
@@ -60,10 +60,7 @@ export function NewProjectDialog({ onClose }: { onClose: () => void }) {
           </label>
           <div className="col-span-2 flex items-center gap-2">
             <span className="text-xs text-[var(--muted)] mr-1">Color</span>
-            {ACCENTS.map((a) => (
-              <button type="button" key={a} onClick={() => setAccent(a)}
-                className={`size-6 rounded-full border-2 ${a === accent ? 'border-[var(--text)]' : 'border-transparent'}`} style={{ background: a }} />
-            ))}
+            <ColorPicker value={accent} onChange={setAccent} />
           </div>
         </div>
         <div className="flex justify-end gap-2 pt-2">

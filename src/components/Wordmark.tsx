@@ -1,7 +1,7 @@
 import logo from '../assets/harbingers-logo.svg'
 
 /**
- * The Harbingers script wordmark. Drawn as a mask so it takes its colour from
+ * The Harbingers script wordmark. Drawn as a mask so it takes its color from
  * the theme (`color`), like the plugins' bronze sign-off. Height sets the size.
  */
 export function Wordmark({ className = '' }: { className?: string }) {

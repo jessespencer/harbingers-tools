@@ -325,7 +325,7 @@ export function Board({ project }: { project: Project }) {
           </button>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <span className="size-2 rounded-full" style={{ background: project.accent, boxShadow: `0 0 8px ${project.accent}` }} />
+              {project.accent && <span className="size-2 rounded-full" style={{ background: project.accent, boxShadow: `0 0 8px ${project.accent}` }} />}
               <button onClick={() => setSettingsOpen(true)} data-tip="Change type (single / EP / album)"
                 className="label hover:!text-[var(--text)] underline decoration-dotted decoration-[var(--faint)] underline-offset-4">{project.type === 'ep' ? 'EP' : project.type}</button>
               <span aria-hidden className="label !text-[var(--faint)]">·</span>
@@ -418,7 +418,7 @@ export function Board({ project }: { project: Project }) {
                 data-song-row={s.id}>
                 {dropAt?.id === s.id && dragSongId !== s.id && (
                   <span className={`absolute inset-x-0 h-[2px] z-[6] pointer-events-none ${dropAt.after ? '-bottom-px' : '-top-px'}`}
-                    style={{ background: whiteboard ? 'var(--wb-blue)' : project.accent, boxShadow: whiteboard ? undefined : `0 0 8px ${project.accent}` }} />
+                    style={{ background: whiteboard ? 'var(--wb-blue)' : project.accent || 'var(--text)', boxShadow: whiteboard || !project.accent ? undefined : `0 0 8px ${project.accent}` }} />
                 )}
                 {/* row header: number, title, progress. Click to open the song panel */}
                 <button onClick={() => {
@@ -429,7 +429,7 @@ export function Board({ project }: { project: Project }) {
                   data-tip="Click: open song · Drag: reorder · ⌥↑/↓: move"
                   className={`group/rh relative grid items-center text-left min-w-0 select-none transition-colors ${whiteboard ? 'font-marker text-[19px] uppercase tracking-wide' : `sticky left-0 z-[5] border-r border-[var(--line)] ${open ? 'bg-[var(--rail-hi)]' : 'bg-[var(--rail)] hover:bg-[var(--rail-hi)]'}`}`}
                   style={{ gridColumn: '1 / span 2', gridTemplateColumns: whiteboard ? '1fr 132px' : `1fr ${progW}px` }}>
-                  {!whiteboard && open && <span className="absolute left-0 inset-y-2 w-[3px] rounded-r" style={{ background: project.accent, boxShadow: `0 0 8px ${project.accent}` }} />}
+                  {!whiteboard && open && <span className="absolute left-0 inset-y-2 w-[3px] rounded-r" style={{ background: project.accent || 'var(--text)', boxShadow: project.accent ? `0 0 8px ${project.accent}` : undefined }} />}
                   <span className="px-3 md:px-5 flex items-center gap-2 md:gap-3 min-w-0">
                     {!whiteboard && (
                       <span className="relative font-mono text-[12px] text-[var(--muted)] tabular-nums w-6 shrink-0 cursor-grab active:cursor-grabbing">

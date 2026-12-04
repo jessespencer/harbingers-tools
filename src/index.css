@@ -30,7 +30,7 @@
   --border-field: #7a7368;
   /* Harbingers gold (environments/gold-400): selection, active, focus */
   --gold: #d4b87f;
-  /* status colours when used as text or small marks */
+  /* status colors when used as text or small marks */
   --ok-text: #5ef08f;
   /* in progress is Harbingers gold */
   --warn-text: #d4b87f;
