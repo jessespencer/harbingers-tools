@@ -177,12 +177,8 @@ export function Dashboard() {
       <div className="flex items-center justify-between h-8">
         <div className="flex items-center gap-2.5">
           <span className="led led-done !size-2.5" />
-          {/* the suite, then this tool, like a plugin's cover */}
-          <div className="flex items-center gap-3">
-            <Wordmark className="h-[22px] text-[var(--muted)]" />
-            <span className="h-4 w-px bg-[var(--line-2)]" aria-hidden />
-            <span className="label !text-[var(--text)]/80">Punch List</span>
-          </div>
+          {/* the suite's mark; the tool's name is the page headline */}
+          <Wordmark className="h-7 text-[var(--muted)]" />
         </div>
         <div className="flex items-center gap-2">
           <SyncStatus />
@@ -195,7 +191,7 @@ export function Dashboard() {
       {/* hero: the headline and the one number that sums it up */}
       <header className="enter mt-12 sm:mt-16 flex flex-col md:flex-row md:items-end justify-between gap-8">
         <div className="min-w-0">
-          <h1 className="text-[clamp(2rem,1.2rem+3vw,2.75rem)] leading-[1.05] font-semibold tracking-tight">Recording in progress</h1>
+          <h1 className="text-[clamp(2rem,1.2rem+3vw,2.75rem)] leading-[1.05] font-semibold tracking-tight">Punch List</h1>
           <p className="mt-3 font-mono text-[12px] text-[var(--muted)] tabular-nums">
             {projects.length} {projects.length === 1 ? 'project' : 'projects'} · {projects.reduce((n, p) => n + p.songs.length, 0)} songs · {t.done} parts done · {t.applicable - t.done - t.progress} to go
           </p>

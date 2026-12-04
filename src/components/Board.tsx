@@ -538,7 +538,7 @@ export function Board({ project }: { project: Project }) {
           </button>
           {/* the plugins' quiet sign-off */}
           <span className="h-3 w-px bg-[var(--line-2)]" aria-hidden />
-          <Wordmark className="h-4 text-[var(--logo)]" />
+          <Wordmark className="h-5 text-[var(--logo)]" />
         </div>
         {showHelp && <HelpPanel onClose={() => setShowHelp(false)} />}
       </footer>
