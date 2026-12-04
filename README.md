@@ -4,10 +4,10 @@
 
 ## What's inside
 
-- **The board** — click a cell to step it through next up → in progress → done; drag to select a range; right-click for N/A or a note. Keyboard-first: arrows, `1 2 3 0`, `/` to filter "everything still needing BGVs".
+- **The board** — click a cell to step it through next up → in progress → done; drag to select a range; right-click for N/A or a note. Keyboard-first: arrows, `1 2 3 0`, `/` to filter "everything still needing BGVs". Deleted songs and columns come back with Undo.
 - **Honest progress** — N/A cells leave the math entirely, so a song can reach 100%; in-progress counts for partial credit. Song and project numbers always agree.
 - **Ready-to-mix moment** — a row lights up when its last part is done.
-- **Console or whiteboard** — LED hardware look, or hand-drawn ✕ / ○ marks; dark and light themes.
+- **Console or whiteboard** — LED hardware look, or hand-drawn ✕ / ○ marks; light, dark, or follow your system.
 - **Dashboard** — every record at a glance, as rows or tiles.
 - **Syncs between your devices** — laptop and iPad at the console share one board through a small server you run; it keeps working offline and never silently overwrites.
 - **Your data in one file** — a single SQLite database on your own machine, with timestamped backups and JSON export/import.

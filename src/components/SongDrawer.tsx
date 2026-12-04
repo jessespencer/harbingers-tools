@@ -1,8 +1,10 @@
+import { undoable } from './Toasts'
+import { IconButton } from './IconButton'
+import { Lock, LockOpen, X } from 'lucide-react'
 import { useStore } from '../store'
 import { songTally, pct } from '../progress'
 import { ProgressBar } from './ProgressBar'
 import { cellKey, type Project } from '../types'
-import { ask } from './Dialog'
 
 export function SongDrawer({ project, songId, onClose }: { project: Project; songId: string; onClose: () => void }) {
   const song = project.songs.find((s) => s.id === songId)
@@ -14,7 +16,7 @@ export function SongDrawer({ project, songId, onClose }: { project: Project; son
     .map((c) => ({ col: c.name, note: project.cells[cellKey(song.id, c.id)]?.note }))
     .filter((n) => n.note)
 
-  const input = 'w-full rounded-md bg-[var(--bg)] border border-[var(--line)] px-3 py-2 text-sm outline-none focus:border-[var(--focus)]'
+  const input = 'field'
   return (
     <>
       <aside
@@ -23,7 +25,7 @@ export function SongDrawer({ project, songId, onClose }: { project: Project; son
       >
         <div className="flex items-center justify-between">
           <span className="text-xs uppercase tracking-wider text-[var(--muted)]">Song</span>
-          <button onClick={onClose} className="text-[var(--muted)] hover:text-[var(--text)]">✕</button>
+          <IconButton variant="ghost" label="Close" tipKey="Esc" onClick={onClose}><X size={16} strokeWidth={1.75} /></IconButton>
         </div>
         <input className={`${input} text-lg font-semibold`} value={song.title}
           onChange={(e) => updateSong(project.id, song.id, { title: e.target.value })} />
@@ -35,7 +37,7 @@ export function SongDrawer({ project, songId, onClose }: { project: Project; son
           onClick={() => updateSong(project.id, song.id, { locked: !song.locked })}
           className={`rounded-md border px-3 py-2 text-sm text-left ${song.locked ? 'border-[var(--ok)]/40 bg-[var(--ok)]/10 text-[var(--ok)]' : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--text)]'}`}
         >
-          {song.locked ? '🔒 Locked: you’re happy with this one' : '🔓 Not locked yet'} <kbd className="ml-2">L</kbd>
+          <span className="flex items-center gap-2">{song.locked ? <><Lock size={14} strokeWidth={2} />Locked: you’re happy with this one</> : <><LockOpen size={14} strokeWidth={2} />Not locked yet</>}<kbd className="ml-auto">L</kbd></span>
         </button>
         <label className="text-xs text-[var(--muted)] flex flex-col gap-1">Notes
           <textarea className={`${input} h-36 resize-none`} value={song.notes} placeholder="Refs, ideas, what’s left…"
@@ -55,7 +57,7 @@ export function SongDrawer({ project, songId, onClose }: { project: Project; son
           <button className="px-3 py-1.5 rounded-md border border-[var(--line)] hover:border-[var(--focus)]" onClick={() => moveSong(project.id, song.id, -1)}>↑ Move up</button>
           <button className="px-3 py-1.5 rounded-md border border-[var(--line)] hover:border-[var(--focus)]" onClick={() => moveSong(project.id, song.id, 1)}>↓ Move down</button>
           <button className="ml-auto px-3 py-1.5 rounded-md text-[var(--danger)] hover:bg-[var(--danger)]/10"
-            onClick={async () => { if (await ask({ title: `Delete “${song.title}”?`, body: 'Its parts, notes and progress go with it.', confirmLabel: 'Delete song', danger: true })) { deleteSong(project.id, song.id); onClose() } }}>Delete</button>
+            onClick={() => { onClose(); undoable(project.id, `Deleted “${song.title}”`, () => deleteSong(project.id, song.id)) }}>Delete</button>
         </div>
       </aside>
     </>

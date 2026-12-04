@@ -38,19 +38,32 @@ export function tell(opts: { title: string; body?: string; confirmLabel?: string
 export function DialogHost() {
   const d = useDialog((s) => s.current)
   const confirmRef = useRef<HTMLButtonElement>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
 
   const close = (ok: boolean) => {
     d?.resolve(ok)
     useDialog.setState({ current: null })
+    // focus back to whatever opened it
+    const el = opener.current; opener.current = null
+    if (el?.isConnected) requestAnimationFrame(() => el.focus({ preventScroll: true }))
   }
 
   useEffect(() => {
     if (!d) return
-    confirmRef.current?.focus()
+    if (!opener.current && !boxRef.current?.contains(document.activeElement)) opener.current = document.activeElement as HTMLElement
+    if (!boxRef.current?.contains(document.activeElement)) confirmRef.current?.focus()
     // capture phase, so the board's own shortcuts (Esc = back) don't also fire
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(false) }
-      else if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); close(true) }
+      else if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); (document.activeElement as HTMLElement | null)?.closest('[data-cancel]') ? close(false) : close(true) }
+      else if (e.key === 'Tab') {
+        // keep focus on the dialog's buttons
+        e.preventDefault(); e.stopImmediatePropagation()
+        const btns = [...(boxRef.current?.querySelectorAll<HTMLElement>('button') ?? [])]
+        const i = btns.indexOf(document.activeElement as HTMLElement)
+        btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length]?.focus()
+      }
       else e.stopImmediatePropagation()
     }
     window.addEventListener('keydown', onKey, true)
@@ -60,9 +73,9 @@ export function DialogHost() {
   if (!d) return null
   return (
     <div className="fixed inset-0 z-[60] bg-[var(--overlay)] grid place-items-center p-4" onMouseDown={() => close(false)}>
-      <div role="alertdialog" aria-modal="true" aria-labelledby="dlg-title"
+      <div ref={boxRef} role="alertdialog" aria-modal="true" aria-labelledby="dlg-title"
         onMouseDown={(e) => e.stopPropagation()}
-        className="toast-pop w-full max-w-sm rounded-xl bg-[var(--panel)] border border-[var(--line-2)] shadow-[var(--shadow-pop)] p-5 flex flex-col gap-3">
+        className="toast-pop w-full max-w-sm rounded-xl bg-[var(--panel)] border border-[var(--line-2)] shadow-[var(--shadow-pop)] p-6 flex flex-col gap-3">
         <div className="flex items-start gap-3">
           <span className={`mt-[7px] size-2 rounded-full shrink-0 ${d.danger ? 'bg-[var(--danger)] shadow-[0_0_6px_var(--danger)]' : 'bg-[var(--led-amber)] shadow-[0_0_6px_var(--led-amber)]'}`} />
           <div className="flex flex-col gap-1.5 min-w-0">
@@ -72,7 +85,7 @@ export function DialogHost() {
         </div>
         <div className="flex justify-end gap-2 pt-2">
           {d.cancelLabel && (
-            <button onClick={() => close(false)}
+            <button data-cancel onClick={() => close(false)}
               className="h-8 px-3.5 rounded-md text-sm border border-[var(--line)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--line-2)]">
               {d.cancelLabel}
             </button>

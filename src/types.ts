@@ -47,7 +47,7 @@ export interface Project {
 export interface Settings {
   inProgressWeight: number
   boardStyle: 'clean' | 'whiteboard'
-  theme?: 'dark' | 'light'
+  theme?: ThemePref
   /** Home page layout, per device. */
   dashboardView?: 'rows' | 'tiles'
   /** What the home page previews each project by, per device. */
@@ -64,3 +64,6 @@ export const STATE_LABEL: Record<CellState, string> = {
   done: 'Done',
   na: 'N/A',
 }
+
+/** Light, dark, or follow the OS. */
+export type ThemePref = 'system' | 'light' | 'dark'

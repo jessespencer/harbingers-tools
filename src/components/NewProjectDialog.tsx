@@ -1,3 +1,5 @@
+import { useFocusTrap } from '../useFocusTrap'
+import { Select } from './Select'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { TEMPLATES } from '../templates'
@@ -25,10 +27,11 @@ export function NewProjectDialog({ onClose }: { onClose: () => void }) {
     navigate(`/p/${id}`)
   }
 
-  const input = 'w-full rounded-md bg-[var(--bg)] border border-[var(--line)] px-3 py-2 text-sm outline-none focus:border-[var(--focus)]'
+  const input = 'field'
+  const trap = useFocusTrap<HTMLFormElement>()
   return (
     <div className="fixed inset-0 z-50 bg-[var(--overlay)] grid place-items-center p-4" onMouseDown={onClose}>
-      <form
+      <form ref={trap} role="dialog" aria-modal="true" aria-label="New project"
         onSubmit={submit}
         onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.key === 'Escape' && onClose()}
@@ -43,14 +46,14 @@ export function NewProjectDialog({ onClose }: { onClose: () => void }) {
             <input className={input} value={artist} onChange={(e) => setArtist(e.target.value)} placeholder="Optional" />
           </label>
           <label className="text-xs text-[var(--muted)] flex flex-col gap-1">Type
-            <select className={input} value={type} onChange={(e) => setType(e.target.value as ProjectType)}>
+            <Select className={input} value={type} onChange={(e) => setType(e.target.value as ProjectType)}>
               <option value="single">Single</option><option value="ep">EP</option><option value="album">Album</option>
-            </select>
+            </Select>
           </label>
           <label className="col-span-2 text-xs text-[var(--muted)] flex flex-col gap-1">Template
-            <select className={input} value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
+            <Select className={input} value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
               {TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.columns.length} columns)</option>)}
-            </select>
+            </Select>
           </label>
           <label className="col-span-2 text-xs text-[var(--muted)] flex flex-col gap-1">Songs, one per line
             <textarea className={`${input} h-28 resize-none`} value={songs} onChange={(e) => setSongs(e.target.value)} />

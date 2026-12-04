@@ -29,7 +29,7 @@ export function LedMatrix({ project, dot: dotMax = 6, gap: gapMax = 3, maxWidth 
             <span key={s.id + c.id} className="rounded-full"
               style={{
                 width: dot, height: dot, background: COLOR[st],
-                boxShadow: st === 'done' ? '0 0 4px rgba(94,240,143,.5)' : st === 'progress' ? '0 0 4px rgba(255,179,64,.4)' : st === 'na' ? 'inset 0 0 0 1px var(--line)' : 'var(--led-off-shadow)',
+                boxShadow: st === 'done' ? '0 0 4px color-mix(in srgb, var(--led-green) 50%, transparent)' : st === 'progress' ? '0 0 4px color-mix(in srgb, var(--led-amber) 40%, transparent)' : st === 'na' ? 'inset 0 0 0 1px var(--line)' : 'var(--led-off-shadow)',
               }} />
           )
         }),

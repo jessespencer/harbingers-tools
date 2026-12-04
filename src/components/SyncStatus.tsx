@@ -32,7 +32,7 @@ export function SyncStatus() {
         ? 'This device and the server both changed. Choose which copy to keep.'
         : `Last synced: ${ago(lastSyncedAt)}`
   return (
-    <span title={title} className="h-8 px-3 hidden sm:flex items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--bg)] label !text-[10px]">
+    <span data-tip={title} className="h-8 px-3 hidden sm:flex items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--bg)] label !text-[10px]">
       <span className={`size-2 rounded-full ${look.dot}`} />
       {look.label}{status === 'offline' && dirty ? ' ·  unsynced' : ''}
     </span>

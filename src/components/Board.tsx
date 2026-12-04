@@ -1,3 +1,9 @@
+import { toast, undoable } from './Toasts'
+import { useFocusTrap } from '../useFocusTrap'
+import { Select } from './Select'
+import { Menu, MenuDivider, MenuItem, useMenuKeys } from './Menu'
+import { IconButton } from './IconButton'
+import { Check, ChevronLeft, ChevronRight, Ellipsis, Pencil, Lock, Plus, Presentation, SlidersVertical, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { partsComplete, pct, projectTally, songTally, stateOf } from '../progress'
@@ -8,7 +14,7 @@ import { SongDrawer } from './SongDrawer'
 import { ThemeToggle } from './ThemeToggle'
 import { SyncStatus } from './SyncStatus'
 import { ProjectSettingsDialog } from './ProjectSettingsDialog'
-import { ask } from './Dialog'
+import { Cover } from './Cover'
 import { navigate } from '../App'
 
 interface Pos { r: number; c: number }
@@ -26,14 +32,12 @@ export function Board({ project }: { project: Project }) {
   const [anchor, setAnchor] = useState<Pos | null>(null)
   const [noteFor, setNoteFor] = useState<{ songId: string; columnId: string } | null>(null)
   // right-click menu on a cell: set state (incl. N/A) or add a note
-  const [moreOpen, setMoreOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [cellMenu, setCellMenu] = useState<{ x: number; y: number; songId: string; columnId: string } | null>(null)
   const [drawerSong, setDrawerSong] = useState<string | null>(null)
   const [renaming, setRenaming] = useState<string | null>(null)
   const [adding, setAdding] = useState<'song' | 'part' | 'stage' | null>(null)
   const [showHelp, setShowHelp] = useState(false)
-  const [toast, setToast] = useState<string | null>(null)
   const [glow, setGlow] = useState<Set<string>>(new Set())
   // keyboard mode shows the cursor box; in mouse mode the highlight just follows the pointer
   const [kbd, setKbd] = useState(false)
@@ -61,18 +65,13 @@ export function Board({ project }: { project: Project }) {
     if (prev) {
       const fresh = project.songs.filter((s) => now.get(s.id) && prev.get(s.id) === false)
       if (fresh.length) {
-        setToast(`🎚  ${fresh.map((s) => s.title).join(', ')} ${fresh.length > 1 ? 'are' : 'is'} ready to mix`)
+        toast(`${fresh.map((s) => s.title).join(', ')} ${fresh.length > 1 ? 'are' : 'is'} ready to mix`, { good: true })
         setGlow(new Set(fresh.map((s) => s.id)))
         setTimeout(() => setGlow(new Set()), 1700)
       }
     }
     prevReady.current = now
   }, [project])
-  useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(null), 3200)
-    return () => clearTimeout(t)
-  }, [toast])
 
   const range = useMemo(() => {
     const a = anchor ?? cursor
@@ -109,7 +108,6 @@ export function Board({ project }: { project: Project }) {
       const el = e.target as HTMLElement
       if (el.closest('input, textarea, select, [contenteditable]') || noteFor || adding || settingsOpen) return
       if (e.metaKey || e.ctrlKey) return
-      if (moreOpen) { if (e.key === 'Escape') setMoreOpen(false); return }
       if (cellMenu) {
         // while the menu is open its own shortcuts apply
         e.preventDefault()
@@ -281,10 +279,18 @@ export function Board({ project }: { project: Project }) {
   const lineCls = whiteboard ? 'border-t-2 wb-line' : 'border-t border-[var(--line)]'
 
   return (
-    <div className="h-screen flex">
+    <div className="h-full flex">
     <div className="flex-1 min-w-0 flex flex-col">
       {/* ---------- top bar ---------- */}
-      <header className="px-4 md:px-8 pt-4 md:pt-6 pb-5 md:pb-6 border-b border-[var(--line)] bg-[var(--inset)]">
+      <header className={`${project.artwork ? 'art-header ' : ''}relative isolate overflow-hidden px-4 md:px-8 pt-4 md:pt-6 pb-5 md:pb-6 border-b border-[var(--line)] bg-[var(--inset)]`}>
+        {/* the artwork, full-bleed behind the header, shaded so the text and stats stay readable */}
+        {project.artwork && (
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+            <img src={project.artwork} alt="" draggable={false} className="size-full object-cover object-center scale-105 blur-[2px] saturate-[.7] opacity-45" />
+            <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, color-mix(in srgb, var(--inset) 72%, transparent) 0%, color-mix(in srgb, var(--inset) 55%, transparent) 30%, color-mix(in srgb, var(--inset) 30%, transparent) 55%, color-mix(in srgb, var(--inset) 88%, transparent) 100%)' }} />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent from-50% to-[var(--inset)]/70" />
+          </div>
+        )}
         <div className="flex items-center justify-between gap-3 mb-4 md:mb-5">
           <button onClick={() => navigate('/')} className="label hover:text-[var(--text)]">‹ All projects</button>
           <div className="flex items-center gap-2">
@@ -293,52 +299,44 @@ export function Board({ project }: { project: Project }) {
             <div className="flex h-8 rounded-md bg-[var(--bg)] border border-[var(--line)] p-0.5">
               {(['clean', 'whiteboard'] as const).map((st) => (
                 <button key={st} onClick={() => updateSettings({ boardStyle: st })}
-                  className={`label !text-[10px] px-3 rounded-[5px] ${settings.boardStyle === st ? '!text-[var(--text)] bg-[var(--panel-2)] shadow-[inset_0_0_0_1px_var(--line-2)]' : 'hover:!text-[var(--text)]'}`}>
-                  {st === 'clean' ? 'Console' : 'Whiteboard'}
+                  data-tip={st === 'clean' ? 'Console' : 'Whiteboard'} data-tip-key="W" aria-label={st === 'clean' ? 'Console style' : 'Whiteboard style'} aria-pressed={settings.boardStyle === st}
+                  className={`hit w-8 grid place-items-center rounded-[5px] ${settings.boardStyle === st ? 'text-[var(--text)] bg-[var(--panel-2)] shadow-[inset_0_0_0_1px_var(--line-2)]' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>
+                  {st === 'clean' ? <SlidersVertical size={15} strokeWidth={1.75} /> : <Presentation size={15} strokeWidth={1.75} />}
                 </button>
               ))}
             </div>
-            <button onClick={() => setShowHelp((v) => !v)} title="Keyboard shortcuts (?)"
-              className={`hidden md:flex h-8 items-center gap-2 px-3 rounded-md border label !text-[10px] ${showHelp ? 'border-[var(--line-2)] bg-[var(--panel-2)] !text-[var(--text)]' : 'border-[var(--line)] bg-[var(--bg)] hover:!text-[var(--text)] hover:border-[var(--line-2)]'}`}>
-              Keys <span className="font-mono text-[var(--faint)]">?</span>
-            </button>
             <ThemeToggle />
-            <div className="relative">
-              <button onClick={() => setMoreOpen((v) => !v)} title="More"
-                className={`h-8 w-8 grid place-items-center rounded-md border text-[var(--muted)] hover:text-[var(--text)] ${moreOpen ? 'border-[var(--line-2)] bg-[var(--panel-2)]' : 'border-[var(--line)] bg-[var(--bg)] hover:border-[var(--line-2)]'}`}>
-                <span className="text-base leading-none tracking-[0.1em] -mt-1">···</span>
-              </button>
-              {moreOpen && (
-                <>
-                  <div className="fixed inset-0 z-40" onMouseDown={() => setMoreOpen(false)} />
-                  <div className="absolute right-0 top-10 z-50 w-48 rounded-lg bg-[var(--panel-2)] border border-[var(--line-2)] shadow-[var(--shadow-pop)] p-1.5">
-                    <button onClick={() => { setMoreOpen(false); setSettingsOpen(true) }}
-                      className="w-full text-left px-2.5 py-2 rounded-md text-[13.5px] text-[var(--text)]/85 hover:bg-[var(--hover-2)]">Project settings…</button>
-                    <div className="my-1 border-t border-[var(--line)]" />
-                    <button onClick={async () => { setMoreOpen(false); if (await ask({ title: `Delete “${project.title}”?`, body: `All ${project.songs.length} songs and their progress will be deleted.`, confirmLabel: 'Delete project', danger: true })) { deleteProject(project.id); navigate('/') } }}
-                      className="w-full text-left px-2.5 py-2 rounded-md text-[13.5px] text-[var(--danger)] hover:bg-[var(--danger)]/10">Delete project…</button>
-                  </div>
-                </>
-              )}
-            </div>
+            <Menu label="More" icon={<Ellipsis size={16} strokeWidth={1.75} />} width="w-48">
+              {(close) => <>
+                <MenuItem onClick={() => { close(); setSettingsOpen(true) }}>Project settings…</MenuItem>
+                <MenuDivider />
+                <MenuItem danger onClick={() => { close(); undoable(project.id, `Deleted “${project.title}”`, () => deleteProject(project.id)); navigate('/') }}>Delete project</MenuItem>
+              </>}
+            </Menu>
           </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row lg:items-end gap-5 lg:gap-10">
+        <div className="flex flex-col xl:flex-row xl:items-center gap-5 xl:gap-10">
+          <div className="min-w-0 flex-1 flex items-center gap-4 md:gap-6">
+          <button onClick={() => setSettingsOpen(true)} data-tip={project.artwork ? 'Change artwork' : 'Add artwork'} aria-label={project.artwork ? 'Change artwork' : 'Add artwork'}
+            className="shrink-0 rounded-md shadow-[var(--shadow-pop)] hover:brightness-110 transition-[filter]">
+            <Cover project={project} className="size-16 md:size-[104px]" />
+          </button>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1">
               <span className="size-2 rounded-full" style={{ background: project.accent, boxShadow: `0 0 8px ${project.accent}` }} />
-              <button onClick={() => setSettingsOpen(true)} title="Change type (single / EP / album)"
+              <button onClick={() => setSettingsOpen(true)} data-tip="Change type (single / EP / album)"
                 className="label hover:!text-[var(--text)] underline decoration-dotted decoration-[var(--faint)] underline-offset-4">{project.type === 'ep' ? 'EP' : project.type}</button>
-              <span className="label !text-[var(--faint)]">·</span>
-              <input className="label bg-transparent outline-none focus:!text-[var(--text)] min-w-0 placeholder:text-[var(--faint)]" value={project.artist} placeholder="Add artist"
+              <span aria-hidden className="label !text-[var(--faint)]">·</span>
+              <input aria-label="Artist" className="label bg-transparent outline-none focus:!text-[var(--text)] min-w-0 placeholder:text-[var(--muted)] max-sm:!text-[16px] max-sm:!normal-case max-sm:!tracking-normal" value={project.artist} placeholder="Add artist"
                 onChange={(e) => updateProject(project.id, { artist: e.target.value })} />
             </div>
-            <input className="bg-transparent text-[28px] md:text-[34px] leading-tight font-semibold tracking-tight outline-none w-full" value={project.title}
+            <input aria-label="Project title" className="bg-transparent text-[clamp(1.6rem,1.1rem+1.8vw,2.15rem)] leading-tight font-semibold tracking-tight outline-none w-full" value={project.title}
               onChange={(e) => updateProject(project.id, { title: e.target.value })} />
           </div>
+          </div>
 
-          <div className="flex flex-wrap items-end gap-x-8 gap-y-4 lg:shrink-0">
+          <div className="flex flex-wrap items-end gap-x-8 gap-y-4 xl:shrink-0">
             <Stat label="Done" value={total.done} color="var(--led-green)" />
             <Stat label="In prog" value={total.progress} color="var(--led-amber)" />
             <Stat label="Left" value={left} />
@@ -364,7 +362,7 @@ export function Board({ project }: { project: Project }) {
       )}
 
       {/* ---------- board ---------- */}
-      <div className="flex-1 min-h-0 overflow-auto px-3 md:px-8 py-4 md:py-6">
+      <div id="main" role="main" tabIndex={-1} className="outline-none flex-1 min-h-0 overflow-auto px-3 md:px-8 py-4 md:py-6">
         <div onMouseLeave={() => setHovering(false)} className={`inline-block min-w-fit ${whiteboard ? 'whiteboard block w-full rounded-lg p-5 shadow-[var(--wb-shadow)] border-[10px] border-[var(--wb-frame)]' : 'panel rounded-xl block w-full ![background:var(--panel)]'}`}>
           {/* section labels */}
           {!whiteboard && (
@@ -388,7 +386,7 @@ export function Board({ project }: { project: Project }) {
 
           {/* column headers */}
           <div className="grid" style={{ gridTemplateColumns: gridTemplate }}>
-            <div style={{ gridColumn: '1 / span 2' }} className={whiteboard ? 'font-marker text-[var(--wb-ink)]/50 px-3 flex items-end pb-2' : 'sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)]'}>{whiteboard ? 'SONG' : ''}</div>
+            <div style={{ gridColumn: '1 / span 2' }} className={whiteboard ? 'font-marker text-[var(--wb-ink)]/65 px-3 flex items-end pb-2' : 'sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)]'}>{whiteboard ? 'SONG' : ''}</div>
             {cols.map((c, i) => (
               <div key={c.id} style={{ gridColumn: gc(i) }}>
                 <ColumnHeader col={c} whiteboard={whiteboard} active={filterCol === c.id} hot={showHot && cursor.c === i}
@@ -397,12 +395,12 @@ export function Board({ project }: { project: Project }) {
                   onRename={(name) => { if (name.trim()) renameColumn(project.id, c.id, name.trim()); setRenaming(null) }}
                   onStartRename={() => setRenaming(c.id)}
                   onMove={(d) => moveColumn(project.id, c.id, d)}
-                  onDelete={async () => { if (await ask({ title: `Delete the “${c.name}” column?`, body: 'Its state and notes on every song are removed.', confirmLabel: 'Delete column', danger: true })) deleteColumn(project.id, c.id) }} />
+                  onDelete={() => undoable(project.id, `Deleted the “${c.name}” column`, () => deleteColumn(project.id, c.id))} />
               </div>
             ))}
             <div style={{ gridColumn: gc(cols.length - 1) + 1 }} className="flex items-end justify-center pb-2">
-              <button title="Add column" onClick={() => setAdding('part')}
-                className={`size-6 rounded font-mono ${whiteboard ? 'text-[var(--wb-ink)]/50 hover:bg-[var(--wb-ink)]/10' : 'text-[var(--faint)] hover:text-[var(--text)] hover:bg-[var(--hover-2)]'}`}>+</button>
+              <button data-tip="Add column" aria-label="Add column" onClick={() => setAdding('part')}
+                className={`size-6 rounded font-mono ${whiteboard ? 'text-[var(--wb-ink)]/65 hover:bg-[var(--wb-ink)]/10' : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--hover-2)]'} grid place-items-center`}><Plus size={14} strokeWidth={1.75} /></button>
             </div>
           </div>
 
@@ -427,19 +425,19 @@ export function Board({ project }: { project: Project }) {
                     setDrawerSong((cur) => (cur === s.id ? null : s.id))
                   }}
                   onPointerDown={(e) => { if (e.button === 0) songPress.current = { id: s.id, y: e.clientY, moved: false } }}
-                  title="Click: open song · Drag: reorder · Alt+↑/↓: move"
+                  data-tip="Click: open song · Drag: reorder · ⌥↑/↓: move"
                   className={`group/rh relative grid items-center text-left min-w-0 select-none transition-colors ${whiteboard ? 'font-marker text-[19px] uppercase tracking-wide' : `sticky left-0 z-[5] border-r border-[var(--line)] ${open ? 'bg-[var(--rail-hi)]' : 'bg-[var(--rail)] hover:bg-[var(--rail-hi)]'}`}`}
                   style={{ gridColumn: '1 / span 2', gridTemplateColumns: whiteboard ? '1fr 132px' : `1fr ${progW}px` }}>
                   {!whiteboard && open && <span className="absolute left-0 inset-y-2 w-[3px] rounded-r" style={{ background: project.accent, boxShadow: `0 0 8px ${project.accent}` }} />}
                   <span className="px-3 md:px-5 flex items-center gap-2 md:gap-3 min-w-0">
                     {!whiteboard && (
-                      <span className="relative font-mono text-[12px] text-[var(--faint)] tabular-nums w-6 shrink-0 cursor-grab active:cursor-grabbing">
+                      <span className="relative font-mono text-[12px] text-[var(--muted)] tabular-nums w-6 shrink-0 cursor-grab active:cursor-grabbing">
                         <span className="group-hover/rh:opacity-0">{String(r + 1).padStart(2, '0')}</span>
                         <span aria-hidden className="absolute inset-0 grid place-items-center text-[var(--muted)] opacity-0 group-hover/rh:opacity-100 text-[14px] leading-none">⠿</span>
                       </span>
                     )}
-                    <span className={`truncate ${whiteboard ? (hotRow ? 'text-[var(--wb-blue)]' : '') : `text-[15px] md:text-[16px] font-medium ${hotRow || open ? 'text-[var(--text)]' : 'text-[var(--text)]/85'}`}`}>{s.title}</span>
-                    {s.locked && <span title="Locked" className="text-[11px] opacity-70 shrink-0">🔒</span>}
+                    <span data-tip-overflow className={`truncate ${whiteboard ? (hotRow ? 'text-[var(--wb-blue)]' : '') : `text-[15px] md:text-[16px] font-medium ${hotRow || open ? 'text-[var(--text)]' : 'text-[var(--text)]/85'}`}`}>{s.title}</span>
+                    {s.locked && <span data-tip="Locked" data-tip-key="L" className="opacity-60 shrink-0"><Lock size={12} strokeWidth={2} /></span>}
                     {!whiteboard && <span className={`ml-auto shrink-0 text-[var(--muted)] transition-opacity ${open ? 'opacity-100' : 'opacity-0 group-hover/rh:opacity-100'}`}>›</span>}
                   </span>
                   <span className="flex items-center gap-2.5 pr-2 md:pr-3">
@@ -448,7 +446,7 @@ export function Board({ project }: { project: Project }) {
                     ) : (
                       <>
                         {!compactRail && <span className="flex-1"><Meter t={t} segments={10} height={8} gap={2} /></span>}
-                        <span className={`font-mono text-[14px] tabular-nums w-11 ml-auto text-right ${t.percent >= 1 ? 'text-[var(--led-green)]' : 'text-[var(--muted)]'}`}>{pct(t.percent)}</span>
+                        <span className={`font-mono text-[14px] tabular-nums w-11 ml-auto text-right ${t.percent >= 1 ? 'text-[var(--ok-text)]' : 'text-[var(--muted)]'}`}>{pct(t.percent)}</span>
                       </>
                     )}
                   </span>
@@ -472,8 +470,8 @@ export function Board({ project }: { project: Project }) {
                   )
                 })}
                 {ready && !whiteboard && (
-                  <div style={{ gridColumn: gc(cols.length - 1) + 1 }} className="grid place-items-center" title="All parts tracked: ready to mix">
-                    <span className="font-mono text-[9px] tracking-wider text-[var(--led-green)]">RDY</span>
+                  <div style={{ gridColumn: gc(cols.length - 1) + 1 }} className="grid place-items-center" data-tip="All parts tracked: ready to mix">
+                    <span className="font-mono text-[9px] tracking-wider text-[var(--ok-text)]">RDY</span>
                   </div>
                 )}
               </div>
@@ -481,13 +479,24 @@ export function Board({ project }: { project: Project }) {
           })}
 
           {/* add song */}
+          {/* empty states: nothing left for this filter, or no songs yet */}
+          {filterCol && songs.length === 0 && (
+            <div className={`${lineCls} px-6 py-10 flex flex-col items-center gap-2 text-center`}>
+              <span className="led led-done" />
+              <div className="text-sm font-medium">No songs still need {filterName}</div>
+              <button onClick={() => setFilterCol(null)} className="label hover:!text-[var(--text)]">Clear filter <kbd>Esc</kbd></button>
+            </div>
+          )}
+          {!filterCol && project.songs.length === 0 && adding !== 'song' && (
+            <div className={`${lineCls} px-6 py-10 text-center text-sm text-[var(--muted)]`}>No songs yet. Add the first one below.</div>
+          )}
           {!filterCol && (
             <div className={`${lineCls} px-4 py-2.5`}>
               {adding === 'song' ? (
                 <div className="max-w-sm"><InlineInput placeholder="Song title · Enter to add · Esc to stop" keepOpen
                   onSubmit={(v) => v && addSong(project.id, v)} onCancel={() => setAdding(null)} /></div>
               ) : (
-                <button onClick={() => setAdding('song')} className={whiteboard ? 'font-marker text-sm text-[var(--wb-ink)]/40 hover:text-[var(--wb-ink)]/70' : 'label hover:!text-[var(--text)]'}>+ Add song</button>
+                <button onClick={() => setAdding('song')} className={whiteboard ? 'font-marker text-sm text-[var(--wb-ink)]/65 hover:text-[var(--wb-ink)]' : 'label hover:!text-[var(--text)]'}>+ Add song</button>
               )}
             </div>
           )}
@@ -495,29 +504,42 @@ export function Board({ project }: { project: Project }) {
 
         {(adding === 'part' || adding === 'stage') && (
           <div className="mt-4 flex items-center gap-2 max-w-md">
-            <select value={adding} onChange={(e) => setAdding(e.target.value as 'part' | 'stage')}
-              className="rounded-md bg-[var(--panel)] border border-[var(--line)] px-2 py-2 text-sm">
+            <Select value={adding} onChange={(e) => setAdding(e.target.value as 'part' | 'stage')} wrapperClassName="shrink-0 w-28"
+              className="field">
               <option value="part">Part</option><option value="stage">Stage</option>
-            </select>
+            </Select>
             <InlineInput placeholder="Column name, e.g. Banjo" onSubmit={(v) => { if (v) addColumn(project.id, v, adding); setAdding(null) }} onCancel={() => setAdding(null)} />
           </div>
         )}
       </div>
 
       {/* ---------- legend strip ---------- */}
-      <footer className="px-4 md:px-8 py-2.5 border-t border-[var(--line)] bg-[var(--inset)] flex flex-wrap items-center gap-x-6 gap-y-2">
+      <footer className="relative px-4 md:px-8 py-2.5 border-t border-[var(--line)] bg-[var(--inset)] flex flex-wrap items-center gap-x-6 gap-y-2">
         <LegendItem state="done" label="Done" />
         <LegendItem state="progress" label="In progress" />
         <LegendItem state="next" label="Next up" />
         <LegendItem state="na" label="N/A" />
-        <span className="ml-auto label !normal-case !tracking-normal hidden xl:flex items-center gap-1.5 whitespace-nowrap">
-          click cycles · drag selects · right-click menu · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>0</kbd> set · <kbd>/</kbd> filter · <kbd>n</kbd> note · <kbd>?</kbd> all keys
-        </span>
+        <div className="ml-auto hidden md:flex items-center gap-5 whitespace-nowrap text-[11.5px] text-[var(--muted)]">
+          <div className="hidden xl:flex items-center gap-5">
+            {([['Click', 'cycle'], ['Drag', 'select'], ['Right-click', 'menu']] as const).map(([what, does]) => (
+              <span key={what}><span className="text-[var(--text)]/85">{what}</span> {does}</span>
+            ))}
+            <span className="h-3 w-px bg-[var(--line-2)]" />
+            {([[['1', '2', '3', '0'], 'set'], [['/'], 'filter'], [['n'], 'note']] as const).map(([keys, does]) => (
+              <span key={does} className="flex items-center gap-1.5">
+                <span className="flex gap-0.5">{keys.map((k) => <kbd key={k}>{k}</kbd>)}</span>{does}
+              </span>
+            ))}
+          </div>
+          <button onClick={() => setShowHelp((v) => !v)} aria-expanded={showHelp}
+            className={`flex items-center gap-1.5 -mx-2 px-2 py-1 rounded-md ${showHelp ? 'bg-[var(--panel-2)] text-[var(--text)]' : 'hover:text-[var(--text)] hover:bg-[var(--hover-2)]'}`}>
+            <kbd>?</kbd>All keys
+          </button>
+        </div>
+        {showHelp && <HelpPanel onClose={() => setShowHelp(false)} />}
       </footer>
 
     </div>
-
-      {showHelp && <HelpPanel onClose={() => setShowHelp(false)} />}
 
       {settingsOpen && <ProjectSettingsDialog project={project} onClose={() => setSettingsOpen(false)} />}
 
@@ -540,12 +562,6 @@ export function Board({ project }: { project: Project }) {
 
       {drawerSong && <SongDrawer project={project} songId={drawerSong} onClose={() => setDrawerSong(null)} />}
 
-      {toast && (
-        <div className="toast-in fixed bottom-16 left-1/2 z-50 panel rounded-lg px-5 py-3 flex items-center gap-3">
-          <span className="led led-done" />
-          <span className="text-sm">{toast}</span>
-        </div>
-      )}
     </div>
   )
 }
@@ -576,20 +592,20 @@ function ColumnHeader({ col, whiteboard, active, hot, renaming, onFilter, onRena
   }
   return (
     <div className={`group relative ${whiteboard ? 'h-32' : 'h-16'} ${!whiteboard && hot ? 'bg-[var(--hover)]' : ''}`}>
-      <button onClick={onFilter} onDoubleClick={onStartRename} title="Click: songs still needing this · Double-click: rename"
+      <button onClick={onFilter} onDoubleClick={onStartRename} data-tip="Click: songs still needing this · Double-click: rename"
         className={whiteboard
           ? `absolute bottom-2 left-1/2 origin-bottom-left -rotate-[58deg] whitespace-nowrap font-marker text-[15px] uppercase ${active ? 'text-[var(--wb-active)]' : hot ? 'text-[var(--wb-blue)]' : 'text-[var(--wb-ink)]/80'}`
           : `absolute inset-0 flex items-end justify-center pb-3`}>
         {whiteboard ? col.name : (
-          <span className={`font-mono text-[11.5px] leading-[1.25] uppercase tracking-[0.08em] text-center px-1 transition-colors ${active ? 'text-[var(--led-amber)]' : hot ? 'text-[var(--text)]' : 'text-[var(--muted)]'}`}>
+          <span className={`font-mono text-[11.5px] leading-[1.25] uppercase tracking-[0.08em] text-center px-1 transition-colors ${active ? 'text-[var(--warn-text)]' : hot ? 'text-[var(--text)]' : 'text-[var(--muted)]'}`}>
             {col.name}
           </span>
         )}
       </button>
-      <div className={`absolute top-0.5 inset-x-0 hidden group-hover:flex justify-center gap-1 text-[9px] ${whiteboard ? 'text-[var(--wb-ink)]/60' : 'text-[var(--faint)]'}`}>
-        <button className="px-0.5 hover:text-[var(--text)]" title="Move left" onClick={() => onMove(-1)}>◀</button>
-        <button className="px-0.5 hover:text-[var(--danger)]" title="Delete column" onClick={onDelete}>✕</button>
-        <button className="px-0.5 hover:text-[var(--text)]" title="Move right" onClick={() => onMove(1)}>▶</button>
+      <div className={`absolute top-0.5 inset-x-0 hidden group-hover:flex justify-center gap-1 text-[9px] ${whiteboard ? 'text-[var(--wb-ink)]/60' : 'text-[var(--muted)]'}`}>
+        <button className="p-0.5 rounded hover:text-[var(--text)]" data-tip="Move left" aria-label="Move column left" onClick={() => onMove(-1)}><ChevronLeft size={12} strokeWidth={2} /></button>
+        <button className="p-0.5 rounded hover:text-[var(--danger)]" data-tip="Delete column" aria-label="Delete column" onClick={onDelete}><X size={12} strokeWidth={2} /></button>
+        <button className="p-0.5 rounded hover:text-[var(--text)]" data-tip="Move right" aria-label="Move column right" onClick={() => onMove(1)}><ChevronRight size={12} strokeWidth={2} /></button>
       </div>
     </div>
   )
@@ -608,15 +624,16 @@ function InlineInput({ initial = '', placeholder, onSubmit, onCancel, keepOpen, 
         if (e.key === 'Enter') { onSubmit(v.trim()); if (keepOpen) setV('') }
         if (e.key === 'Escape') onCancel()
       }}
-      className={`w-full rounded-md bg-[var(--bg)] text-[var(--text)] border border-[var(--line)] outline-none focus:border-[var(--focus)] ${small ? 'px-1.5 py-1 text-xs' : 'px-3 py-2 text-sm'}`} />
+      className={`field ${small ? '!px-1.5 !py-1 !text-xs' : ''}`} />
   )
 }
 
 function NoteEditor({ title, initial, onSave, onCancel }: { title: string; initial: string; onSave: (v: string) => void; onCancel: () => void }) {
   const [v, setV] = useState(initial)
+  const trap = useFocusTrap<HTMLDivElement>()
   return (
-    <div className="fixed inset-0 z-50 bg-[var(--overlay)] grid place-items-center" onMouseDown={onCancel}>
-      <div onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-md rounded-xl bg-[var(--panel)] border border-[var(--line)] p-5 flex flex-col gap-3">
+    <div className="fixed inset-0 z-50 bg-[var(--overlay)] grid place-items-center p-4" onMouseDown={onCancel}>
+      <div ref={trap} role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-md rounded-xl bg-[var(--panel)] border border-[var(--line)] shadow-[var(--shadow-pop)] p-6 flex flex-col gap-3 toast-pop">
         <div className="text-sm font-semibold">{title}</div>
         <textarea autoFocus value={v} onChange={(e) => setV(e.target.value)} placeholder="e.g. redo V2 doubles, needs a warmer tone"
           onKeyDown={(e) => {
@@ -624,7 +641,7 @@ function NoteEditor({ title, initial, onSave, onCancel }: { title: string; initi
             if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onSave(v) }
             if (e.key === 'Escape') onCancel()
           }}
-          className="h-28 resize-none rounded-md bg-[var(--bg)] border border-[var(--line)] px-3 py-2 text-sm outline-none focus:border-[var(--focus)]" />
+          className="field h-28 resize-none" />
         <div className="text-xs text-[var(--muted)]"><kbd>Enter</kbd> save · <kbd>Shift</kbd>+<kbd>Enter</kbd> newline · <kbd>Esc</kbd> cancel</div>
       </div>
     </div>
@@ -632,31 +649,51 @@ function NoteEditor({ title, initial, onSave, onCancel }: { title: string; initi
 }
 
 function HelpPanel({ onClose }: { onClose: () => void }) {
-  const rows: [string, string][] = [
+  const mouse: [string, string][] = [
     ['Click', 'Cycle Next → In progress → Done'],
     ['Drag / Shift-click', 'Select a range'],
     ['Alt-click', 'Toggle N/A'],
-    ['Right-click', 'Cell menu: set state, N/A, note'],
-    ['← ↑ → ↓ / h j k l', 'Move cursor (Shift to select)'],
-    ['1 2 3 0', 'Next / In progress / Done / N/A'],
-    ['Space', 'Cycle the cursor cell'],
-    ['n', 'Note on the cursor cell'],
-    ['Enter', 'Open song'],
-    ['L', 'Lock / unlock song'],
-    ['⌥ ↑ / ↓', 'Move song up / down'],
+    ['Right-click', 'Cell menu: state, N/A, note'],
     ['Drag song name', 'Reorder songs'],
-    ['/', 'Filter to songs still needing this column'],
-    ['w', 'Toggle whiteboard style'],
-    ['Esc', 'Clear selection → filter → back'],
   ]
+  const keys: [string[], string][] = [
+    [['←', '↑', '→', '↓'], 'Move cursor (Shift selects)'],
+    [['h', 'j', 'k', 'l'], 'Move cursor, Vim-style'],
+    [['1', '2', '3', '0'], 'Next / In progress / Done / N/A'],
+    [['Space'], 'Cycle the cursor cell'],
+    [['n'], 'Note on the cursor cell'],
+    [['Enter'], 'Open song'],
+    [['L'], 'Lock / unlock song'],
+    [['⌥', '↑ ↓'], 'Move song up / down'],
+    [['/'], 'Filter to songs still needing this column'],
+    [['w'], 'Toggle whiteboard style'],
+    [['Esc'], 'Clear selection → filter → back'],
+  ]
+  const trap = useFocusTrap<HTMLDivElement>()
   return (
-    <div className="fixed right-6 bottom-6 z-40 w-80 rounded-xl bg-[var(--panel)] border border-[var(--line)] p-4 shadow-2xl">
-      <div className="flex justify-between mb-3"><span className="text-sm font-semibold">Keyboard</span><button onClick={onClose} className="text-[var(--muted)] hover:text-[var(--text)]">✕</button></div>
-      <div className="flex flex-col gap-1.5 text-xs">
-        {rows.map(([k, d]) => <div key={k} className="flex justify-between gap-3"><span className="text-[var(--muted)]">{k}</span><span className="text-right">{d}</span></div>)}
+    <>
+      <div className="fixed inset-0 z-30" onMouseDown={onClose} />
+      <div ref={trap} role="dialog" aria-label="Keyboard shortcuts"
+        className="absolute right-4 md:right-8 bottom-full mb-2 z-40 w-[400px] max-h-[70vh] overflow-auto rounded-xl bg-[var(--panel-2)] border border-[var(--line-2)] shadow-[var(--shadow-pop)] p-5">
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-sm font-semibold">Shortcuts</span>
+          <IconButton variant="ghost" label="Close" tipKey="Esc" onClick={onClose}><X size={15} strokeWidth={1.75} /></IconButton>
+        </div>
+        <div className="label mb-2">Mouse</div>
+        <div className="grid grid-cols-[132px_1fr] gap-x-4 gap-y-2 text-[13px] mb-5">
+          {mouse.map(([k, d]) => <HelpRow key={k} keys={<span className="text-[var(--muted)]">{k}</span>} does={d} />)}
+        </div>
+        <div className="label mb-2">Keyboard</div>
+        <div className="grid grid-cols-[132px_1fr] gap-x-4 gap-y-2 text-[13px]">
+          {keys.map(([k, d]) => <HelpRow key={d} keys={<span className="flex flex-wrap gap-0.5">{k.map((x) => <kbd key={x}>{x}</kbd>)}</span>} does={d} />)}
+        </div>
       </div>
-    </div>
+    </>
   )
+}
+
+function HelpRow({ keys, does }: { keys: React.ReactNode; does: string }) {
+  return <><div className="flex items-center">{keys}</div><div className="text-[var(--text)]/85">{does}</div></>
 }
 
 /** True below 768px: the board switches to a slim song rail. */
@@ -687,9 +724,11 @@ function CellMenu({ x, y, count, current, hasNote, onSet, onNote, onClose }: {
   const W = 236, H = 232
   const left = Math.min(x, window.innerWidth - W - 8)
   const top = Math.min(y, window.innerHeight - H - 8)
+  const ref = useRef<HTMLDivElement>(null)
+  const onKeyDown = useMenuKeys(ref, onClose)
   return (
     <div className="fixed inset-0 z-50" onMouseDown={onClose} onContextMenu={(e) => { e.preventDefault(); onClose() }}>
-      <div role="menu" onMouseDown={(e) => e.stopPropagation()}
+      <div ref={ref} role="menu" aria-label="Cell" onKeyDown={onKeyDown} onMouseDown={(e) => e.stopPropagation()}
         className="absolute rounded-lg bg-[var(--panel-2)] border border-[var(--line-2)] shadow-[var(--shadow-pop)] p-1.5"
         style={{ left, top, width: W }}>
         {count > 1 && <div className="label !text-[9.5px] px-2.5 pt-1 pb-1.5">{count} cells</div>}
@@ -700,7 +739,7 @@ function CellMenu({ x, y, count, current, hasNote, onSet, onNote, onClose }: {
               className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-md text-left text-[13.5px] hover:bg-[var(--hover-2)] ${on ? 'text-[var(--text)]' : 'text-[var(--text)]/85'}`}>
               <span className="w-4 grid place-items-center"><Led state={it.state} animate={false} /></span>
               <span className="flex-1">{it.label}</span>
-              {on ? <span className="text-[var(--led-green)] text-xs">✓</span> : <kbd>{it.key}</kbd>}
+              {on ? <Check size={14} strokeWidth={2.25} className="text-[var(--ok-text)]" aria-label="Current" /> : <kbd>{it.key}</kbd>}
             </button>
           )
         })}
@@ -709,7 +748,7 @@ function CellMenu({ x, y, count, current, hasNote, onSet, onNote, onClose }: {
             <div className="my-1.5 border-t border-[var(--line)]" />
             <button role="menuitem" onClick={onNote}
               className="w-full flex items-center gap-3 px-2.5 py-2 rounded-md text-left text-[13.5px] text-[var(--text)]/85 hover:bg-[var(--hover-2)]">
-              <span className="w-4 text-center text-[var(--muted)]">✎</span>
+              <span className="w-4 grid place-items-center text-[var(--muted)]"><Pencil size={13} strokeWidth={1.75} /></span>
               <span className="flex-1">{hasNote ? 'Edit note…' : 'Add note…'}</span>
               <kbd>n</kbd>
             </button>

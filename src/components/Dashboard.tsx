@@ -1,3 +1,4 @@
+import { Image, LayoutGrid, Plus, Rows3 } from 'lucide-react'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { projectTally, partsComplete, songStates, tally } from '../progress'
@@ -58,27 +59,28 @@ function ProjectTile({ p, grouped }: { p: Project; grouped: boolean }) {
   const ready = p.songs.filter((s) => partsComplete(p, s)).length
   return (
     <button onClick={() => navigate(`/p/${p.id}`)}
-      className="group panel rounded-xl text-left w-full flex flex-col gap-4 p-5 pt-6 hover:border-[var(--line-2)] transition-colors relative overflow-hidden">
-      <span className="absolute top-0 inset-x-0 h-[3px]" style={{ background: p.accent, boxShadow: `0 0 12px ${p.accent}` }} />
+      className="group panel rounded-xl text-left text-[var(--text)] w-full flex flex-col gap-4 p-5 pt-6 hover:border-[var(--line-2)] hover:-translate-y-px transition-[border-color,transform] duration-200 relative overflow-hidden">
+      {/* the colour stripe stands in for a picture; with artwork showing it's redundant */}
+      {preview !== 'artwork' && <span className="absolute top-0 inset-x-0 h-[3px]" style={{ background: p.accent, boxShadow: `0 0 12px ${p.accent}` }} />}
       <div className="min-w-0 flex flex-col gap-1.5">
         <div className="flex items-center gap-2 min-w-0">
           <span className="label">{TYPE_LABEL[p.type]}</span>
-          <span className="label !text-[var(--faint)]">·</span><span className="label">{p.songs.length} songs</span>
+          <span aria-hidden className="label !text-[var(--faint)]">·</span><span className="label">{p.songs.length} {p.songs.length === 1 ? 'song' : 'songs'}</span>
         </div>
-        <div className="text-[19px] font-semibold tracking-tight leading-snug truncate" title={p.title}>{p.title}</div>
-        {p.artist && !grouped && <div className="text-[13px] text-[var(--muted)] truncate">{p.artist}</div>}
+        <div data-tip-overflow className="text-[19px] font-semibold tracking-tight leading-snug truncate">{p.title}</div>
+        {p.artist && !grouped && <div data-tip-overflow className="text-[13px] text-[var(--muted)] truncate">{p.artist}</div>}
       </div>
       {preview === 'artwork' ? <Cover project={p} className="w-full" /> : (
         <div className="rounded-md bg-[var(--inset)] border border-[var(--line)] p-3 shadow-[var(--shadow-inset)] grid place-items-center min-h-[92px]">
-          {p.songs.length ? <LedMatrix project={p} dot={7} gap={3} maxWidth={240} /> : <span className="label !text-[var(--faint)]">No songs yet</span>}
+          {p.songs.length ? <LedMatrix project={p} dot={7} gap={3} maxWidth={240} /> : <span className="label !text-[var(--muted)]">No songs yet</span>}
         </div>
       )}
       <div className="mt-auto flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between">
           <div className="flex gap-3 font-mono text-[11px] text-[var(--muted)] tabular-nums">
-            <span title="Done"><span className="text-[var(--led-green)]">●</span> {t.done}</span>
-            <span title="In progress"><span className="text-[var(--led-amber)]">●</span> {t.progress}</span>
-            <span title="Mix ready">RDY {ready}/{p.songs.length}</span>
+            <span data-tip="Done"><span className="text-[var(--ok-text)]">●</span> {t.done}</span>
+            <span data-tip="In progress"><span className="text-[var(--warn-text)]">●</span> {t.progress}</span>
+            <span data-tip="Mix ready">RDY {ready}/{p.songs.length}</span>
           </div>
           <span className="font-mono text-[24px] leading-none tabular-nums">{Math.round(t.percent * 100)}<span className="text-sm text-[var(--muted)]">%</span></span>
         </div>
@@ -95,9 +97,9 @@ function Segmented<T extends string>({ label, value, options, onChange }: {
   return (
     <div role="radiogroup" aria-label={label} className="flex h-8 rounded-md bg-[var(--bg)] border border-[var(--line)] p-0.5">
       {options.map((o) => (
-        <button key={o.v} role="radio" aria-checked={value === o.v} onClick={() => onChange(o.v)}
-          className={`label !text-[10px] px-3 rounded-[5px] flex items-center gap-2 ${value === o.v ? '!text-[var(--text)] bg-[var(--panel-2)] shadow-[inset_0_0_0_1px_var(--line-2)]' : 'hover:!text-[var(--text)]'}`}>
-          {o.icon}{o.label}
+        <button key={o.v} role="radio" aria-checked={value === o.v} aria-label={o.label} data-tip={`${label}: ${o.label}`} onClick={() => onChange(o.v)}
+          className={`hit w-8 grid place-items-center rounded-[5px] ${value === o.v ? 'text-[var(--text)] bg-[var(--panel-2)] shadow-[inset_0_0_0_1px_var(--line-2)]' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>
+          {o.icon}
         </button>
       ))}
     </div>
@@ -108,8 +110,8 @@ function ViewToggle() {
   const view = useStore((s) => s.settings.dashboardView ?? 'rows')
   const updateSettings = useStore((s) => s.updateSettings)
   return <Segmented label="Layout" value={view} onChange={(v) => updateSettings({ dashboardView: v })} options={[
-    { v: 'rows', label: 'Rows', icon: <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="3" rx="1" /><rect x="1" y="6.5" width="14" height="3" rx="1" /><rect x="1" y="11" width="14" height="3" rx="1" /></svg> },
-    { v: 'tiles', label: 'Tiles', icon: <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1" /><rect x="9" y="1" width="6" height="6" rx="1" /><rect x="1" y="9" width="6" height="6" rx="1" /><rect x="9" y="9" width="6" height="6" rx="1" /></svg> },
+    { v: 'rows', label: 'Rows', icon: <Rows3 size={14} strokeWidth={1.75} /> },
+    { v: 'tiles', label: 'Tiles', icon: <LayoutGrid size={14} strokeWidth={1.75} /> },
   ]} />
 }
 
@@ -117,8 +119,8 @@ function PreviewToggle() {
   const preview = usePreview()
   const updateSettings = useStore((s) => s.updateSettings)
   return <Segmented label="Preview" value={preview} onChange={(v) => updateSettings({ dashboardPreview: v })} options={[
-    { v: 'status', label: 'Status', icon: <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">{[2, 6.5, 11].flatMap((y) => [2, 6.5, 11].map((x) => <circle key={`${x}${y}`} cx={x + 1.5} cy={y + 1.5} r="1.6" />))}</svg> },
-    { v: 'artwork', label: 'Artwork', icon: <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="1.75" y="1.75" width="12.5" height="12.5" rx="1.5" /><circle cx="8" cy="8" r="3" /><circle cx="8" cy="8" r=".6" fill="currentColor" /></svg> },
+    { v: 'status', label: 'Status', icon: <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">{[2, 6.5, 11].flatMap((y) => [2, 6.5, 11].map((x) => <circle key={`${x}${y}`} cx={x + 1.5} cy={y + 1.5} r="1.6" />))}</svg> },
+    { v: 'artwork', label: 'Artwork', icon: <Image size={14} strokeWidth={1.75} /> },
   ]} />
 }
 
@@ -129,26 +131,26 @@ function ProjectRow({ p, grouped }: { p: Project; grouped: boolean }) {
   const ready = p.songs.filter((s) => partsComplete(p, s)).length
   return (
     <button onClick={() => navigate(`/p/${p.id}`)}
-      className={`group panel rounded-xl text-left w-full grid grid-cols-[auto_1fr_auto] items-center gap-8 px-6 ${preview === 'artwork' ? 'py-4' : 'py-5'} hover:border-[var(--line-2)] transition-colors relative overflow-hidden`}>
-      <span className="absolute left-0 inset-y-0 w-[3px]" style={{ background: p.accent, boxShadow: `0 0 12px ${p.accent}` }} />
+      className={`group panel rounded-xl text-left text-[var(--text)] w-full grid grid-cols-1 sm:grid-cols-[auto_1fr_auto] items-center gap-4 sm:gap-8 px-5 sm:px-6 ${preview === 'artwork' ? 'py-4' : 'py-5'} hover:border-[var(--line-2)] hover:-translate-y-px transition-[border-color,transform] duration-200 relative overflow-hidden`}>
+      {preview !== 'artwork' && <span className="absolute left-0 inset-y-0 w-[3px]" style={{ background: p.accent, boxShadow: `0 0 12px ${p.accent}` }} />}
       {/* fixed width, so every title starts at the same place whatever the column count */}
-      {preview === 'artwork' ? <Cover project={p} size={72} /> : <div className="w-[168px] min-h-[46px] rounded-md bg-[var(--inset)] border border-[var(--line)] p-3 shadow-[var(--shadow-inset)] grid place-items-center">
-        {p.songs.length ? <LedMatrix project={p} dot={7} gap={3} maxWidth={142} /> : <span className="label !text-[9.5px] !text-[var(--faint)]">No songs yet</span>}
+      {preview === 'artwork' ? <Cover project={p} size={72} className="hidden sm:block" /> : <div className="hidden sm:grid w-[168px] min-h-[46px] rounded-md bg-[var(--inset)] border border-[var(--line)] p-3 shadow-[var(--shadow-inset)] place-items-center">
+        {p.songs.length ? <LedMatrix project={p} dot={7} gap={3} maxWidth={142} /> : <span className="label !text-[9.5px] !text-[var(--muted)]">No songs yet</span>}
       </div>}
       <div className="min-w-0 flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <span className="label">{TYPE_LABEL[p.type]}</span>
-          {p.artist && !grouped && <><span className="label !text-[var(--faint)]">·</span><span className="label">{p.artist}</span></>}
-          <span className="label !text-[var(--faint)]">·</span><span className="label">{p.songs.length} songs</span>
+          {p.artist && !grouped && <><span aria-hidden className="label !text-[var(--faint)]">·</span><span className="label">{p.artist}</span></>}
+          <span aria-hidden className="label !text-[var(--faint)]">·</span><span className="label">{p.songs.length} {p.songs.length === 1 ? 'song' : 'songs'}</span>
         </div>
-        <div className="text-[22px] font-semibold tracking-tight group-hover:text-[var(--text)]">{p.title}</div>
+        <div data-tip-overflow className="text-[22px] font-semibold tracking-tight truncate">{p.title}</div>
       </div>
-      <div className="w-64 flex flex-col gap-3">
+      <div className="w-full sm:w-64 flex flex-col gap-3">
         <div className="flex items-baseline justify-between">
           <div className="flex gap-4 font-mono text-[11px] text-[var(--muted)] tabular-nums">
-            <span title="Done"><span className="text-[var(--led-green)]">●</span> {t.done}</span>
-            <span title="In progress"><span className="text-[var(--led-amber)]">●</span> {t.progress}</span>
-            <span title="Mix ready">RDY {ready}/{p.songs.length}</span>
+            <span data-tip="Done"><span className="text-[var(--ok-text)]">●</span> {t.done}</span>
+            <span data-tip="In progress"><span className="text-[var(--warn-text)]">●</span> {t.progress}</span>
+            <span data-tip="Mix ready">RDY {ready}/{p.songs.length}</span>
           </div>
           <span className="font-mono text-[28px] leading-none tabular-nums">{Math.round(t.percent * 100)}<span className="text-base text-[var(--muted)]">%</span></span>
         </div>
@@ -169,39 +171,65 @@ export function Dashboard() {
   // sections only once there's more than one artist
   const grouped = groups.length > 1
   return (
-    <div className="max-w-5xl mx-auto px-8 py-12">
-      <header className="flex items-end justify-between mb-10">
-        <div>
-          <div className="flex items-center gap-2.5 mb-2">
-            <span className="led led-done !size-2.5" />
-            <span className="label">Punch List</span>
+    <div className="max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
+      {/* app bar: who this is + app-level utilities, kept quiet and out of the content's way */}
+      <div className="flex items-center justify-between h-8">
+        <div className="flex items-center gap-2.5">
+          <span className="led led-done !size-2.5" />
+          {/* the suite, then this tool */}
+          <div className="flex flex-col gap-1 leading-none">
+            <span className="label !text-[9px] !tracking-[0.2em] !text-[var(--muted)]">Harbingers</span>
+            <span className="label !text-[var(--text)]/80">Punch List</span>
           </div>
-          <h1 className="text-[40px] leading-none font-semibold tracking-tight">Recording in progress</h1>
-          <p className="mt-3 font-mono text-[12px] text-[var(--muted)] tabular-nums">
-            {projects.reduce((n, p) => n + p.songs.length, 0)} songs · {t.done} parts done · {t.applicable - t.done - t.progress} to go
-          </p>
         </div>
         <div className="flex items-center gap-2">
-        <SyncStatus />
-        <ThemeToggle />
-        <button onClick={() => setCreating(true)}
-          className="label !text-[var(--text)] rounded-md border border-[var(--line-2)] bg-[var(--panel-2)] h-8 px-4 flex items-center hover:border-[var(--muted)] shadow-[var(--shadow-bevel)]">
-          + New project
-        </button>
-        <DataMenu />
+          <SyncStatus />
+          <ThemeToggle />
+          <DataMenu />
         </div>
+      </div>
+
+      <main id="main" tabIndex={-1} className="outline-none">
+      {/* hero: the headline and the one number that sums it up */}
+      <header className="enter mt-12 sm:mt-16 flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <div className="min-w-0">
+          <h1 className="text-[clamp(2rem,1.2rem+3vw,2.75rem)] leading-[1.05] font-semibold tracking-tight">Recording in progress</h1>
+          <p className="mt-3 font-mono text-[12px] text-[var(--muted)] tabular-nums">
+            {projects.length} {projects.length === 1 ? 'project' : 'projects'} · {projects.reduce((n, p) => n + p.songs.length, 0)} songs · {t.done} parts done · {t.applicable - t.done - t.progress} to go
+          </p>
+        </div>
+        {projects.length > 0 && (
+          <div className="w-full md:w-72 shrink-0">
+            <div className="flex items-baseline justify-between mb-2.5">
+              <span className="label">Overall</span>
+              <span className="font-mono text-[40px] leading-none font-medium tabular-nums">{Math.round(t.percent * 100)}<span className="text-lg text-[var(--muted)]">%</span></span>
+            </div>
+            <Meter t={t} segments={32} height={12} />
+          </div>
+        )}
       </header>
+
+      {/* list toolbar: how the list looks, and adding to it */}
+      <div className="mt-12 sm:mt-14 mb-8 pt-6 border-t border-[var(--line)] flex items-center justify-between gap-3">
+        {projects.length > 0 ? (
+          <div className="flex items-center gap-2">
+            <PreviewToggle />
+            <ViewToggle />
+          </div>
+        ) : <span />}
+        <button onClick={() => setCreating(true)}
+          className="hit h-8 pl-3 pr-4 rounded-md flex items-center gap-2 text-[13px] font-medium bg-[var(--text)] text-[var(--bg)] hover:opacity-90 shadow-[var(--shadow-bevel)]">
+          <Plus size={15} strokeWidth={2} />New project
+        </button>
+      </div>
+
       {projects.length === 0 ? (
         <div className="text-center text-[var(--muted)] py-24 border border-dashed border-[var(--line)] rounded-xl">No projects yet. Start one.</div>
       ) : (
         <>
-          <div className="flex items-center justify-between mb-4">
-            <PreviewToggle />
-            <ViewToggle />
-          </div>
-          <div className="flex flex-col gap-12">
-            {groups.map((g) => (
-              <section key={g.key} aria-label={grouped ? g.name : undefined}>
+          <div className="flex flex-col gap-14">
+            {groups.map((g, gi) => (
+              <section key={g.key} aria-label={grouped ? g.name : undefined} className="enter" style={{ '--i': gi + 1 } as React.CSSProperties}>
                 {grouped && <ArtistHeader g={g} />}
                 {view === 'tiles' ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -217,8 +245,9 @@ export function Dashboard() {
           </div>
         </>
       )}
-      <footer className="mt-16 pt-6 border-t border-[var(--line)] flex justify-center">
-        <span className="label !normal-case !tracking-normal !text-[12px] !text-[var(--faint)]">
+      </main>
+      <footer className="mt-20 pt-6 border-t border-[var(--line)] flex justify-center">
+        <span className="label !normal-case !tracking-normal !text-[12px] !text-[var(--muted)]">
           Built by{' '}
           <a href="https://jessespencer.dev" target="_blank" rel="noopener noreferrer"
             className="text-[var(--muted)] hover:text-[var(--text)] underline decoration-[var(--line-2)] underline-offset-4">jessespencer.dev</a>
