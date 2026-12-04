@@ -176,7 +176,11 @@ export function Dashboard() {
       <div className="flex items-center justify-between h-8">
         <div className="flex items-center gap-2.5">
           <span className="led led-done !size-2.5" />
-          <span className="label">Punch List</span>
+          {/* the suite, then this tool */}
+          <div className="flex flex-col gap-1 leading-none">
+            <span className="label !text-[9px] !tracking-[0.2em] !text-[var(--muted)]">Harbingers</span>
+            <span className="label !text-[var(--text)]/80">Punch List</span>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <SyncStatus />
