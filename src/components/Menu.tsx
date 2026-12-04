@@ -60,7 +60,7 @@ function MenuPanel({ label, width, onClose, children }: { label: string; width: 
 export function MenuItem({ danger, className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { danger?: boolean }) {
   return (
     <button role="menuitem" type="button" {...props}
-      className={`w-full flex items-center gap-3 text-left px-2.5 py-2 rounded-md text-[13.5px] outline-offset-[-2px] ${danger ? 'text-[var(--danger)] hover:bg-[var(--danger)]/10' : 'text-[var(--text)]/85 hover:bg-[var(--hover-2)]'} ${className}`} />
+      className={`w-full flex items-center gap-3 text-left px-2.5 py-2 rounded-md text-[13.5px] outline-offset-[-2px] ${danger ? 'text-[var(--danger-text)] hover:bg-[var(--danger)]/10' : 'text-[var(--text)]/85 hover:bg-[var(--hover-2)]'} ${className}`} />
   )
 }
 

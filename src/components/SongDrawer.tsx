@@ -56,7 +56,7 @@ export function SongDrawer({ project, songId, onClose }: { project: Project; son
         <div className="mt-auto flex gap-2 text-sm">
           <button className="px-3 py-1.5 rounded-md border border-[var(--line)] hover:border-[var(--focus)]" onClick={() => moveSong(project.id, song.id, -1)}>↑ Move up</button>
           <button className="px-3 py-1.5 rounded-md border border-[var(--line)] hover:border-[var(--focus)]" onClick={() => moveSong(project.id, song.id, 1)}>↓ Move down</button>
-          <button className="ml-auto px-3 py-1.5 rounded-md text-[var(--danger)] hover:bg-[var(--danger)]/10"
+          <button className="ml-auto px-3 py-1.5 rounded-md text-[var(--danger-text)] hover:bg-[var(--danger)]/10"
             onClick={() => { onClose(); undoable(project.id, `Deleted “${song.title}”`, () => deleteSong(project.id, song.id)) }}>Delete</button>
         </div>
       </aside>

@@ -108,7 +108,7 @@ export function ProjectSettingsDialog({ project, onClose }: { project: Project; 
                     className="h-8 px-3 rounded-md text-sm text-[var(--muted)] hover:text-[var(--text)]">Remove</button>
                 )}
               </div>
-              <span className={`text-xs ${artError ? 'text-[var(--danger)]' : 'text-[var(--muted)]'}`}>{artError || 'Or drop an image here. JPEG, PNG or WebP.'}</span>
+              <span className={`text-xs ${artError ? 'text-[var(--danger-text)]' : 'text-[var(--muted)]'}`}>{artError || 'Or drop an image here. JPEG, PNG or WebP.'}</span>
             </div>
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden
               onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />

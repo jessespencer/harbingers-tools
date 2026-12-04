@@ -1,6 +1,6 @@
 import type { Tally } from '../progress'
 
-/** Segmented LED meter: green = done, amber = weighted in-progress. */
+/** Segmented LED meter: green = done, gold = weighted in-progress. */
 export function Meter({ t, segments = 12, height = 8, gap = 2 }: { t: Tally; segments?: number; height?: number; gap?: number }) {
   const doneSegs = Math.round(t.doneShare * segments)
   const progSegs = Math.min(segments - doneSegs, Math.round((t.doneShare + t.progressShare) * segments) - doneSegs)
