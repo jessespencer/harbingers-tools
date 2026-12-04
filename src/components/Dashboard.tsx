@@ -45,7 +45,7 @@ function ArtistHeader({ g }: { g: ArtistGroup }) {
       <h2 className={`text-[22px] leading-none font-semibold tracking-tight ${g.key ? '' : 'text-[var(--muted)] italic font-normal'}`}>{g.name}</h2>
       <span className="label">{g.projects.length} {g.projects.length === 1 ? 'project' : 'projects'}</span>
       <span className="flex-1 h-px self-center bg-[var(--line-2)]" />
-      <span className="font-mono text-[15px] text-[var(--muted)] tabular-nums">{Math.round(t.percent * 100)}%</span>
+      <span className="label tabular-nums">{Math.round(t.percent * 100)}%</span>
     </div>
   )
 }
