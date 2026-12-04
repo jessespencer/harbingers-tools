@@ -52,7 +52,11 @@ export interface Settings {
   dashboardView?: 'rows' | 'tiles'
   /** What the home page previews each project by, per device. */
   dashboardPreview?: 'status' | 'artwork'
+  /** Home page order: grouped by artist, or one list by progress or title. */
+  dashboardSort?: DashboardSort
 }
+
+export type DashboardSort = 'artist' | 'left' | 'done' | 'az'
 
 export const cellKey = (songId: string, columnId: string) => `${songId}:${columnId}`
 

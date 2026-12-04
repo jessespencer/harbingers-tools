@@ -8,7 +8,7 @@
 - **Honest progress** — N/A cells leave the math entirely, so a song can reach 100%; in-progress counts for partial credit. Song and project numbers always agree.
 - **Ready-to-mix moment** — a row lights up when its last part is done.
 - **Console or whiteboard** — LED hardware look, or hand-drawn ✕ / ○ marks; light, dark, or follow your system.
-- **Dashboard** — every record at a glance, as rows or tiles.
+- **Dashboard** — every record at a glance, as rows or tiles; grouped by artist, or sorted by what’s left, what’s nearly done, or A–Z.
 - **Syncs between your devices** — laptop and iPad at the console share one board through a small server you run; it keeps working offline and never silently overwrites.
 - **Your data in one file** — a single SQLite database on your own machine, with timestamped backups and JSON export/import.
 

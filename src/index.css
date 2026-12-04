@@ -135,7 +135,7 @@ body {
 /* ---------- interaction defaults ---------- */
 @layer base {
   /* Tailwind 4 resets buttons to the arrow cursor; everything clickable gets a pointer */
-  button:not(:disabled), [role="button"], [role="menuitem"], [role="radio"], select, summary, a[href], label:has(> input[type="file"]) { cursor: pointer; }
+  button:not(:disabled), [role="button"], [role="menuitem"], [role="menuitemradio"], [role="radio"], select, summary, a[href], label:has(> input[type="file"]) { cursor: pointer; }
   :disabled, [aria-disabled="true"] { cursor: not-allowed; }
 }
 /* one keyboard focus ring for the whole app (beats per-component outline-none) */

@@ -1,5 +1,6 @@
 import { Wordmark } from './Wordmark'
-import { Image, LayoutGrid, Plus, Rows3 } from 'lucide-react'
+import { Image, LayoutGrid, Plus, Rows3, SlidersHorizontal } from 'lucide-react'
+import { Menu, MenuGroup, MenuRadio } from './Menu'
 import { useState } from 'react'
 import { useStore } from '../store'
 import { projectTally, partsComplete, songStates, tally } from '../progress'
@@ -7,11 +8,66 @@ import { Meter } from './ProgressBar'
 import { LedMatrix } from './LedMatrix'
 import { NewProjectDialog } from './NewProjectDialog'
 import { navigate } from '../App'
-import type { Project } from '../types'
+import type { DashboardSort, Project } from '../types'
 import { ThemeToggle } from './ThemeToggle'
 import { DataMenu } from './DataMenu'
 import { SyncStatus } from './SyncStatus'
 import { Cover } from './Cover'
+
+const SORTS: { v: DashboardSort; label: string }[] = [
+  { v: 'artist', label: 'By artist' },
+  { v: 'left', label: 'Most left to do' },
+  { v: 'done', label: 'Closest to done' },
+  { v: 'az', label: 'A–Z' },
+]
+
+/**
+ * The home list in the chosen order. "By artist" keeps creation order inside
+ * each artist; the others are one flat list.
+ */
+function arrange(projects: Project[], sort: DashboardSort, w: number): ArtistGroup[] {
+  if (sort === 'artist') return groupByArtist(projects)
+  const pct = new Map(projects.map((p) => [p.id, projectTally(p, w).percent]))
+  const byTitle = (a: Project, b: Project) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true })
+  const sorted = [...projects].sort(
+    sort === 'az' ? byTitle
+      : sort === 'left' ? (a, b) => pct.get(a.id)! - pct.get(b.id)! || byTitle(a, b)
+      : (a, b) => pct.get(b.id)! - pct.get(a.id)! || byTitle(a, b))
+  return [{ key: 'all', name: '', projects: sorted }]
+}
+
+const STATUS_ICON = <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden>{[2, 6.5, 11].flatMap((y) => [2, 6.5, 11].map((x) => <circle key={`${x}${y}`} cx={x + 1.5} cy={y + 1.5} r="1.6" />))}</svg>
+
+/**
+ * One "View" menu for the home list: what each card previews, how the cards
+ * are laid out, and what order they're in. Set-and-forget choices live here so
+ * the toolbar stays quiet; the sort, the one you change most, shows on the button.
+ * It stays open while you choose, so you can watch the list change behind it.
+ */
+function ViewMenu() {
+  const settings = useStore((s) => s.settings)
+  const updateSettings = useStore((s) => s.updateSettings)
+  const preview = settings.dashboardPreview ?? 'status'
+  const layout = settings.dashboardView ?? 'rows'
+  const sort = settings.dashboardSort ?? 'artist'
+  return (
+    <Menu label="View" align="left" width="w-56" icon={<SlidersHorizontal size={14} strokeWidth={1.75} aria-hidden />} text={SORTS.find((o) => o.v === sort)!.label}>
+      {() => <>
+        <MenuGroup label="Show">
+          <MenuRadio checked={preview === 'status'} onClick={() => updateSettings({ dashboardPreview: 'status' })}>{STATUS_ICON}Status</MenuRadio>
+          <MenuRadio checked={preview === 'artwork'} onClick={() => updateSettings({ dashboardPreview: 'artwork' })}><Image size={14} strokeWidth={1.75} aria-hidden />Artwork</MenuRadio>
+        </MenuGroup>
+        <MenuGroup label="Layout">
+          <MenuRadio checked={layout === 'rows'} onClick={() => updateSettings({ dashboardView: 'rows' })}><Rows3 size={14} strokeWidth={1.75} aria-hidden />Rows</MenuRadio>
+          <MenuRadio checked={layout === 'tiles'} onClick={() => updateSettings({ dashboardView: 'tiles' })}><LayoutGrid size={14} strokeWidth={1.75} aria-hidden />Tiles</MenuRadio>
+        </MenuGroup>
+        <MenuGroup label="Sort">
+          {SORTS.map((o) => <MenuRadio key={o.v} checked={sort === o.v} onClick={() => updateSettings({ dashboardSort: o.v })}>{o.label}</MenuRadio>)}
+        </MenuGroup>
+      </>}
+    </Menu>
+  )
+}
 
 const TYPE_LABEL = { single: 'Single', ep: 'EP', album: 'Album' }
 
@@ -91,40 +147,6 @@ function ProjectTile({ p, grouped }: { p: Project; grouped: boolean }) {
   )
 }
 
-function Segmented<T extends string>({ label, value, options, onChange }: {
-  label: string; value: T; onChange: (v: T) => void
-  options: { v: T; label: string; icon: React.ReactNode }[]
-}) {
-  return (
-    <div role="radiogroup" aria-label={label} className="flex self-stretch">
-      {options.map((o) => (
-        <button key={o.v} role="radio" aria-checked={value === o.v} aria-label={o.label} data-tip={`${label}: ${o.label}`} onClick={() => onChange(o.v)}
-          className={`hit w-8 grid place-items-center rounded-[5px] ${value === o.v ? 'text-[var(--text)] bg-[var(--panel-2)] shadow-[inset_0_0_0_1px_var(--line-2)]' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>
-          {o.icon}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function ViewToggle() {
-  const view = useStore((s) => s.settings.dashboardView ?? 'rows')
-  const updateSettings = useStore((s) => s.updateSettings)
-  return <Segmented label="Layout" value={view} onChange={(v) => updateSettings({ dashboardView: v })} options={[
-    { v: 'rows', label: 'Rows', icon: <Rows3 size={14} strokeWidth={1.75} /> },
-    { v: 'tiles', label: 'Tiles', icon: <LayoutGrid size={14} strokeWidth={1.75} /> },
-  ]} />
-}
-
-function PreviewToggle() {
-  const preview = usePreview()
-  const updateSettings = useStore((s) => s.updateSettings)
-  return <Segmented label="Preview" value={preview} onChange={(v) => updateSettings({ dashboardPreview: v })} options={[
-    { v: 'status', label: 'Status', icon: <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">{[2, 6.5, 11].flatMap((y) => [2, 6.5, 11].map((x) => <circle key={`${x}${y}`} cx={x + 1.5} cy={y + 1.5} r="1.6" />))}</svg> },
-    { v: 'artwork', label: 'Artwork', icon: <Image size={14} strokeWidth={1.75} /> },
-  ]} />
-}
-
 function ProjectRow({ p, grouped }: { p: Project; grouped: boolean }) {
   const w = useStore((s) => s.settings.inProgressWeight)
   const preview = usePreview()
@@ -168,7 +190,8 @@ export function Dashboard() {
   const [creating, setCreating] = useState(false)
   const all = projects.flatMap((p) => p.songs.flatMap((s) => songStates(p, s)))
   const t = tally(all, w)
-  const groups = groupByArtist(projects)
+  const sort = useStore((s) => s.settings.dashboardSort ?? 'artist')
+  const groups = arrange(projects, sort, w)
   // sections only once there's more than one artist
   const grouped = groups.length > 1
   return (
@@ -205,17 +228,13 @@ export function Dashboard() {
       </header>
 
       {/* list toolbar: the top of the list, set apart from the hero by space alone.
-          Both view switches share one control, split by a hairline */}
-      <div className="mt-14 sm:mt-16 mb-6 flex items-center justify-between gap-3">
+          View (preview, layout, sort) is one quiet menu opposite New project */}
+      <div className="mt-14 sm:mt-16 mb-6 flex items-center justify-between gap-2">
         {projects.length > 0 ? (
-          <div className="flex items-center h-8 rounded-md bg-[var(--bg)] border border-[var(--line)] p-0.5">
-            <PreviewToggle />
-            <span className="mx-1 h-4 w-px bg-[var(--line-2)]" aria-hidden />
-            <ViewToggle />
-          </div>
+          <ViewMenu />
         ) : <span />}
         <button onClick={() => setCreating(true)}
-          className="hit h-8 pl-3 pr-4 rounded-md flex items-center gap-2 text-[13px] font-medium bg-[var(--text)] text-[var(--bg)] hover:opacity-90 shadow-[var(--shadow-bevel)]">
+          className="hit h-8 pl-3 pr-4 shrink-0 whitespace-nowrap rounded-md flex items-center gap-2 text-[13px] font-medium bg-[var(--text)] text-[var(--bg)] hover:opacity-90 shadow-[var(--shadow-bevel)]">
           <Plus size={15} strokeWidth={2} />New project
         </button>
       </div>
