@@ -32,13 +32,16 @@
   --gold: #d4b87f;
   /* status colours when used as text or small marks */
   --ok-text: #5ef08f;
-  --warn-text: #ffb340;
+  /* in progress is Harbingers gold */
+  --warn-text: #d4b87f;
   --focus-ring: var(--gold);
   --hover: rgba(255,255,255,.025);
   --hover-2: rgba(255,255,255,.06);
   --focus: rgba(255,255,255,.4);
   --overlay: rgba(0,0,0,.55);
-  --danger: #fb7185;
+  /* Harbingers red (red-400) for fills under white text; red-300-ish for red text, which red-400 can't carry */
+  --danger: #c84940;
+  --danger-text: #e07a72;
   --ok: #5ef08f;
   --shadow-pop: 0 12px 40px rgba(0,0,0,.6);
   --shadow-panel: 0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px rgba(0,0,0,.35);
@@ -46,7 +49,7 @@
   --shadow-bevel: 0 1px 0 rgba(255,255,255,.05) inset;
   /* LEDs */
   --led-green: #5ef08f;
-  --led-amber: #ffb340;
+  --led-amber: #d4b87f;   /* the in-progress LED: Harbingers gold-400 */
   --led-off: #2e2924;
   --led-off-shadow: inset 0 1px 1px rgba(0,0,0,.6);
   --led-blue: #6cb6ff;
@@ -82,7 +85,7 @@
   --faint: #a1998c;
   --border-field: #857d71;
   --ok-text: #15703a;
-  --warn-text: #9a4a0b;
+  --warn-text: #7a6232;
   --gold: #8a6f3a;      /* gold-700: the step that holds 3:1 on light surfaces */
   --focus-ring: var(--gold);
   --logo: #9a8c70;
@@ -90,14 +93,15 @@
   --hover-2: rgba(0,0,0,.05);
   --focus: rgba(0,0,0,.35);
   --overlay: rgba(30,26,20,.3);
-  --danger: #be123c;
+  --danger: #a43831;     /* red-500: holds 4.5:1 as text and under white */
+  --danger-text: #a43831;
   --ok: #15a34a;
   --shadow-pop: 0 12px 36px rgba(60,45,25,.18);
   --shadow-panel: 0 1px 0 rgba(255,255,255,.8) inset, 0 6px 20px rgba(60,45,25,.07);
   --shadow-inset: inset 0 1px 3px rgba(60,45,25,.12);
   --shadow-bevel: 0 1px 0 rgba(255,255,255,.9) inset;
   --led-green: #1fbf5c;
-  --led-amber: #f39c12;
+  --led-amber: #b8984f;   /* gold-500 */
   --led-off: #e3ded4;
   --led-off-shadow: inset 0 1px 1px rgba(60,45,25,.15);
   --led-blue: #2f80ed;
@@ -169,11 +173,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 }
 .led-done {
   background: radial-gradient(circle at 35% 30%, #d8ffe5 0 18%, var(--led-green) 45%, #2fb862 100%);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--led-green) 55%, transparent), 0 0 14px color-mix(in srgb, var(--led-green) 25%, transparent);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--led-green) 40%, transparent), 0 0 12px color-mix(in srgb, var(--led-green) 15%, transparent);
 }
 .led-progress {
-  background: radial-gradient(circle at 35% 30%, #fff1d6 0 16%, var(--led-amber) 45%, #c97c12 100%);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--led-amber) 50%, transparent), 0 0 12px color-mix(in srgb, var(--led-amber) 20%, transparent);
+  background: radial-gradient(circle at 35% 30%, #fff1d0 0 10%, #e3c06f 38%, #b8984f 70%, #8a6f3a 100%); /* gold-300 → gold-700 */
+  box-shadow: 0 0 5px color-mix(in srgb, var(--led-amber) 35%, transparent), 0 0 10px color-mix(in srgb, var(--led-amber) 12%, transparent);
   animation: led-breathe 2.4s ease-in-out infinite;
 }
 @keyframes led-breathe { 50% { box-shadow: 0 0 3px color-mix(in srgb, var(--led-amber) 35%, transparent); filter: brightness(.88); } }
@@ -189,8 +193,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 
 /* ---------- segment meter ---------- */
 .seg { flex: 1; border-radius: 1.5px; background: var(--led-off); }
-.seg-done { background: var(--led-green); box-shadow: 0 0 4px color-mix(in srgb, var(--led-green) 45%, transparent); }
-.seg-progress { background: var(--led-amber); box-shadow: 0 0 4px color-mix(in srgb, var(--led-amber) 35%, transparent); opacity: .9; }
+.seg-done { background: var(--led-green); box-shadow: 0 0 4px color-mix(in srgb, var(--led-green) 30%, transparent); }
+.seg-progress { background: var(--led-amber); box-shadow: 0 0 4px color-mix(in srgb, var(--led-amber) 25%, transparent); }
 
 /* ---------- panels ---------- */
 .panel {
