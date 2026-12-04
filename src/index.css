@@ -1,33 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Harbingers type: Space Grotesk (the site), JetBrains Mono (plugin labels) */
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --font-marker: "Permanent Marker", "Marker Felt", cursive;
 }
 
 :root {
   color-scheme: dark;
-  /* warm charcoal, like a powder-coated rack */
-  --bg: #0f0e0d;
-  --panel: #181715;
-  --panel-2: #1f1e1b;
-  --inset: #121110;
+  /* Harbingers core surfaces (harbingers-lab/design-system tokens, --hb-core-*) */
+  --bg: #131110;        /* surface/bg-main */
+  --panel: #1a1714;     /* the site's card surface */
+  --panel-2: #221e19;   /* surface/bg-elevated */
+  --inset: #0e0c0b;
   /* the song + progress rail on the board: its own surface, since it's clickable */
-  --rail: #1e1c1a;
-  --rail-hi: #272522;
-  --line: #2b2925;
-  --line-2: #3a3732;
-  --text: #ece6da;
-  --muted: #9a9286;
-  /* decoration only (separator dots, off LEDs): never for text, it can't reach 4.5:1 */
-  --faint: #57524a;
+  --rail: #1e1b17;
+  --rail-hi: #2a2520;   /* surface/bg-knob */
+  --line: #2e2924;      /* surface/bg-control */
+  --line-2: #3e3833;    /* surface/border-control */
+  --text: #d4cfc6;      /* text/primary */
+  /* a step above text/secondary (#8a847a), which falls under 4.5:1 on raised panels */
+  --muted: #948e83;
+  /* text/tertiary. Decoration only (separator dots, off LEDs): never for text, it can't reach 4.5:1 */
+  --faint: #5e5850;
+  /* the script wordmark: text/logo. A logo, so it's exempt from text contrast */
+  --logo: #5c5443;
   /* input and field edges: 3:1 against every surface */
   --border-field: #7a7368;
+  /* Harbingers gold (environments/gold-400): selection, active, focus */
+  --gold: #d4b87f;
   /* status colours when used as text or small marks */
   --ok-text: #5ef08f;
   --warn-text: #ffb340;
-  --focus-ring: #ffb340;
+  --focus-ring: var(--gold);
   --hover: rgba(255,255,255,.025);
   --hover-2: rgba(255,255,255,.06);
   --focus: rgba(255,255,255,.4);
@@ -41,17 +47,17 @@
   /* LEDs */
   --led-green: #5ef08f;
   --led-amber: #ffb340;
-  --led-off: #2e2b27;
+  --led-off: #2e2924;
   --led-off-shadow: inset 0 1px 1px rgba(0,0,0,.6);
   --led-blue: #6cb6ff;
-  --led-socket: #24221f;
-  --led-ring: #4a463f;
+  --led-socket: #221e19;
+  --led-ring: #4a443d;
   --led-socket-depth: rgba(0,0,0,.8);
   /* whiteboard: a dark board in the same warm charcoal, with chalk-white marker */
   --wb-surface:
     radial-gradient(ellipse at 20% 0%, rgba(255,240,220,0.04), transparent 60%),
-    linear-gradient(180deg, #1c1a18, #151413);
-  --wb-frame: #2e2b27;
+    linear-gradient(180deg, #1c1916, #151311);
+  --wb-frame: #2e2924;
   --wb-ink: #efebe3;
   --wb-blue: #7cb9ff;
   --wb-red: #ff6b6b;
@@ -77,7 +83,9 @@
   --border-field: #857d71;
   --ok-text: #15703a;
   --warn-text: #9a4a0b;
-  --focus-ring: #b45309;
+  --gold: #8a6f3a;      /* gold-700: the step that holds 3:1 on light surfaces */
+  --focus-ring: var(--gold);
+  --logo: #9a8c70;
   --hover: rgba(0,0,0,.025);
   --hover-2: rgba(0,0,0,.05);
   --focus: rgba(0,0,0,.35);

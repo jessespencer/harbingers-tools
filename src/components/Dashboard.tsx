@@ -1,3 +1,4 @@
+import { Wordmark } from './Wordmark'
 import { Image, LayoutGrid, Plus, Rows3 } from 'lucide-react'
 import { useState } from 'react'
 import { useStore } from '../store'
@@ -174,14 +175,8 @@ export function Dashboard() {
     <div className="max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
       {/* app bar: who this is + app-level utilities, kept quiet and out of the content's way */}
       <div className="flex items-center justify-between h-8">
-        <div className="flex items-center gap-2.5">
-          <span className="led led-done !size-2.5" />
-          {/* the suite, then this tool */}
-          <div className="flex flex-col gap-1 leading-none">
-            <span className="label !text-[9px] !tracking-[0.2em] !text-[var(--muted)]">Harbingers</span>
-            <span className="label !text-[var(--text)]/80">Punch List</span>
-          </div>
-        </div>
+        {/* the suite's mark; the tool's name is the page headline */}
+        <Wordmark className="h-7 text-[var(--muted)]" />
         <div className="flex items-center gap-2">
           <SyncStatus />
           <ThemeToggle />
@@ -193,7 +188,7 @@ export function Dashboard() {
       {/* hero: the headline and the one number that sums it up */}
       <header className="enter mt-12 sm:mt-16 flex flex-col md:flex-row md:items-end justify-between gap-8">
         <div className="min-w-0">
-          <h1 className="text-[clamp(2rem,1.2rem+3vw,2.75rem)] leading-[1.05] font-semibold tracking-tight">Recording in progress</h1>
+          <h1 className="text-[clamp(2rem,1.2rem+3vw,2.75rem)] leading-[1.05] font-semibold tracking-tight">Punch List</h1>
           <p className="mt-3 font-mono text-[12px] text-[var(--muted)] tabular-nums">
             {projects.length} {projects.length === 1 ? 'project' : 'projects'} · {projects.reduce((n, p) => n + p.songs.length, 0)} songs · {t.done} parts done · {t.applicable - t.done - t.progress} to go
           </p>
