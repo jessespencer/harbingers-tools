@@ -26,6 +26,8 @@ interface State {
   createProject: (input: NewProjectInput) => string
   updateProject: (id: string, patch: Partial<Pick<Project, 'title' | 'artist' | 'type' | 'accent' | 'artwork'>>) => void
   deleteProject: (id: string) => void
+  /** Put a project back as it was (Undo), at its old place in the list. */
+  restoreProject: (project: Project, index: number) => void
   setCells: (projectId: string, targets: { songId: string; columnId: string }[], state: CellState) => void
   cycleCell: (projectId: string, songId: string, columnId: string) => void
   setNote: (projectId: string, songId: string, columnId: string, note: string) => void
@@ -79,7 +81,7 @@ export const useStore = create<State>()(
   persist(
     (set) => ({
       projects: seedProjects(),
-      settings: { inProgressWeight: 0.5, boardStyle: 'clean', theme: 'dark' },
+      settings: { inProgressWeight: 0.5, boardStyle: 'clean', theme: 'system' },
 
       createProject: ({ title, artist, type, templateId, songTitles, accent }) => {
         const tpl = TEMPLATES.find((t) => t.id === templateId) ?? TEMPLATES[0]
@@ -95,6 +97,11 @@ export const useStore = create<State>()(
       },
       updateProject: (id, patch) => set((s) => ({ projects: mapProject(s.projects, id, (p) => ({ ...p, ...patch })) })),
       deleteProject: (id) => set((s) => ({ projects: s.projects.filter((p) => p.id !== id) })),
+      restoreProject: (project, index) => set((s) => {
+        const rest = s.projects.filter((p) => p.id !== project.id)
+        rest.splice(Math.min(index, rest.length), 0, project)
+        return { projects: rest }
+      }),
 
       setCells: (projectId, targets, state) =>
         set((s) => ({ projects: mapProject(s.projects, projectId, (p) => applyStates(p, targets, state)) })),

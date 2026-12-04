@@ -1,3 +1,5 @@
+import { useFocusTrap } from '../useFocusTrap'
+import { IconButton } from './IconButton'
 import { X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { uploadArtwork } from '../artwork'
@@ -40,10 +42,11 @@ export function ProjectSettingsDialog({ project, onClose }: { project: Project; 
     onClose()
   }
 
-  const input = 'w-full font-sans normal-case tracking-normal rounded-md bg-[var(--bg)] border border-[var(--line)] px-3 py-2 text-sm text-[var(--text)] outline-none focus:border-[var(--focus)]'
+  const input = 'field font-sans normal-case tracking-normal'
+  const trap = useFocusTrap<HTMLFormElement>()
   return (
     <div className="fixed inset-0 z-50 bg-[var(--overlay)] grid place-items-center p-4" onMouseDown={onClose}>
-      <form
+      <form ref={trap} role="dialog" aria-modal="true" aria-label="Project settings"
         onSubmit={save}
         onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') onClose() }}
@@ -51,7 +54,7 @@ export function ProjectSettingsDialog({ project, onClose }: { project: Project; 
       >
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Project settings</h2>
-          <button type="button" onClick={onClose} data-tip="Close" aria-label="Close" className="size-7 grid place-items-center rounded-md text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--hover-2)]"><X size={16} strokeWidth={1.75} /></button>
+          <IconButton variant="ghost" label="Close" tipKey="Esc" onClick={onClose}><X size={16} strokeWidth={1.75} /></IconButton>
         </div>
 
         <label className="label flex flex-col gap-1.5">Title
@@ -105,7 +108,7 @@ export function ProjectSettingsDialog({ project, onClose }: { project: Project; 
                     className="h-8 px-3 rounded-md text-sm text-[var(--muted)] hover:text-[var(--text)]">Remove</button>
                 )}
               </div>
-              <span className={`text-xs ${artError ? 'text-[var(--danger)]' : 'text-[var(--faint)]'}`}>{artError || 'Or drop an image here. JPEG, PNG or WebP.'}</span>
+              <span className={`text-xs ${artError ? 'text-[var(--danger)]' : 'text-[var(--muted)]'}`}>{artError || 'Or drop an image here. JPEG, PNG or WebP.'}</span>
             </div>
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden
               onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />

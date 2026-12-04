@@ -1,12 +1,33 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Punch List</title>
+    <meta name="description" content="What's left to track, on every record: a studio progress board for parts, takes and mixes. Part of Harbingers." />
+    <meta name="theme-color" content="#0f0e0d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f2efe9" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Punch List" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Punch List" />
+    <meta property="og:description" content="What's left to track, on every record." />
+    <meta property="og:image" content="/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script>
       // apply the saved theme before first paint, so light mode doesn't flash dark
-      try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('punch-list')).state.settings.theme || 'dark' } catch { document.documentElement.dataset.theme = 'dark' }
+      // 'system' (the default) follows the OS
+      (function () {
+        var t = 'system'
+        try { t = JSON.parse(localStorage.getItem('punch-list')).state.settings.theme || 'system' } catch (e) {}
+        if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = t
+      })()
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

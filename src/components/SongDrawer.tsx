@@ -1,9 +1,10 @@
+import { undoable } from './Toasts'
+import { IconButton } from './IconButton'
 import { Lock, LockOpen, X } from 'lucide-react'
 import { useStore } from '../store'
 import { songTally, pct } from '../progress'
 import { ProgressBar } from './ProgressBar'
 import { cellKey, type Project } from '../types'
-import { ask } from './Dialog'
 
 export function SongDrawer({ project, songId, onClose }: { project: Project; songId: string; onClose: () => void }) {
   const song = project.songs.find((s) => s.id === songId)
@@ -15,7 +16,7 @@ export function SongDrawer({ project, songId, onClose }: { project: Project; son
     .map((c) => ({ col: c.name, note: project.cells[cellKey(song.id, c.id)]?.note }))
     .filter((n) => n.note)
 
-  const input = 'w-full rounded-md bg-[var(--bg)] border border-[var(--line)] px-3 py-2 text-sm outline-none focus:border-[var(--focus)]'
+  const input = 'field'
   return (
     <>
       <aside
@@ -24,7 +25,7 @@ export function SongDrawer({ project, songId, onClose }: { project: Project; son
       >
         <div className="flex items-center justify-between">
           <span className="text-xs uppercase tracking-wider text-[var(--muted)]">Song</span>
-          <button onClick={onClose} data-tip="Close" data-tip-key="Esc" aria-label="Close" className="size-7 grid place-items-center rounded-md text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--hover-2)]"><X size={16} strokeWidth={1.75} /></button>
+          <IconButton variant="ghost" label="Close" tipKey="Esc" onClick={onClose}><X size={16} strokeWidth={1.75} /></IconButton>
         </div>
         <input className={`${input} text-lg font-semibold`} value={song.title}
           onChange={(e) => updateSong(project.id, song.id, { title: e.target.value })} />
@@ -56,7 +57,7 @@ export function SongDrawer({ project, songId, onClose }: { project: Project; son
           <button className="px-3 py-1.5 rounded-md border border-[var(--line)] hover:border-[var(--focus)]" onClick={() => moveSong(project.id, song.id, -1)}>↑ Move up</button>
           <button className="px-3 py-1.5 rounded-md border border-[var(--line)] hover:border-[var(--focus)]" onClick={() => moveSong(project.id, song.id, 1)}>↓ Move down</button>
           <button className="ml-auto px-3 py-1.5 rounded-md text-[var(--danger)] hover:bg-[var(--danger)]/10"
-            onClick={async () => { if (await ask({ title: `Delete “${song.title}”?`, body: 'Its parts, notes and progress go with it.', confirmLabel: 'Delete song', danger: true })) { deleteSong(project.id, song.id); onClose() } }}>Delete</button>
+            onClick={() => { onClose(); undoable(project.id, `Deleted “${song.title}”`, () => deleteSong(project.id, song.id)) }}>Delete</button>
         </div>
       </aside>
     </>

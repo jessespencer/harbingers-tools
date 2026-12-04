@@ -1,15 +1,20 @@
-import { Moon, Sun } from 'lucide-react'
+import { Moon, Sun, SunMoon } from 'lucide-react'
 import { useStore } from '../store'
+import { IconButton } from './IconButton'
+import type { ThemePref } from '../types'
 
-/** Light / dark switch, styled like the other 32px toolbar chips. */
+const ORDER: ThemePref[] = ['system', 'light', 'dark']
+const NAME: Record<ThemePref, string> = { system: 'System', light: 'Light', dark: 'Dark' }
+
+/** One button that cycles System → Light → Dark. The tooltip says what's on and what's next. */
 export function ThemeToggle() {
-  const theme = useStore((s) => s.settings.theme ?? 'dark')
+  const theme = useStore((s) => s.settings.theme ?? 'system')
   const updateSettings = useStore((s) => s.updateSettings)
-  const next = theme === 'dark' ? 'light' : 'dark'
+  const next = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length]
+  const Icon = theme === 'system' ? SunMoon : theme === 'light' ? Sun : Moon
   return (
-    <button onClick={() => updateSettings({ theme: next })} data-tip={`${next === 'light' ? 'Light' : 'Dark'} mode`} aria-label={`Switch to ${next} mode`}
-      className="h-8 w-8 grid place-items-center rounded-md border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--line-2)]">
-      {theme === 'dark' ? <Moon size={15} strokeWidth={1.75} /> : <Sun size={15} strokeWidth={1.75} />}
-    </button>
+    <IconButton label={`Theme: ${NAME[theme]}. Switch to ${NAME[next]}`} tip={`Theme: ${NAME[theme]}`} onClick={() => updateSettings({ theme: next })}>
+      <Icon size={15} strokeWidth={1.75} />
+    </IconButton>
   )
 }

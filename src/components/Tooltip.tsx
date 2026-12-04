@@ -8,7 +8,9 @@ const DELAY = 350
 /**
  * One tooltip for the whole app. Give any element `data-tip="Label"` (and
  * optionally `data-tip-key="W"` for its shortcut) and it shows a styled
- * tooltip on hover or keyboard focus. Mount once, near the root.
+ * tooltip on hover or keyboard focus. Truncated text gets `data-tip-overflow`:
+ * it shows its own full text, and only when it's actually cut off.
+ * Mount once, near the root.
  */
 export function TooltipLayer() {
   const [tip, setTip] = useState<Tip | null>(null)
@@ -24,11 +26,20 @@ export function TooltipLayer() {
       const r = el.getBoundingClientRect()
       const below = r.top < 44
       visible = true
-      setTip({ text: el.dataset.tip!, key: el.dataset.tipKey, x: r.left + r.width / 2, y: below ? r.bottom + 8 : r.top - 8, below })
+      setTip({ text: el.dataset.tip ?? el.textContent ?? '', key: el.dataset.tipKey, x: r.left + r.width / 2, y: below ? r.bottom + 8 : r.top - 8, below })
     }
     const hide = () => { window.clearTimeout(timer); current = null; visible = false; setTip(null) }
+    // nearest element with something to say: cut-off text first, then a plain tip
+    const find = (target: EventTarget | null): HTMLElement | null => {
+      let el = (target as Element | null)?.closest?.<HTMLElement>('[data-tip], [data-tip-overflow]') ?? null
+      while (el && el.hasAttribute('data-tip-overflow') && !el.hasAttribute('data-tip')) {
+        if (el.scrollWidth > el.clientWidth + 1) return el
+        el = el.parentElement?.closest<HTMLElement>('[data-tip], [data-tip-overflow]') ?? null
+      }
+      return el
+    }
     const enter = (target: EventTarget | null, delay: number) => {
-      const el = (target as Element | null)?.closest?.<HTMLElement>('[data-tip]') ?? null
+      const el = find(target)
       if (el !== suppressed) suppressed = null
       if (el === current || (el && el === suppressed)) return
       window.clearTimeout(timer)
@@ -39,7 +50,7 @@ export function TooltipLayer() {
       else timer = window.setTimeout(() => { if (current === el) show(el) }, delay)
     }
 
-    const press = (e: PointerEvent) => { suppressed = (e.target as Element | null)?.closest?.<HTMLElement>('[data-tip]') ?? null; hide() }
+    const press = (e: PointerEvent) => { suppressed = find(e.target); hide() }
     const over = (e: PointerEvent) => { if (e.pointerType === 'mouse') enter(e.target, DELAY) }
     const focus = (e: FocusEvent) => { if ((e.target as HTMLElement).matches?.(':focus-visible')) enter(e.target, 0) }
     document.addEventListener('pointerover', over)

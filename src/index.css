@@ -19,8 +19,15 @@
   --line: #2b2925;
   --line-2: #3a3732;
   --text: #ece6da;
-  --muted: #8a8378;
+  --muted: #9a9286;
+  /* decoration only (separator dots, off LEDs): never for text, it can't reach 4.5:1 */
   --faint: #57524a;
+  /* input and field edges: 3:1 against every surface */
+  --border-field: #7a7368;
+  /* status colours when used as text or small marks */
+  --ok-text: #5ef08f;
+  --warn-text: #ffb340;
+  --focus-ring: #ffb340;
   --hover: rgba(255,255,255,.025);
   --hover-2: rgba(255,255,255,.06);
   --focus: rgba(255,255,255,.4);
@@ -65,13 +72,17 @@
   --line: #dfd9ce;
   --line-2: #cbc3b5;
   --text: #1f1c18;
-  --muted: #6d665b;
+  --muted: #655e53;
   --faint: #a1998c;
+  --border-field: #857d71;
+  --ok-text: #15703a;
+  --warn-text: #9a4a0b;
+  --focus-ring: #b45309;
   --hover: rgba(0,0,0,.025);
   --hover-2: rgba(0,0,0,.05);
   --focus: rgba(0,0,0,.35);
   --overlay: rgba(30,26,20,.3);
-  --danger: #e11d48;
+  --danger: #be123c;
   --ok: #15a34a;
   --shadow-pop: 0 12px 36px rgba(60,45,25,.18);
   --shadow-panel: 0 1px 0 rgba(255,255,255,.8) inset, 0 6px 20px rgba(60,45,25,.07);
@@ -99,13 +110,47 @@
 }
 
 html, body, #root { height: 100%; }
+/* clear the notch and home bar when installed to an iPad / iPhone home screen */
+#root { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
-::selection { background: #ffb34055; }
+::selection { background: color-mix(in srgb, var(--focus-ring) 33%, transparent); }
+
+/* ---------- interaction defaults ---------- */
+@layer base {
+  /* Tailwind 4 resets buttons to the arrow cursor; everything clickable gets a pointer */
+  button:not(:disabled), [role="button"], [role="menuitem"], [role="radio"], select, summary, a[href], label:has(> input[type="file"]) { cursor: pointer; }
+  :disabled, [aria-disabled="true"] { cursor: not-allowed; }
+}
+/* one keyboard focus ring for the whole app (beats per-component outline-none) */
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offset: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- form fields ---------- */
+@layer components {
+  .field {
+    width: 100%; border-radius: 6px; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border-field); padding: 8px 12px; outline: none;
+    /* 16px on phones so iOS doesn't zoom into the field */
+    font-size: 16px; line-height: 1.4;
+    transition: border-color 120ms;
+  }
+  @media (min-width: 640px) { .field { font-size: 14px; } }
+  .field::placeholder { color: var(--muted); }
+  .field:hover { border-color: var(--muted); }
+  .field:focus { border-color: var(--focus-ring); }
+}
 
 /* ---------- LEDs ---------- */
 .led {
@@ -116,14 +161,14 @@ body {
 }
 .led-done {
   background: radial-gradient(circle at 35% 30%, #d8ffe5 0 18%, var(--led-green) 45%, #2fb862 100%);
-  box-shadow: 0 0 6px rgba(94,240,143,.55), 0 0 14px rgba(94,240,143,.25);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--led-green) 55%, transparent), 0 0 14px color-mix(in srgb, var(--led-green) 25%, transparent);
 }
 .led-progress {
   background: radial-gradient(circle at 35% 30%, #fff1d6 0 16%, var(--led-amber) 45%, #c97c12 100%);
-  box-shadow: 0 0 6px rgba(255,179,64,.5), 0 0 12px rgba(255,179,64,.2);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--led-amber) 50%, transparent), 0 0 12px color-mix(in srgb, var(--led-amber) 20%, transparent);
   animation: led-breathe 2.4s ease-in-out infinite;
 }
-@keyframes led-breathe { 50% { box-shadow: 0 0 3px rgba(255,179,64,.35); filter: brightness(.88); } }
+@keyframes led-breathe { 50% { box-shadow: 0 0 3px color-mix(in srgb, var(--led-amber) 35%, transparent); filter: brightness(.88); } }
 .led-na {
   width: 14px; height: 2px; border-radius: 2px; background: var(--line-2); box-shadow: none;
 }
@@ -136,8 +181,8 @@ body {
 
 /* ---------- segment meter ---------- */
 .seg { flex: 1; border-radius: 1.5px; background: var(--led-off); }
-.seg-done { background: var(--led-green); box-shadow: 0 0 4px rgba(94,240,143,.45); }
-.seg-progress { background: var(--led-amber); box-shadow: 0 0 4px rgba(255,179,64,.35); opacity: .9; }
+.seg-done { background: var(--led-green); box-shadow: 0 0 4px color-mix(in srgb, var(--led-green) 45%, transparent); }
+.seg-progress { background: var(--led-amber); box-shadow: 0 0 4px color-mix(in srgb, var(--led-amber) 35%, transparent); opacity: .9; }
 
 /* ---------- panels ---------- */
 .panel {
@@ -159,7 +204,7 @@ body {
 
 
 @keyframes row-glow {
-  0% { background-color: rgba(94,240,143,0.16); }
+  0% { background-color: color-mix(in srgb, var(--led-green) 16%, transparent); }
   100% { background-color: transparent; }
 }
 .row-glow { animation: row-glow 1800ms ease-out; }
@@ -169,6 +214,13 @@ body {
   to { transform: translate(-50%, 0); opacity: 1; }
 }
 .toast-in { animation: toast-in 220ms ease-out; }
+@keyframes toast-rise { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.toast-rise { animation: toast-rise 220ms cubic-bezier(.2,.8,.3,1); }
+ /* page entrance: content rises in, sections staggered by --i */
+@keyframes enter { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.enter { animation: enter 360ms cubic-bezier(.2,.8,.3,1) both; animation-delay: calc(var(--i, 0) * 50ms); }
+@keyframes menu-in { from { transform: translateY(-4px); opacity: 0; } to { transform: none; opacity: 1; } }
+.menu-in { animation: menu-in 140ms ease-out; transform-origin: top right; }
 
 @keyframes dialog-pop {
   from { transform: translateY(6px) scale(.98); opacity: 0; }
@@ -204,3 +256,14 @@ kbd {
 }
 
 @keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* 44px touch target around small controls, on touch screens only */
+@media (pointer: coarse) {
+  .hit { position: relative; }
+  .hit::after { content: ''; position: absolute; inset: -6px; }
+}
+
+/* the skip link lands here; no ring around the whole page */
+#main:focus-visible { outline: none; }
+
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }

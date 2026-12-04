@@ -6,6 +6,7 @@ import { startSync } from './sync'
 import { ConflictBanner } from './components/SyncStatus'
 import { DialogHost } from './components/Dialog'
 import { TooltipLayer } from './components/Tooltip'
+import { ToastHost } from './components/Toasts'
 
 startSync()
 
@@ -25,15 +26,41 @@ export const navigate = (path: string) => {
 
 export default function App() {
   const route = useHashRoute()
-  const theme = useStore((s) => s.settings.theme ?? 'dark')
+  // a new page starts at the top
+  useEffect(() => { window.scrollTo(0, 0) }, [route])
+  const theme = useStore((s) => s.settings.theme ?? 'system')
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
+    // 'system' follows the OS, and keeps following it while the app is open
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => {
+      const root = document.documentElement
+      const next = theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme
+      if (root.dataset.theme === next) return
+      // swap colours in one frame: no transitions fading through the old theme
+      root.classList.add('theme-switching')
+      root.dataset.theme = next
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')))
+    }
+    apply()
+    if (theme !== 'system') return
+    mq.addEventListener('change', apply)
+    return () => mq.removeEventListener('change', apply)
   }, [theme])
   const projects = useStore((s) => s.projects)
   const m = route.match(/^\/p\/([^/]+)/)
   if (m) {
     const project = projects.find((p) => p.id === m[1])
-    if (project) return <><Board project={project} /><ConflictBanner /><DialogHost /><TooltipLayer /></>
+    if (project) return <><SkipLink /><Board project={project} /><ConflictBanner /><DialogHost /><TooltipLayer /><ToastHost /></>
   }
-  return <><Dashboard /><ConflictBanner /><DialogHost /><TooltipLayer /></>
+  return <><SkipLink /><Dashboard /><ConflictBanner /><DialogHost /><TooltipLayer /><ToastHost /></>
+}
+
+/** First Tab stop: jumps past the toolbar. (Hash routing, so it moves focus instead of following #main.) */
+function SkipLink() {
+  return (
+    <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}
+      className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-3 focus:py-2 focus:rounded-md focus:bg-[var(--panel-2)] focus:border focus:border-[var(--line-2)] focus:text-sm">
+      Skip to content
+    </a>
+  )
 }

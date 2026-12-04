@@ -1,3 +1,4 @@
+import { useFocusTrap } from '../useFocusTrap'
 import { Select } from './Select'
 import { useState } from 'react'
 import { useStore } from '../store'
@@ -26,10 +27,11 @@ export function NewProjectDialog({ onClose }: { onClose: () => void }) {
     navigate(`/p/${id}`)
   }
 
-  const input = 'w-full rounded-md bg-[var(--bg)] border border-[var(--line)] px-3 py-2 text-sm outline-none focus:border-[var(--focus)]'
+  const input = 'field'
+  const trap = useFocusTrap<HTMLFormElement>()
   return (
     <div className="fixed inset-0 z-50 bg-[var(--overlay)] grid place-items-center p-4" onMouseDown={onClose}>
-      <form
+      <form ref={trap} role="dialog" aria-modal="true" aria-label="New project"
         onSubmit={submit}
         onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.key === 'Escape' && onClose()}
