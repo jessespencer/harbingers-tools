@@ -418,7 +418,7 @@ export function Board({ project }: { project: Project }) {
           {/* where a dragged column will land: a line down the whole table */}
           {colDrop && (
             <span className="absolute top-2 bottom-2 w-[2px] -ml-px z-[6] pointer-events-none rounded-full"
-              style={{ left: colDrop.x, background: whiteboard ? 'var(--wb-blue)' : project.accent, boxShadow: whiteboard ? undefined : `0 0 8px ${project.accent}` }} />
+              style={{ left: colDrop.x, background: whiteboard ? 'var(--wb-blue)' : project.accent || 'var(--text)', boxShadow: whiteboard || !project.accent ? undefined : `0 0 8px ${project.accent}` }} />
           )}
           {/* section labels */}
           {!whiteboard && (
