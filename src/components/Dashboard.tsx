@@ -60,7 +60,7 @@ function ProjectTile({ p, grouped }: { p: Project; grouped: boolean }) {
   const ready = p.songs.filter((s) => partsComplete(p, s)).length
   return (
     <button onClick={() => navigate(`/p/${p.id}`)}
-      className="group panel rounded-xl text-left text-[var(--text)] w-full flex flex-col gap-4 p-5 pt-6 hover:border-[var(--line-2)] hover:-translate-y-px transition-[border-color,transform] duration-200 relative overflow-hidden">
+      className="group panel rounded-xl text-left text-[var(--text)] w-full flex flex-col gap-4 p-5 pt-6 card-lift relative overflow-hidden">
       {/* the colour stripe stands in for a picture; with artwork showing it's redundant */}
       {preview !== 'artwork' && <span className="absolute top-0 inset-x-0 h-[3px]" style={{ background: p.accent, boxShadow: `0 0 12px ${p.accent}` }} />}
       <div className="min-w-0 flex flex-col gap-1.5">
@@ -132,7 +132,7 @@ function ProjectRow({ p, grouped }: { p: Project; grouped: boolean }) {
   const ready = p.songs.filter((s) => partsComplete(p, s)).length
   return (
     <button onClick={() => navigate(`/p/${p.id}`)}
-      className={`group panel rounded-xl text-left text-[var(--text)] w-full grid grid-cols-1 sm:grid-cols-[auto_1fr_auto] items-center gap-4 sm:gap-8 px-5 sm:px-6 ${preview === 'artwork' ? 'py-4' : 'py-5'} hover:border-[var(--line-2)] hover:-translate-y-px transition-[border-color,transform] duration-200 relative overflow-hidden`}>
+      className={`group panel rounded-xl text-left text-[var(--text)] w-full grid grid-cols-1 sm:grid-cols-[auto_1fr_auto] items-center gap-4 sm:gap-8 px-5 sm:px-6 ${preview === 'artwork' ? 'py-4' : 'py-5'} card-lift relative overflow-hidden`}>
       {preview !== 'artwork' && <span className="absolute left-0 inset-y-0 w-[3px]" style={{ background: p.accent, boxShadow: `0 0 12px ${p.accent}` }} />}
       {/* fixed width, so every title starts at the same place whatever the column count */}
       {preview === 'artwork' ? <Cover project={p} size={72} className="hidden sm:block" /> : <div className="hidden sm:grid w-[168px] min-h-[46px] rounded-md bg-[var(--inset)] border border-[var(--line)] p-3 shadow-[var(--shadow-inset)] place-items-center">
@@ -174,9 +174,9 @@ export function Dashboard() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
       {/* app bar: who this is + app-level utilities, kept quiet and out of the content's way */}
-      <div className="flex items-center justify-between h-8">
+      <div className="flex items-center justify-between h-9">
         {/* the suite's mark; the tool's name is the page headline */}
-        <Wordmark className="h-7 text-[var(--muted)]" />
+        <Wordmark className="h-[34px] text-[var(--muted)]" />
         <div className="flex items-center gap-2">
           <SyncStatus />
           <ThemeToggle />
