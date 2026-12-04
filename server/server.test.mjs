@@ -62,3 +62,20 @@ test('every save is kept in history for recovery', () => withServer(async (base)
   const v1 = await (await fetch(`${base}/api/history/1`)).json()
   assert.equal(v1.data.projects[0].title, 'A')
 }))
+
+test('artwork: upload an image, then fetch it back', () => withServer(async (base) => {
+  const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex')
+  let r = await fetch(`${base}/api/images`, { method: 'POST', headers: { 'content-type': 'image/png' }, body: png })
+  assert.equal(r.status, 201)
+  const { url } = await r.json()
+  assert.match(url, /^\/api\/images\/[0-9a-f-]{36}$/)
+  r = await fetch(base + url)
+  assert.equal(r.headers.get('content-type'), 'image/png')
+  assert.deepEqual(Buffer.from(await r.arrayBuffer()), png)
+}))
+
+test('artwork: SVG and other types are refused', () => withServer(async (base) => {
+  const r = await fetch(`${base}/api/images`, { method: 'POST', headers: { 'content-type': 'image/svg+xml' }, body: '<svg/>' })
+  assert.equal(r.status, 415)
+  assert.equal((await fetch(`${base}/api/images/00000000-0000-0000-0000-000000000000`)).status, 404)
+}))

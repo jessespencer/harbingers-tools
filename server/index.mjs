@@ -10,6 +10,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import crypto from 'node:crypto'
 import Database from 'better-sqlite3'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -21,6 +22,9 @@ const HOST = process.env.PUNCH_HOST || '0.0.0.0'
 const DIST = path.join(ROOT, 'dist')
 const HISTORY_KEEP = Number(process.env.PUNCH_HISTORY_KEEP || 500)
 const MAX_BODY = 20 * 1024 * 1024
+const MAX_IMAGE = 5 * 1024 * 1024
+// raster only: an uploaded SVG could carry script
+const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 
 // ---------- database ----------
 
@@ -49,6 +53,13 @@ function migrate(db) {
        saved_at   TEXT    NOT NULL,
        client_id  TEXT
      );`,
+    // v2: project artwork, stored here so the one SQLite file (and its backups) holds everything.
+    `CREATE TABLE images (
+       id         TEXT    PRIMARY KEY,
+       mime       TEXT    NOT NULL,
+       bytes      BLOB    NOT NULL,
+       created_at TEXT    NOT NULL
+     );`,
   ]
   const current = db.pragma('user_version', { simple: true })
   for (let v = current; v < steps.length; v++) {
@@ -67,6 +78,8 @@ export function makeStore(db) {
   const prune = db.prepare('DELETE FROM history WHERE version <= ?')
   const listHistory = db.prepare('SELECT version, saved_at AS savedAt, length(data) AS bytes, client_id AS clientId FROM history ORDER BY version DESC LIMIT ?')
   const getHistory = db.prepare('SELECT version, saved_at AS savedAt, data FROM history WHERE version = ?')
+  const putImage = db.prepare('INSERT INTO images (id, mime, bytes, created_at) VALUES (?, ?, ?, ?)')
+  const getImage = db.prepare('SELECT mime, bytes FROM images WHERE id = ?')
 
   return {
     get() {
@@ -89,6 +102,12 @@ export function makeStore(db) {
       return { ok: true, version, updatedAt: at }
     }),
     history: (limit = 50) => listHistory.all(limit),
+    addImage(mime, bytes) {
+      const id = crypto.randomUUID()
+      putImage.run(id, mime, bytes, new Date().toISOString())
+      return id
+    },
+    image: (id) => getImage.get(id),
     historyAt: (version) => getHistory.get(version),
   }
 }
@@ -101,16 +120,16 @@ function send(res, status, body, headers = {}) {
   res.end(json)
 }
 
-function readBody(req) {
+function readBody(req, limit = MAX_BODY, raw = false) {
   return new Promise((resolve, reject) => {
     let size = 0
     const chunks = []
     req.on('data', (c) => {
       size += c.length
-      if (size > MAX_BODY) { reject(Object.assign(new Error('Body too large'), { status: 413 })); req.destroy(); return }
+      if (size > limit) { reject(Object.assign(new Error('Body too large'), { status: 413 })); req.destroy(); return }
       chunks.push(c)
     })
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')))
+    req.on('end', () => { const b = Buffer.concat(chunks); resolve(raw ? b : b.toString('utf8')) })
     req.on('error', reject)
   })
 }
@@ -152,6 +171,29 @@ export function makeApi(store) {
         return send(res, 409, `{"error":"conflict","version":${r.version},"updatedAt":${JSON.stringify(r.updatedAt)},"data":${r.data ?? 'null'}}`)
       }
       return send(res, 200, { version: r.version, updatedAt: r.updatedAt })
+    }
+
+    // artwork: upload raw image bytes, get back a URL to store on the project
+    if (url.pathname === '/api/images' && req.method === 'POST') {
+      const mime = (req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase()
+      if (!IMAGE_TYPES.has(mime)) return send(res, 415, { error: 'Use a JPEG, PNG or WebP image' })
+      let bytes
+      try {
+        bytes = await readBody(req, MAX_IMAGE, true)
+      } catch (e) {
+        return send(res, e.status ?? 400, { error: e.status === 413 ? 'Image too large (5 MB max)' : 'Upload failed' })
+      }
+      if (!bytes.length) return send(res, 400, { error: 'Empty image' })
+      const id = store.addImage(mime, bytes)
+      return send(res, 201, { id, url: `/api/images/${id}` })
+    }
+    const im = url.pathname.match(/^\/api\/images\/([0-9a-f-]{36})$/)
+    if (im && req.method === 'GET') {
+      const img = store.image(im[1])
+      if (!img) return send(res, 404, { error: 'Not found' })
+      // ids are never reused, so the bytes behind a URL never change
+      res.writeHead(200, { 'content-type': img.mime, 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' })
+      return res.end(img.bytes)
     }
 
     // recovery: list saved versions, or fetch one

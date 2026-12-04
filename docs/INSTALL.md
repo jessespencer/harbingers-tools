@@ -94,6 +94,10 @@ You can also export a JSON backup from any device: **··· → Export backup** 
 the dashboard. **Import backup…** loads one back in, replacing everything (it
 syncs to the server like any other change).
 
+Project artwork is stored on the server, in the same database file, so the
+server backups above include it. A JSON export keeps each project's link to its
+artwork but not the image itself.
+
 ## Developing
 
 ```bash

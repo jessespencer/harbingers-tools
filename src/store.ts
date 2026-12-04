@@ -24,7 +24,7 @@ interface State {
   projects: Project[]
   settings: Settings
   createProject: (input: NewProjectInput) => string
-  updateProject: (id: string, patch: Partial<Pick<Project, 'title' | 'artist' | 'type' | 'accent'>>) => void
+  updateProject: (id: string, patch: Partial<Pick<Project, 'title' | 'artist' | 'type' | 'accent' | 'artwork'>>) => void
   deleteProject: (id: string) => void
   setCells: (projectId: string, targets: { songId: string; columnId: string }[], state: CellState) => void
   cycleCell: (projectId: string, songId: string, columnId: string) => void

@@ -9,11 +9,15 @@ import type { Project } from '../types'
 import { ThemeToggle } from './ThemeToggle'
 import { DataMenu } from './DataMenu'
 import { SyncStatus } from './SyncStatus'
+import { Cover } from './Cover'
 
 const TYPE_LABEL = { single: 'Single', ep: 'EP', album: 'Album' }
 
+const usePreview = () => useStore((s) => s.settings.dashboardPreview ?? 'status')
+
 function ProjectTile({ p }: { p: Project }) {
   const w = useStore((s) => s.settings.inProgressWeight)
+  const preview = usePreview()
   const t = projectTally(p, w)
   const ready = p.songs.filter((s) => partsComplete(p, s)).length
   return (
@@ -28,9 +32,11 @@ function ProjectTile({ p }: { p: Project }) {
         <div className="text-[19px] font-semibold tracking-tight leading-snug truncate" title={p.title}>{p.title}</div>
         {p.artist && <div className="text-[13px] text-[var(--muted)] truncate">{p.artist}</div>}
       </div>
-      <div className="rounded-md bg-[var(--inset)] border border-[var(--line)] p-3 shadow-[var(--shadow-inset)] grid place-items-center min-h-[92px]">
-        {p.songs.length ? <LedMatrix project={p} dot={7} gap={3} maxWidth={240} /> : <span className="label !text-[var(--faint)]">No songs yet</span>}
-      </div>
+      {preview === 'artwork' ? <Cover project={p} className="w-full" /> : (
+        <div className="rounded-md bg-[var(--inset)] border border-[var(--line)] p-3 shadow-[var(--shadow-inset)] grid place-items-center min-h-[92px]">
+          {p.songs.length ? <LedMatrix project={p} dot={7} gap={3} maxWidth={240} /> : <span className="label !text-[var(--faint)]">No songs yet</span>}
+        </div>
+      )}
       <div className="mt-auto flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between">
           <div className="flex gap-3 font-mono text-[11px] text-[var(--muted)] tabular-nums">
@@ -46,18 +52,15 @@ function ProjectTile({ p }: { p: Project }) {
   )
 }
 
-function ViewToggle() {
-  const view = useStore((s) => s.settings.dashboardView ?? 'rows')
-  const updateSettings = useStore((s) => s.updateSettings)
-  const opts = [
-    { v: 'rows' as const, label: 'Rows', icon: <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="3" rx="1" /><rect x="1" y="6.5" width="14" height="3" rx="1" /><rect x="1" y="11" width="14" height="3" rx="1" /></svg> },
-    { v: 'tiles' as const, label: 'Tiles', icon: <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1" /><rect x="9" y="1" width="6" height="6" rx="1" /><rect x="1" y="9" width="6" height="6" rx="1" /><rect x="9" y="9" width="6" height="6" rx="1" /></svg> },
-  ]
+function Segmented<T extends string>({ label, value, options, onChange }: {
+  label: string; value: T; onChange: (v: T) => void
+  options: { v: T; label: string; icon: React.ReactNode }[]
+}) {
   return (
-    <div role="radiogroup" aria-label="Layout" className="flex h-8 rounded-md bg-[var(--bg)] border border-[var(--line)] p-0.5">
-      {opts.map((o) => (
-        <button key={o.v} role="radio" aria-checked={view === o.v} onClick={() => updateSettings({ dashboardView: o.v })}
-          className={`label !text-[10px] px-3 rounded-[5px] flex items-center gap-2 ${view === o.v ? '!text-[var(--text)] bg-[var(--panel-2)] shadow-[inset_0_0_0_1px_var(--line-2)]' : 'hover:!text-[var(--text)]'}`}>
+    <div role="radiogroup" aria-label={label} className="flex h-8 rounded-md bg-[var(--bg)] border border-[var(--line)] p-0.5">
+      {options.map((o) => (
+        <button key={o.v} role="radio" aria-checked={value === o.v} onClick={() => onChange(o.v)}
+          className={`label !text-[10px] px-3 rounded-[5px] flex items-center gap-2 ${value === o.v ? '!text-[var(--text)] bg-[var(--panel-2)] shadow-[inset_0_0_0_1px_var(--line-2)]' : 'hover:!text-[var(--text)]'}`}>
           {o.icon}{o.label}
         </button>
       ))}
@@ -65,18 +68,37 @@ function ViewToggle() {
   )
 }
 
+function ViewToggle() {
+  const view = useStore((s) => s.settings.dashboardView ?? 'rows')
+  const updateSettings = useStore((s) => s.updateSettings)
+  return <Segmented label="Layout" value={view} onChange={(v) => updateSettings({ dashboardView: v })} options={[
+    { v: 'rows', label: 'Rows', icon: <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="3" rx="1" /><rect x="1" y="6.5" width="14" height="3" rx="1" /><rect x="1" y="11" width="14" height="3" rx="1" /></svg> },
+    { v: 'tiles', label: 'Tiles', icon: <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1" /><rect x="9" y="1" width="6" height="6" rx="1" /><rect x="1" y="9" width="6" height="6" rx="1" /><rect x="9" y="9" width="6" height="6" rx="1" /></svg> },
+  ]} />
+}
+
+function PreviewToggle() {
+  const preview = usePreview()
+  const updateSettings = useStore((s) => s.updateSettings)
+  return <Segmented label="Preview" value={preview} onChange={(v) => updateSettings({ dashboardPreview: v })} options={[
+    { v: 'status', label: 'Status', icon: <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">{[2, 6.5, 11].flatMap((y) => [2, 6.5, 11].map((x) => <circle key={`${x}${y}`} cx={x + 1.5} cy={y + 1.5} r="1.6" />))}</svg> },
+    { v: 'artwork', label: 'Artwork', icon: <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="1.75" y="1.75" width="12.5" height="12.5" rx="1.5" /><circle cx="8" cy="8" r="3" /><circle cx="8" cy="8" r=".6" fill="currentColor" /></svg> },
+  ]} />
+}
+
 function ProjectRow({ p }: { p: Project }) {
   const w = useStore((s) => s.settings.inProgressWeight)
+  const preview = usePreview()
   const t = projectTally(p, w)
   const ready = p.songs.filter((s) => partsComplete(p, s)).length
   return (
     <button onClick={() => navigate(`/p/${p.id}`)}
-      className="group panel rounded-xl text-left w-full grid grid-cols-[auto_1fr_auto] items-center gap-8 px-6 py-5 hover:border-[var(--line-2)] transition-colors relative overflow-hidden">
+      className={`group panel rounded-xl text-left w-full grid grid-cols-[auto_1fr_auto] items-center gap-8 px-6 ${preview === 'artwork' ? 'py-4' : 'py-5'} hover:border-[var(--line-2)] transition-colors relative overflow-hidden`}>
       <span className="absolute left-0 inset-y-0 w-[3px]" style={{ background: p.accent, boxShadow: `0 0 12px ${p.accent}` }} />
       {/* fixed width, so every title starts at the same place whatever the column count */}
-      <div className="w-[168px] min-h-[46px] rounded-md bg-[var(--inset)] border border-[var(--line)] p-3 shadow-[var(--shadow-inset)] grid place-items-center">
+      {preview === 'artwork' ? <Cover project={p} size={72} /> : <div className="w-[168px] min-h-[46px] rounded-md bg-[var(--inset)] border border-[var(--line)] p-3 shadow-[var(--shadow-inset)] grid place-items-center">
         {p.songs.length ? <LedMatrix project={p} dot={7} gap={3} maxWidth={142} /> : <span className="label !text-[9.5px] !text-[var(--faint)]">No songs yet</span>}
-      </div>
+      </div>}
       <div className="min-w-0 flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <span className="label">{TYPE_LABEL[p.type]}</span>
@@ -117,7 +139,7 @@ export function Dashboard() {
           </div>
           <h1 className="text-[40px] leading-none font-semibold tracking-tight">Recording in progress</h1>
           <p className="mt-3 font-mono text-[12px] text-[var(--muted)] tabular-nums">
-            {projects.length} projects · {projects.reduce((n, p) => n + p.songs.length, 0)} songs · {t.done} parts done · {t.applicable - t.done - t.progress} to go
+            {projects.reduce((n, p) => n + p.songs.length, 0)} songs · {t.done} parts done · {t.applicable - t.done - t.progress} to go
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -135,7 +157,7 @@ export function Dashboard() {
       ) : (
         <>
           <div className="flex items-center justify-between mb-4">
-            <span className="label">{projects.length} projects</span>
+            <PreviewToggle />
             <ViewToggle />
           </div>
           {view === 'tiles' ? (

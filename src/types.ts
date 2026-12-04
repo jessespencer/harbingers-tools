@@ -34,6 +34,8 @@ export interface Project {
   artist: string
   type: ProjectType
   accent: string
+  /** Cover image URL (served by the sync server), if one was added. */
+  artwork?: string
   createdAt: number
   columns: Column[]
   songs: Song[]
@@ -48,6 +50,8 @@ export interface Settings {
   theme?: 'dark' | 'light'
   /** Home page layout, per device. */
   dashboardView?: 'rows' | 'tiles'
+  /** What the home page previews each project by, per device. */
+  dashboardPreview?: 'status' | 'artwork'
 }
 
 export const cellKey = (songId: string, columnId: string) => `${songId}:${columnId}`
