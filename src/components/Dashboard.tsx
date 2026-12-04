@@ -175,11 +175,8 @@ export function Dashboard() {
     <div className="max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
       {/* app bar: who this is + app-level utilities, kept quiet and out of the content's way */}
       <div className="flex items-center justify-between h-8">
-        <div className="flex items-center gap-2.5">
-          <span className="led led-done !size-2.5" />
-          {/* the suite's mark; the tool's name is the page headline */}
-          <Wordmark className="h-7 text-[var(--muted)]" />
-        </div>
+        {/* the suite's mark; the tool's name is the page headline */}
+        <Wordmark className="h-7 text-[var(--muted)]" />
         <div className="flex items-center gap-2">
           <SyncStatus />
           <ThemeToggle />
