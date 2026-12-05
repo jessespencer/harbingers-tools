@@ -1,7 +1,7 @@
 import { Wordmark } from './Wordmark'
 import { Image, LayoutGrid, Plus, Rows3, SlidersHorizontal } from 'lucide-react'
 import { Menu, MenuGroup, MenuRadio } from './Menu'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useStore } from '../store'
 import { lastActive, projectTally, projectYear, partsComplete, songStates, tally } from '../progress'
 import { Meter } from './ProgressBar'
@@ -229,22 +229,24 @@ export function Dashboard() {
 
       <main id="main" tabIndex={-1} className="outline-none">
       {/* hero: the headline and the one number that sums it up */}
-      <header className="enter mt-12 sm:mt-16 flex flex-col md:flex-row md:items-end justify-between gap-8">
-        <div className="min-w-0">
-          <h1 className="text-[clamp(2rem,1.2rem+3vw,2.75rem)] leading-[1.05] font-semibold tracking-tight">Punch List</h1>
-          <p className="mt-3 font-mono text-[12px] text-[var(--muted)] tabular-nums">
-            {projects.length} {projects.length === 1 ? 'project' : 'projects'} · {projects.reduce((n, p) => n + p.songs.length, 0)} songs · {t.done} parts done · {t.applicable - t.done - t.progress} to go
-          </p>
-        </div>
-        {projects.length > 0 && (
-          <div className="w-full md:w-72 shrink-0">
-            <div className="flex items-baseline justify-between mb-2.5">
-              <span className="label">Overall</span>
-              <span className="font-mono text-[40px] leading-none font-medium tabular-nums">{Math.round(t.percent * 100)}<span className="text-lg text-[var(--muted)]">%</span></span>
-            </div>
-            <Meter t={t} segments={32} height={12} />
+      {/* a 2×2 grid, so the big type shares one baseline (title | %) and the
+          small print shares the next row (counts | meter). Stacks on phones. */}
+      <header className="enter mt-12 sm:mt-16 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-x-8 items-baseline">
+        <h1 className="md:order-1 text-[clamp(2rem,1.2rem+3vw,2.75rem)] leading-[1.05] font-semibold tracking-tight">Punch List</h1>
+        <p className="md:order-3 mt-3 font-mono text-[12px] text-[var(--muted)] tabular-nums self-center">
+          {/* each count stays whole when the line wraps */}
+          {[`${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`, `${projects.reduce((n, p) => n + p.songs.length, 0)} songs`, `${t.done} parts done`, `${t.applicable - t.done - t.progress} to go`]
+            .map((x, i, all) => <Fragment key={i}><span className="whitespace-nowrap">{x}{i < all.length - 1 && ' ·'}</span>{' '}</Fragment>)}
+        </p>
+        {projects.length > 0 && <>
+          <div className="md:order-2 mt-8 md:mt-0 flex items-baseline justify-between">
+            <span className="label">Overall</span>
+            {/* the title's size × 0.96: JetBrains Mono digits stand ~4% taller than
+                Space Grotesk caps, so this puts tops and baselines on the same lines */}
+            <span className="font-mono text-[clamp(1.92rem,1.152rem+2.88vw,2.64rem)] leading-[1.05] font-medium tabular-nums tracking-tight">{Math.round(t.percent * 100)}<span className="text-lg text-[var(--muted)]">%</span></span>
           </div>
-        )}
+          <div className="md:order-4 mt-2.5 md:mt-3 self-center"><Meter t={t} segments={32} height={12} /></div>
+        </>}
       </header>
 
       {/* list toolbar: the top of the list, set apart from the hero by space alone.
