@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { createRack, createUnit, makePair, migrate, MAX_UNITS, pairKey, parseJack } from '../rack';
+import { useServerSync } from '../sync';
 
 const CABLE_COLORS = ['#f5c542', '#e8735a', '#4ecdc4', '#b39ddb', '#ff8a65'];
 const STORAGE_KEY = 'patchbay-state';
@@ -52,6 +53,15 @@ export function usePatchbayState() {
   useEffect(() => {
     localStorage.setItem(PRESETS_KEY, JSON.stringify(presets));
   }, [presets]);
+
+  // the rack and presets also live on the tools server, shared by every browser
+  const sync = useServerSync({ state, presets }, (doc) => {
+    const next = migrate(structuredClone(doc.state));
+    if (next) setState(next);
+    if (Array.isArray(doc.presets)) setPresets(doc.presets);
+    setPendingJack(null);
+    setPendingColor(null);
+  });
 
   const updateColumn = useCallback((unitId, colId, updates) => {
     setState(mapColumn(unitId, colId, (col) => ({ ...col, ...updates })));
@@ -301,6 +311,7 @@ export function usePatchbayState() {
   return {
     state,
     presets,
+    sync,
     activePreset,
     pendingJack,
     hoveredJack,

@@ -3,6 +3,7 @@ import { Menu, MenuDivider, MenuItem } from './Menu';
 import { ThemeMenu } from './ThemeMenu';
 import { ToolSwitcher } from '@harbingers/ui';
 import { Meter } from './Meter';
+import { SyncStatus } from './SyncStatus';
 
 /** Front / rear: a two-way segmented control, styled like Punch List's. */
 function ViewToggle({ isRearView, setIsRearView }) {
@@ -47,13 +48,14 @@ function ViewToggle({ isRearView, setIsRearView }) {
  * Punch List's layout: a quiet app bar (the suite's mark + utilities), then the
  * tool's name as the headline with the one number that sums it up.
  */
-export function Header({ stats, isRearView, setIsRearView, onExport, onImportClick, onLoadStudio, onReset, onClearCables, onAddUnit, children }) {
+export function Header({ sync, stats, isRearView, setIsRearView, onExport, onImportClick, onLoadStudio, onReset, onClearCables, onAddUnit, children }) {
   return (
     <header className="px-4 md:px-8 pt-4 md:pt-5 pb-4 md:pb-5 border-b border-[var(--line)] bg-[var(--inset)]">
       {/* app bar */}
       <div className="flex items-center justify-between gap-3 h-9">
         <ToolSwitcher current="patchbay" />
         <div className="flex items-center gap-2">
+          <SyncStatus {...sync} />
           <ViewToggle isRearView={isRearView} setIsRearView={setIsRearView} />
           <ThemeMenu />
           <Menu label="More actions" icon={<Ellipsis size={16} strokeWidth={1.75} aria-hidden />}>

@@ -64,6 +64,13 @@ function migrate(db) {
        bytes      BLOB    NOT NULL,
        created_at TEXT    NOT NULL
      );`,
+    // v3: one JSON document per other tool (Patchbay's rack, …), so every browser on the server sees the same thing.
+    `CREATE TABLE docs (
+       tool       TEXT    PRIMARY KEY,
+       version    INTEGER NOT NULL,
+       data       TEXT    NOT NULL,
+       updated_at TEXT    NOT NULL
+     );`,
   ]
   const current = db.pragma('user_version', { simple: true })
   for (let v = current; v < steps.length; v++) {
@@ -84,6 +91,9 @@ export function makeStore(db) {
   const getHistory = db.prepare('SELECT version, saved_at AS savedAt, data FROM history WHERE version = ?')
   const putImage = db.prepare('INSERT INTO images (id, mime, bytes, created_at) VALUES (?, ?, ?, ?)')
   const getImage = db.prepare('SELECT mime, bytes FROM images WHERE id = ?')
+  const getDoc = db.prepare('SELECT version, data, updated_at AS updatedAt FROM docs WHERE tool = ?')
+  const putDoc = db.prepare(`INSERT INTO docs (tool, version, data, updated_at) VALUES (@tool, @version, @data, @at)
+    ON CONFLICT(tool) DO UPDATE SET version = @version, data = @data, updated_at = @at`)
 
   return {
     get() {
@@ -113,6 +123,16 @@ export function makeStore(db) {
     },
     image: (id) => getImage.get(id),
     historyAt: (version) => getHistory.get(version),
+    doc: (tool) => getDoc.get(tool) ?? { version: 0, updatedAt: null, data: null },
+    /** Same rule as save(): only from the current version. */
+    saveDoc: db.transaction((tool, baseVersion, dataJson) => {
+      const cur = getDoc.get(tool)
+      const curVersion = cur?.version ?? 0
+      if (baseVersion !== curVersion) return { ok: false, version: curVersion, updatedAt: cur?.updatedAt ?? null, data: cur?.data ?? null }
+      const at = new Date().toISOString()
+      putDoc.run({ tool, version: curVersion + 1, data: dataJson, at })
+      return { ok: true, version: curVersion + 1, updatedAt: at }
+    }),
   }
 }
 
@@ -216,6 +236,30 @@ export function makeApi(store, { fetch: fetchImpl = fetch } = {}) {
       // ids are never reused, so the bytes behind a URL never change
       res.writeHead(200, { 'content-type': img.mime, 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' })
       return res.end(img.bytes)
+    }
+
+    // other tools' data: one JSON document each (GET ?known=<version> polls cheaply)
+    const dm = url.pathname.match(/^\/api\/docs\/([a-z0-9-]{1,40})$/)
+    if (dm && req.method === 'GET') {
+      const cur = store.doc(dm[1])
+      if (url.searchParams.get('known') === String(cur.version)) {
+        return send(res, 200, { version: cur.version, updatedAt: cur.updatedAt, unchanged: true })
+      }
+      return send(res, 200, `{"version":${cur.version},"updatedAt":${JSON.stringify(cur.updatedAt)},"data":${cur.data ?? 'null'}}`)
+    }
+    if (dm && req.method === 'PUT') {
+      let body
+      try {
+        body = JSON.parse(await readBody(req))
+      } catch (e) {
+        return send(res, e.status ?? 400, { error: e.status === 413 ? 'Too large' : 'Invalid JSON' })
+      }
+      if (!Number.isInteger(body?.baseVersion) || !body.data || typeof body.data !== 'object') {
+        return send(res, 400, { error: 'Expected { baseVersion, data: {…} }' })
+      }
+      const r = store.saveDoc(dm[1], body.baseVersion, JSON.stringify(body.data))
+      if (!r.ok) return send(res, 409, `{"error":"conflict","version":${r.version},"updatedAt":${JSON.stringify(r.updatedAt)},"data":${r.data ?? 'null'}}`)
+      return send(res, 200, { version: r.version, updatedAt: r.updatedAt })
     }
 
     // recovery: list saved versions, or fetch one
