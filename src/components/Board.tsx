@@ -446,7 +446,6 @@ export function Board({ project }: { project: Project }) {
       {/* the finish line: big, green and hard to miss */}
       {done && (
         <div className={`done-banner ${celebrate ? 'done-banner-pop' : ''} px-4 md:px-8 py-4 md:py-5 border-b flex flex-wrap items-center gap-x-4 gap-y-3`}>
-          <span className="size-10 md:size-11 shrink-0 rounded-full grid place-items-center done-check"><Check size={22} strokeWidth={3} aria-hidden /></span>
           <div className="min-w-0">
             <div className="text-[20px] md:text-[22px] leading-tight font-semibold tracking-tight">Done</div>
             <div className="text-[13px] text-[var(--text)]/80">Every song is tracked, mixed and mastered.</div>
