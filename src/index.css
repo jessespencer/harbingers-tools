@@ -49,7 +49,7 @@
   --shadow-bevel: 0 1px 0 rgba(255,255,255,.05) inset;
   /* LEDs */
   --led-green: #5ef08f;
-  --led-amber: #d4b87f;   /* the in-progress LED: Harbingers gold-400 */
+  --led-amber: #f0923a;   /* the in-progress LED: a true orange, well clear of done green */
   --led-off: #2e2924;
   --led-off-shadow: inset 0 1px 1px rgba(0,0,0,.6);
   --led-blue: #6cb6ff;
@@ -101,7 +101,7 @@
   --shadow-inset: inset 0 1px 3px rgba(60,45,25,.12);
   --shadow-bevel: 0 1px 0 rgba(255,255,255,.9) inset;
   --led-green: #1fbf5c;
-  --led-amber: #b8984f;   /* gold-500 */
+  --led-amber: #d06a12;
   --led-off: #e3ded4;
   --led-off-shadow: inset 0 1px 1px rgba(60,45,25,.15);
   --led-blue: #2f80ed;
@@ -176,11 +176,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
   box-shadow: 0 0 5px color-mix(in srgb, var(--led-green) 40%, transparent), 0 0 12px color-mix(in srgb, var(--led-green) 15%, transparent);
 }
 .led-progress {
-  background: radial-gradient(circle at 35% 30%, #fff1d0 0 10%, #e3c06f 38%, #b8984f 70%, #8a6f3a 100%); /* gold-300 → gold-700 */
-  box-shadow: 0 0 5px color-mix(in srgb, var(--led-amber) 35%, transparent), 0 0 10px color-mix(in srgb, var(--led-amber) 12%, transparent);
+  /* half lit, so it reads as "partway" by shape as well as color (green/orange is a common colorblind pair) */
+  background:
+    linear-gradient(to right, transparent 50%, var(--led-socket) 50%),
+    radial-gradient(circle at 35% 30%, #ffe0bd 0 10%, #f6a454 38%, #e07f26 70%, #a9550f 100%);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--led-amber) 70%, var(--led-ring)), 0 0 5px color-mix(in srgb, var(--led-amber) 35%, transparent), 0 0 10px color-mix(in srgb, var(--led-amber) 12%, transparent);
   animation: led-breathe 2.4s ease-in-out infinite;
 }
-@keyframes led-breathe { 50% { box-shadow: 0 0 3px color-mix(in srgb, var(--led-amber) 35%, transparent); filter: brightness(.88); } }
+@keyframes led-breathe { 50% { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--led-amber) 70%, var(--led-ring)), 0 0 3px color-mix(in srgb, var(--led-amber) 35%, transparent); filter: brightness(.88); } }
 .led-na {
   width: 14px; height: 2px; border-radius: 2px; background: var(--line-2); box-shadow: none;
 }
