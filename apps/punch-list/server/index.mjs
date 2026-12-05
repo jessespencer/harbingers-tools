@@ -1,5 +1,6 @@
 // Punch List server: serves the built app (dist/) and syncs its data to one
-// SQLite file. Same shape as Zero's self-hosting: better-sqlite3 in WAL mode,
+// SQLite file. It also hosts the other Harbingers tools in this monorepo:
+// apps/<tool>/dist is served at /<tool>/, so one process on one port runs them all. Same shape as Zero's self-hosting: better-sqlite3 in WAL mode,
 // the DB path from an env var, .env.local for config, pm2 to keep it running.
 //
 // No login, by design: keep it on your own machine, home network or tailnet.
@@ -21,6 +22,8 @@ const DB_PATH = expandHome(process.env.PUNCH_DB_PATH || path.join(ROOT, 'data', 
 const PORT = Number(process.env.PUNCH_PORT || 4050)
 const HOST = process.env.PUNCH_HOST || '0.0.0.0'
 const DIST = path.join(ROOT, 'dist')
+// sibling tools (apps/<tool>/dist), each built with Vite's base set to /<tool>/
+const APPS = path.resolve(ROOT, '..')
 const HISTORY_KEEP = Number(process.env.PUNCH_HISTORY_KEEP || 500)
 const MAX_BODY = 20 * 1024 * 1024
 const MAX_IMAGE = 5 * 1024 * 1024
@@ -235,16 +238,38 @@ const MIME = {
   '.webp': 'image/webp', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
 }
 
+/** The built dist/ of another tool in the monorepo, or null if there's no such built tool. */
+function toolDist(name) {
+  if (!/^[a-z0-9-]+$/.test(name) || name === path.basename(ROOT)) return null
+  const dist = path.join(APPS, name, 'dist')
+  return fs.existsSync(path.join(dist, 'index.html')) ? dist : null
+}
+
 function serveStatic(req, res, url) {
+  const pathname = decodeURIComponent(url.pathname)
+  const [, first, rest] = pathname.match(/^\/([^/]+)(\/.*)?$/) ?? []
+  const other = first ? toolDist(first) : null
+  if (other) {
+    // /patchbay -> /patchbay/, so the tool's relative URLs resolve
+    if (rest === undefined) {
+      res.writeHead(301, { location: `/${first}/${url.search}` })
+      return res.end()
+    }
+    return sendFile(res, other, rest)
+  }
   if (!fs.existsSync(path.join(DIST, 'index.html'))) {
     res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' })
     return res.end('Punch List hasn’t been built yet. Run `npm run build`, then restart the server.')
   }
-  let rel = decodeURIComponent(url.pathname)
-  let file = path.join(DIST, rel)
+  sendFile(res, DIST, pathname)
+}
+
+/** A file from one tool's dist/; anything that isn't a file gets that tool's index.html. */
+function sendFile(res, dist, rel) {
+  let file = path.join(dist, rel)
   // stay inside dist/, and fall back to the app for anything that isn't a file
-  if (!file.startsWith(DIST + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-    file = path.join(DIST, 'index.html')
+  if (!file.startsWith(dist + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    file = path.join(dist, 'index.html')
     rel = '/index.html'
   }
   const immutable = rel.startsWith('/assets/') // Vite hashes these filenames

@@ -12,18 +12,18 @@
 set -euo pipefail
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)/bin/remote-env.sh"
-require_remote PUNCH_REMOTE_HOST
+require_remote TOOLS_REMOTE_HOST
 
-HOST="$PUNCH_REMOTE_HOST"
-DIR="$PUNCH_REMOTE_DIR"
-NAME="$PUNCH_REMOTE_PM2_NAME"
+HOST="$TOOLS_REMOTE_HOST"
+DIR="$TOOLS_REMOTE_DIR"
+NAME="$TOOLS_REMOTE_PM2_NAME"
 
 case "${1:-}" in
   info)
     echo "host: $HOST"
     echo "dir:  $DIR"
     echo "pm2:  $NAME"
-    echo "url:  ${PUNCH_REMOTE_URL:-(not set)}"
+    echo "url:  ${TOOLS_REMOTE_URL:-(not set)}"
     ;;
   sha)
     ssh -o ConnectTimeout=10 "$HOST" "cd '$DIR' && git rev-parse --short HEAD"
