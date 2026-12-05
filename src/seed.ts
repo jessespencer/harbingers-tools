@@ -5,8 +5,8 @@ import { cellKey, type CellState, type ColumnKind, type Project, type ProjectTyp
 // Made-up demo projects, shown on a brand-new device until it syncs.
 // D = done, P = in progress, N = next up, X = n/a
 const SHEET_COLUMNS: [string, ColumnKind][] = [
-  ['Drums', 'part'], ['Bass', 'part'], ['Piano', 'part'], ['Acoustic', 'part'], ['Electric', 'part'],
-  ['Keys', 'part'], ['Orchestra', 'part'], ['Aux Perc', 'part'], ['Effects', 'part'], ['Vocals', 'part'],
+  ['Drums', 'part'], ['Percussion', 'part'], ['Bass', 'part'], ['Acoustic', 'part'], ['Electric', 'part'],
+  ['Piano', 'part'], ['Synth', 'part'], ['Orchestra', 'part'], ['VOX', 'part'], ['BGVs', 'part'],
   ['Mix', 'mix'], ['Master', 'master'],
 ]
 
@@ -16,25 +16,25 @@ const SHEET: { title: string; artist: string; type: ProjectType; accent: string;
   {
     title: 'Paper Lanterns', artist: 'The Night Ferries', type: 'album', accent: '#38bdf8',
     songs: [
-      ['Harbour Lights', 'DDDXDDXDDPNN'],
-      ['Low Tide', 'DDPXNDXPXNNN'],
+      ['Harbour Lights', 'DDDXDDDXPDNN'],
+      ['Low Tide', 'DPDXNPDXNXNN'],
       ['Satellite Town', 'DDDDDDDDDDDP'],
-      ['Weathervane', 'PNPXNNXNXNNN'],
+      ['Weathervane', 'PNNXNPNXNXNN'],
       ['Long Way Round', 'NNNNNNNNNNNN'],
-      ['Paper Lanterns', 'DNDDNDDNXNNN'],
+      ['Paper Lanterns', 'DNNDNDDDNXNN'],
     ],
   },
   {
     title: 'Northern Static', artist: 'The Night Ferries', type: 'ep', accent: '#22c55e',
     songs: [
       ['Radio Silence', 'DDDDXDDDDDDD'],
-      ['Copper Wire', 'NDDNNDDNDPNN'],
-      ['Cold Front', 'DNDDXDDDDPNN'],
+      ['Copper Wire', 'NNDNNDDDPDNN'],
+      ['Cold Front', 'DDNDXDDDPDNN'],
     ],
   },
   {
     title: 'Slow Burn', artist: 'Mara Wilde', type: 'single', accent: '#f59e0b',
-    songs: [['Slow Burn', 'PDDNNXPPPXNN']],
+    songs: [['Slow Burn', 'PPDNNDXPXPNN']],
   },
 ]
 
