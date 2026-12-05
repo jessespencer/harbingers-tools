@@ -21,6 +21,8 @@ export function RackUnit({
   onRemove,
   onCycleMode,
   onUpdateColumn,
+  onUpdatePair,
+  onJackMenu,
   onJackClick,
   onJackHover,
   onJackLeave,
@@ -73,11 +75,12 @@ export function RackUnit({
           <span className="label">{isRearView ? 'Rear' : 'Front'}</span>
         </div>
         <div className="rack-cols">
-          {unit.columns.map((col) => (
+          {unit.columns.map((col, i) => (
             <PatchColumn
               key={col.id}
               unitId={unit.id}
-              column={col}
+              columns={unit.columns}
+              index={i}
               isRearView={isRearView}
               pendingJack={pendingJack}
               hoveredJack={hoveredJack}
@@ -85,6 +88,8 @@ export function RackUnit({
               cables={cables}
               onCycleMode={onCycleMode}
               onUpdateColumn={onUpdateColumn}
+              onUpdatePair={onUpdatePair}
+              onJackMenu={onJackMenu}
               onJackClick={onJackClick}
               onJackHover={onJackHover}
               onJackLeave={onJackLeave}

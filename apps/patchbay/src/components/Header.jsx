@@ -1,4 +1,4 @@
-import { Cable, Download, Ellipsis, Plus, RotateCcw, Upload } from 'lucide-react';
+import { Cable, Download, Ellipsis, LayoutTemplate, Plus, RotateCcw, Upload } from 'lucide-react';
 import { Menu, MenuDivider, MenuItem } from './Menu';
 import { ThemeMenu } from './ThemeMenu';
 import { Wordmark } from './Wordmark';
@@ -47,7 +47,7 @@ function ViewToggle({ isRearView, setIsRearView }) {
  * Punch List's layout: a quiet app bar (the suite's mark + utilities), then the
  * tool's name as the headline with the one number that sums it up.
  */
-export function Header({ stats, isRearView, setIsRearView, onExport, onImportClick, onReset, onClearCables, onAddUnit, children }) {
+export function Header({ stats, isRearView, setIsRearView, onExport, onImportClick, onLoadStudio, onReset, onClearCables, onAddUnit, children }) {
   return (
     <header className="px-4 md:px-8 pt-4 md:pt-5 pb-4 md:pb-5 border-b border-[var(--line)] bg-[var(--inset)]">
       {/* app bar */}
@@ -68,6 +68,9 @@ export function Header({ stats, isRearView, setIsRearView, onExport, onImportCli
                 </MenuItem>
                 <MenuItem onClick={() => { close(); onImportClick(); }}>
                   <Upload size={14} strokeWidth={1.75} aria-hidden />Import config…
+                </MenuItem>
+                <MenuItem onClick={() => { close(); onLoadStudio(); }}>
+                  <LayoutTemplate size={14} strokeWidth={1.75} aria-hidden />Load studio layout
                 </MenuItem>
                 <MenuDivider />
                 <MenuItem danger disabled={!onClearCables} onClick={() => { close(); onClearCables?.(); }} className="disabled:opacity-50 disabled:hover:bg-transparent">

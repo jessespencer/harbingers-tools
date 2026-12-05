@@ -8,7 +8,10 @@ import { RackUnit, EmptySlot } from './RackUnit';
 import { toast, withUndo } from '../toast';
 import { ask } from '../dialog';
 import { useRackScale } from '../useRackScale';
-import { MAX_UNITS, describeJack, parseJack } from '../rack';
+import { Link2, Unlink2 } from 'lucide-react';
+import { MAX_UNITS, describeJack, jackName, makePair, pairSide, parseJack } from '../rack';
+import { ContextMenu, MenuItem } from './Menu';
+import { createStudioRack } from '../studioLayout';
 
 const LABEL_KEYS = ['labelTop', 'labelBottom', 'rearLabelTop', 'rearLabelBottom'];
 
@@ -22,6 +25,8 @@ export function Patchbay() {
     setHoveredJack,
     updateColumn,
     cycleMode,
+    togglePair,
+    updatePair,
     startPatch,
     removeCable,
     savePreset,
@@ -41,6 +46,7 @@ export function Patchbay() {
   } = usePatchbayState();
 
   const [isRearView, setIsRearView] = useState(false);
+  const [jackMenu, setJackMenu] = useState(null);
   const jackPositionsRef = useRef({});
   const fileRef = useRef(null);
   const scrollerRef = useRef(null);
@@ -75,6 +81,11 @@ export function Patchbay() {
     const prev = snapshot();
     resetState();
     withUndo('Rack reset', restore(prev));
+  };
+  const onLoadStudio = () => {
+    const prev = snapshot();
+    replaceState(createStudioRack());
+    withUndo('Loaded the studio layout', restore(prev));
   };
   const onLoad = (i) => {
     const prev = snapshot();
@@ -111,6 +122,61 @@ export function Patchbay() {
     clearCables();
     withUndo(`Cleared ${n} ${n === 1 ? 'cable' : 'cables'}`, restore(prev));
   };
+  /** Right-click / long-press on a jack: make it stereo with a neighbour, or split its pair. */
+  const renderJackMenu = () => {
+    const j = parseJack(jackMenu.jackId);
+    const unit = state.units.find((u) => u.id === j?.unit);
+    if (!unit) return null;
+    const cols = unit.columns;
+    const i = j.col - 1;
+    const close = () => setJackMenu(null);
+    const name = jackName(cols, i, j.pos, isRearView);
+    const where = pairSide(cols, i, j.pos);
+    const pairWith = (left) => {
+      togglePair(unit.id, cols[left].id, j.pos);
+      const label = makePair(cols[left], cols[left + 1], j.pos).label;
+      close();
+      toast(`Ch ${cols[left].id} and ${cols[left + 1].id} are now stereo${label ? `: ${label}` : ''}`, { tone: 'good' });
+    };
+    // a neighbour can join if neither it nor this jack is already in a pair
+    const free = (k) => k >= 0 && k < cols.length && !pairSide(cols, k, j.pos);
+    return (
+      <ContextMenu
+        label={`Ch ${j.col} ${j.pos} options`}
+        heading={`Ch ${j.col} ${j.pos}${name ? ` · ${name}` : ''}`}
+        x={jackMenu.x}
+        y={jackMenu.y}
+        returnTo={jackMenu.el}
+        onClose={close}
+      >
+        {where ? (
+          <MenuItem onClick={() => {
+            const left = where === 'left' ? i : i - 1;
+            const prev = snapshot();
+            togglePair(unit.id, cols[left].id, j.pos);
+            close();
+            withUndo(`Split ch ${cols[left].id} and ${cols[left + 1].id} back to mono`, restore(prev));
+          }}>
+            <Unlink2 size={14} strokeWidth={1.75} aria-hidden />Split stereo pair
+          </MenuItem>
+        ) : (
+          <>
+            <MenuItem disabled={!free(i + 1)} onClick={() => pairWith(i)} className="disabled:opacity-50 disabled:hover:bg-transparent">
+              <Link2 size={14} strokeWidth={1.75} aria-hidden />
+              {i + 1 < cols.length ? `Make stereo with ch ${j.col + 1}` : 'No channel to the right'}
+              <span className="ml-auto label !text-[10px] !tracking-normal">L</span>
+            </MenuItem>
+            <MenuItem disabled={!free(i - 1)} onClick={() => pairWith(i - 1)} className="disabled:opacity-50 disabled:hover:bg-transparent">
+              <Link2 size={14} strokeWidth={1.75} aria-hidden />
+              {i > 0 ? `Make stereo with ch ${j.col - 1}` : 'No channel to the left'}
+              <span className="ml-auto label !text-[10px] !tracking-normal">R</span>
+            </MenuItem>
+          </>
+        )}
+      </ContextMenu>
+    );
+  };
+
   const onAddUnit = () => {
     addUnit();
     // bring the new bay into view if the stack has outgrown the screen
@@ -149,6 +215,7 @@ export function Patchbay() {
         setIsRearView={setIsRearView}
         onExport={exportState}
         onImportClick={() => fileRef.current?.click()}
+        onLoadStudio={onLoadStudio}
         onReset={onReset}
         onClearCables={state.cables.length ? onClearCables : null}
         onAddUnit={state.units.length < MAX_UNITS ? onAddUnit : null}
@@ -192,7 +259,9 @@ export function Patchbay() {
                 onRemove={onRemoveUnit}
                 onCycleMode={cycleMode}
                 onUpdateColumn={updateColumn}
+                onUpdatePair={updatePair}
                 onJackClick={startPatch}
+                onJackMenu={(jackId, x, y, el) => setJackMenu({ jackId, x, y, el })}
                 onJackHover={setHoveredJack}
                 onJackLeave={() => setHoveredJack(null)}
                 registerJack={registerJack}
@@ -214,6 +283,7 @@ export function Patchbay() {
       </main>
 
       <LegendStrip pending={pendingJack ? describe(pendingJack) : null} isRearView={isRearView} />
+      {jackMenu && renderJackMenu()}
     </div>
   );
 }

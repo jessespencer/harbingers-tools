@@ -38,6 +38,7 @@ export function LegendStrip({ pending, isRearView }) {
             <>
               <span><span className="text-[var(--text)]">Click</span> two jacks to patch</span>
               <span><span className="text-[var(--text)]">Hover</span> trace</span>
+              <span><span className="text-[var(--text)]">Right-click</span> stereo</span>
             </>
           )}
           <span className="h-3 w-px bg-[var(--line-2)]" aria-hidden />

@@ -4,6 +4,7 @@ Every point labelled, every path traced. A virtual studio patchbay rack, part of
 
 - Stack up to 8 patchbays (24 channels / 48 TRS points each) in a rack; name, reorder or remove them, and patch cables between bays
 - Label every jack, front and rear
+- Make two neighbouring jacks a stereo pair, so one name spans both like on a label strip: right-click (or long-press) a jack and pick the channel beside it
 - Set each channel to normalled, half-normalled or thru
 - Patch cables between jacks and hover to trace signal flow
 - Per-channel notes
@@ -17,6 +18,7 @@ Everything is saved in the browser (`localStorage`). Reset, import, preset loads
 - <kbd>Tab</kbd> through jacks; <kbd>Enter</kbd> starts or finishes a patch
 - <kbd>Esc</kbd> cancels a half-made patch
 - <kbd>V</kbd> flips between front and rear
+- <kbd>Shift</kbd>+<kbd>F10</kbd> or the Menu key opens a jack's stereo menu
 
 ## Develop
 
