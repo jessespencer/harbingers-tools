@@ -46,3 +46,15 @@ export function partsComplete(project: Project, song: Song): boolean {
 }
 
 export const pct = (n: number) => `${Math.round(n * 100)}%`
+
+/** When a project was last worked on: its latest cell change, or when it was made. */
+export const lastActive = (p: Project) => p.events.reduce((m, e) => Math.max(m, e.at), p.createdAt)
+
+/** A project's year: the one set on it, or the year it was created. */
+export const projectYear = (p: Project) => p.year ?? new Date(p.createdAt).getFullYear()
+
+/** Read a typed year: four digits in a sane range, else nothing. */
+export const parseYear = (s: string) => {
+  const n = Number(s.trim())
+  return /^\d{4}$/.test(s.trim()) && n >= 1900 && n <= 2200 ? n : undefined
+}

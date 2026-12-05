@@ -5,6 +5,7 @@ import { useStore } from '../store'
 import { TEMPLATES } from '../templates'
 import { navigate } from '../App'
 import type { ProjectType } from '../types'
+import { parseYear } from '../progress'
 
 import { ACCENTS, ColorPicker } from './ColorPicker'
 
@@ -15,13 +16,14 @@ export function NewProjectDialog({ onClose }: { onClose: () => void }) {
   const [type, setType] = useState<ProjectType>('ep')
   const [templateId, setTemplateId] = useState(TEMPLATES[0].id)
   const [songs, setSongs] = useState('')
+  const [year, setYear] = useState(String(new Date().getFullYear()))
   const [accent, setAccent] = useState(ACCENTS[Math.floor(Math.random() * ACCENTS.length)])
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!title.trim()) return
     const id = createProject({
-      title: title.trim(), artist: artist.trim(), type, templateId, accent,
+      title: title.trim(), artist: artist.trim(), type, templateId, accent, year: parseYear(year),
       // a single is one song, named after the project
       songTitles: type === 'single' ? [title.trim()] : songs.split('\n').map((s) => s.trim()).filter(Boolean),
     })
@@ -40,9 +42,14 @@ export function NewProjectDialog({ onClose }: { onClose: () => void }) {
       >
         <h2 className="text-lg font-semibold">New project</h2>
         <div className="grid grid-cols-2 gap-3">
-          <label className="col-span-2 text-xs text-[var(--muted)] flex flex-col gap-1">Title
+          <div className="col-span-2 grid grid-cols-[1fr_5.5rem] gap-3">
+          <label className="text-xs text-[var(--muted)] flex flex-col gap-1">Title
             <input autoFocus className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={type === 'single' ? 'Single title' : type === 'ep' ? 'EP title' : 'Album title'} />
           </label>
+          <label className="text-xs text-[var(--muted)] flex flex-col gap-1">Year
+            <input className={`${input} tabular-nums`} inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, ''))} placeholder="Optional" />
+          </label>
+          </div>
           <label className="text-xs text-[var(--muted)] flex flex-col gap-1">Artist
             <input className={input} value={artist} onChange={(e) => setArtist(e.target.value)} placeholder="Optional" />
           </label>

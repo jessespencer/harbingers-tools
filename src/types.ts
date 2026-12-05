@@ -34,6 +34,8 @@ export interface Project {
   artist: string
   type: ProjectType
   accent: string
+  /** Release year, if set. Sorting falls back to the year it was created. */
+  year?: number
   /** Cover image URL (served by the sync server), if one was added. */
   artwork?: string
   createdAt: number
@@ -52,11 +54,14 @@ export interface Settings {
   dashboardView?: 'rows' | 'tiles'
   /** What the home page previews each project by, per device. */
   dashboardPreview?: 'status' | 'artwork'
-  /** Home page order: grouped by artist, or one list by progress or title. */
-  dashboardSort?: DashboardSort
+  /** Home page sections: one per artist, or one list. */
+  dashboardGroup?: DashboardGroup
+  /** Home page order, inside each artist when grouped. ('artist' is the old grouped setting.) */
+  dashboardSort?: DashboardSort | 'artist'
 }
 
-export type DashboardSort = 'artist' | 'left' | 'done' | 'az'
+export type DashboardGroup = 'artist' | 'none'
+export type DashboardSort = 'recent' | 'az' | 'year' | 'left' | 'done'
 
 export const cellKey = (songId: string, columnId: string) => `${songId}:${columnId}`
 
