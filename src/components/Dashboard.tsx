@@ -117,8 +117,8 @@ function ProjectTile({ p, grouped }: { p: Project; grouped: boolean }) {
   return (
     <button onClick={() => navigate(`/p/${p.id}`)}
       className="group panel rounded-xl text-left text-[var(--text)] w-full flex flex-col gap-4 p-5 pt-6 card-lift relative overflow-hidden">
-      {/* the colour stripe stands in for a picture; with artwork showing it's redundant */}
-      {preview !== 'artwork' && <span className="absolute top-0 inset-x-0 h-[3px]" style={{ background: p.accent, boxShadow: `0 0 12px ${p.accent}` }} />}
+      {/* the color stripe stands in for a picture; with artwork showing it's redundant */}
+      {preview !== 'artwork' && p.accent && <span className="absolute top-0 inset-x-0 h-[3px]" style={{ background: p.accent, boxShadow: `0 0 12px ${p.accent}` }} />}
       <div className="min-w-0 flex flex-col gap-1.5">
         <div className="flex items-center gap-2 min-w-0">
           <span className="label">{TYPE_LABEL[p.type]}</span>
@@ -155,7 +155,7 @@ function ProjectRow({ p, grouped }: { p: Project; grouped: boolean }) {
   return (
     <button onClick={() => navigate(`/p/${p.id}`)}
       className={`group panel rounded-xl text-left text-[var(--text)] w-full grid grid-cols-1 sm:grid-cols-[auto_1fr_auto] items-center gap-4 sm:gap-8 px-5 sm:px-6 ${preview === 'artwork' ? 'py-4' : 'py-5'} card-lift relative overflow-hidden`}>
-      {preview !== 'artwork' && <span className="absolute left-0 inset-y-0 w-[3px]" style={{ background: p.accent, boxShadow: `0 0 12px ${p.accent}` }} />}
+      {preview !== 'artwork' && p.accent && <span className="absolute left-0 inset-y-0 w-[3px]" style={{ background: p.accent, boxShadow: `0 0 12px ${p.accent}` }} />}
       {/* fixed width, so every title starts at the same place whatever the column count */}
       {preview === 'artwork' ? <Cover project={p} size={72} className="hidden sm:block" /> : <div className="hidden sm:grid w-[168px] min-h-[46px] rounded-md bg-[var(--inset)] border border-[var(--line)] p-3 shadow-[var(--shadow-inset)] place-items-center">
         {p.songs.length ? <LedMatrix project={p} dot={7} gap={3} maxWidth={142} /> : <span className="label !text-[9.5px] !text-[var(--muted)]">No songs yet</span>}

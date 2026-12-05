@@ -14,7 +14,7 @@ export const TEMPLATES: Template[] = [
     id: 'full',
     name: 'Full production',
     columns: [
-      p('Drums'), p('Bass'), p('Piano'), p('Acoustic Gtr'), p('Electric Gtr'), p('Keys'),
+      p('Drums'), p('Bass'), p('Piano'), p('Acoustic'), p('Electric'), p('Keys'),
       p('Orchestra'), p('Aux Perc'), p('Effects'), p('Lead Vox'), p('BG Vox'), s('Vox Edit'), s('Mix Ready'),
     ],
   },
@@ -29,7 +29,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'songwriter',
     name: 'Singer-songwriter',
-    columns: [p('Acoustic Gtr'), p('Piano'), p('Lead Vox'), p('BG Vox'), p('Strings'), p('Aux Perc'), s('Vox Edit'), s('Mix Ready')],
+    columns: [p('Acoustic'), p('Piano'), p('Lead Vox'), p('BG Vox'), p('Strings'), p('Aux Perc'), s('Vox Edit'), s('Mix Ready')],
   },
   {
     id: 'blank',

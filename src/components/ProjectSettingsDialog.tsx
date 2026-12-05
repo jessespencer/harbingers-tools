@@ -6,7 +6,7 @@ import { uploadArtwork } from '../artwork'
 import { Cover } from './Cover'
 import { useStore } from '../store'
 import type { Project, ProjectType } from '../types'
-import { ACCENTS } from './NewProjectDialog'
+import { ColorPicker } from './ColorPicker'
 
 const TYPES: { value: ProjectType; label: string }[] = [
   { value: 'single', label: 'Single' },
@@ -14,7 +14,7 @@ const TYPES: { value: ProjectType; label: string }[] = [
   { value: 'album', label: 'Album' },
 ]
 
-/** Edit a project's title, artist, type (single / EP / album), colour and artwork. */
+/** Edit a project's title, artist, type (single / EP / album), color and artwork. */
 export function ProjectSettingsDialog({ project, onClose }: { project: Project; onClose: () => void }) {
   const updateProject = useStore((s) => s.updateProject)
   const [title, setTitle] = useState(project.title)
@@ -77,13 +77,8 @@ export function ProjectSettingsDialog({ project, onClose }: { project: Project; 
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="label">Colour</span>
-          <div className="flex items-center gap-2">
-            {ACCENTS.map((a) => (
-              <button type="button" key={a} onClick={() => setAccent(a)} aria-label={`Colour ${a}`}
-                className={`size-6 rounded-full border-2 ${a === accent ? 'border-[var(--text)]' : 'border-transparent'}`} style={{ background: a }} />
-            ))}
-          </div>
+          <span className="label">Color</span>
+          <ColorPicker value={accent} onChange={setAccent} />
         </div>
 
         <div className="flex flex-col gap-1.5">

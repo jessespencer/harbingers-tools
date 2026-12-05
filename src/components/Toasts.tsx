@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { create } from 'zustand'
 import { IconButton } from './IconButton'
 import { useStore } from '../store'
+import { ask } from './Dialog'
 
 interface Toast {
   id: number
@@ -55,6 +56,16 @@ function ToastItem({ t }: { t: Toast }) {
       <IconButton variant="ghost" label="Dismiss" onClick={() => dismiss(t.id)}><X size={14} strokeWidth={1.75} /></IconButton>
     </div>
   )
+}
+
+/**
+ * Delete something after asking first: a red confirm dialog, then the change,
+ * with Undo in a toast as a second chance.
+ */
+export async function confirmDelete(opts: { projectId: string; title: string; body: string; done: string }, change: () => void) {
+  const ok = await ask({ title: opts.title, body: opts.body, confirmLabel: 'Delete', danger: true })
+  if (ok) undoable(opts.projectId, opts.done, change)
+  return ok
 }
 
 /**
