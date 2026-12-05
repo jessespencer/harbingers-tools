@@ -12,6 +12,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import crypto from 'node:crypto'
 import Database from 'better-sqlite3'
+import { fetchCover, CoverError } from './covers.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 loadEnvFile(path.join(ROOT, '.env.local'))
@@ -140,7 +141,7 @@ function looksLikeAppData(d) {
     && d.projects.every((p) => p && typeof p.id === 'string' && Array.isArray(p.songs) && Array.isArray(p.columns) && p.cells && typeof p.cells === 'object')
 }
 
-export function makeApi(store) {
+export function makeApi(store, { fetch: fetchImpl = fetch } = {}) {
   return async function api(req, res, url) {
     if (url.pathname === '/api/health' && req.method === 'GET') {
       return send(res, 200, { ok: true, version: store.get().version })
@@ -186,6 +187,24 @@ export function makeApi(store) {
       if (!bytes.length) return send(res, 400, { error: 'Empty image' })
       const id = store.addImage(mime, bytes)
       return send(res, 201, { id, url: `/api/images/${id}` })
+    }
+    // artwork from a release link: the server fetches the cover and stores it like an upload
+    if (url.pathname === '/api/covers' && req.method === 'POST') {
+      let link
+      try {
+        link = JSON.parse(await readBody(req, 4096))?.url
+      } catch {
+        return send(res, 400, { error: 'Expected { url }' })
+      }
+      if (typeof link !== 'string') return send(res, 400, { error: 'Expected { url }' })
+      try {
+        const { mime, bytes } = await fetchCover(link, fetchImpl)
+        const id = store.addImage(mime, bytes)
+        return send(res, 201, { id, url: `/api/images/${id}` })
+      } catch (e) {
+        if (e instanceof CoverError) return send(res, e.status, { error: e.message })
+        return send(res, 502, { error: e?.name === 'TimeoutError' ? 'The site took too long to answer' : 'Couldn’t reach that site' })
+      }
     }
     const im = url.pathname.match(/^\/api\/images\/([0-9a-f-]{36})$/)
     if (im && req.method === 'GET') {

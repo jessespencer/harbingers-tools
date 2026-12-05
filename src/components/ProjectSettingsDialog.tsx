@@ -1,8 +1,8 @@
 import { useFocusTrap } from '../useFocusTrap'
 import { IconButton } from './IconButton'
 import { X } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { uploadArtwork } from '../artwork'
+import { useEffect, useRef, useState } from 'react'
+import { coverFromLink, isReleaseLink, uploadArtwork } from '../artwork'
 import { Cover } from './Cover'
 import { useStore } from '../store'
 import type { Project, ProjectType } from '../types'
@@ -27,17 +27,40 @@ export function ProjectSettingsDialog({ project, onClose, focus }: { project: Pr
   const [accent, setAccent] = useState(project.accent)
   const [artwork, setArtwork] = useState(project.artwork)
   const [uploading, setUploading] = useState(false)
+  const [fetchingCover, setFetchingCover] = useState(false)
   const [artError, setArtError] = useState('')
   const [dragOver, setDragOver] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const busy = uploading || fetchingCover
+  const linkHasCover = isReleaseLink(releaseUrl)
+  /** Bumped on every artwork change, so a slow cover lookup can't overwrite a newer pick. */
+  const artTurn = useRef(0)
 
   const pick = async (file: File | undefined) => {
     if (!file) return
-    setArtError(''); setUploading(true)
-    try { setArtwork(await uploadArtwork(file)) }
-    catch (e) { setArtError((e as Error).message) }
+    const turn = ++artTurn.current
+    setArtError(''); setFetchingCover(false); setUploading(true)
+    try { const url = await uploadArtwork(file); if (turn === artTurn.current) setArtwork(url) }
+    catch (e) { if (turn === artTurn.current) setArtError((e as Error).message) }
     finally { setUploading(false) }
   }
+
+  const grabCover = async () => {
+    const turn = ++artTurn.current
+    setArtError(''); setFetchingCover(true)
+    try { const url = await coverFromLink(releaseUrl); if (turn === artTurn.current) setArtwork(url) }
+    catch (e) { if (turn === artTurn.current) setArtError((e as Error).message) }
+    finally { if (turn === artTurn.current) setFetchingCover(false) }
+  }
+
+  // a newly pasted release link fills in the cover, but never replaces artwork you already have
+  const autoCover = useRef(grabCover)
+  autoCover.current = grabCover
+  useEffect(() => {
+    if (artwork || !linkHasCover || releaseUrl.trim() === (project.releaseUrl ?? '')) return
+    const t = setTimeout(() => void autoCover.current(), 500)
+    return () => clearTimeout(t)
+  }, [releaseUrl])
 
   const save = (e: React.FormEvent) => {
     e.preventDefault()
@@ -103,20 +126,28 @@ export function ProjectSettingsDialog({ project, onClose, focus }: { project: Pr
             className={`flex items-center gap-4 rounded-md border border-dashed p-3 transition-colors ${dragOver ? 'border-[var(--focus)] bg-[var(--hover)]' : 'border-[var(--line)]'}`}>
             <div className="relative">
               <Cover project={{ ...project, title, accent, artwork }} size={72} />
-              {uploading && <div className="absolute inset-0 grid place-items-center rounded-md bg-[var(--overlay)]"><span className="led led-progress animate-pulse" /></div>}
+              {busy && <div className="absolute inset-0 grid place-items-center rounded-md bg-[var(--overlay)]"><span className="led led-progress animate-pulse" /></div>}
             </div>
             <div className="flex flex-col gap-2 min-w-0">
               <div className="flex gap-2">
-                <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()}
+                <button type="button" disabled={busy} onClick={() => fileRef.current?.click()}
                   className="h-8 px-3 rounded-md text-sm border border-[var(--line-2)] bg-[var(--panel-2)] hover:border-[var(--muted)] disabled:opacity-50">
                   {uploading ? 'Uploading…' : artwork ? 'Replace…' : 'Choose image…'}
                 </button>
-                {artwork && !uploading && (
+                {artwork && !busy && (
                   <button type="button" onClick={() => setArtwork(undefined)}
                     className="h-8 px-3 rounded-md text-sm text-[var(--muted)] hover:text-[var(--text)]">Remove</button>
                 )}
               </div>
-              <span className={`text-xs ${artError ? 'text-[var(--danger-text)]' : 'text-[var(--muted)]'}`}>{artError || 'Or drop an image here. JPEG, PNG or WebP.'}</span>
+              {linkHasCover && !busy && (
+                <button type="button" onClick={grabCover}
+                  className="self-start py-1.5 -my-1.5 text-xs text-[var(--muted)] underline decoration-[var(--line-2)] underline-offset-2 hover:text-[var(--text)] hover:decoration-current">
+                  Use cover from release link
+                </button>
+              )}
+              <span role="status" className={`text-xs ${artError ? 'text-[var(--danger-text)]' : 'text-[var(--muted)]'}`}>
+                {artError || (fetchingCover ? 'Getting the cover from the release link…' : 'Or drop an image here. JPEG, PNG or WebP.')}
+              </span>
             </div>
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden
               onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
@@ -125,7 +156,7 @@ export function ProjectSettingsDialog({ project, onClose, focus }: { project: Pr
 
         <div className="flex justify-end gap-2 pt-1">
           <button type="button" onClick={onClose} className="px-4 py-2 text-sm rounded-md text-[var(--muted)] hover:text-[var(--text)]">Cancel</button>
-          <button className="px-4 py-2 text-sm rounded-md bg-[var(--text)] text-[var(--bg)] font-medium disabled:opacity-40" disabled={!title.trim() || uploading}>Save</button>
+          <button className="px-4 py-2 text-sm rounded-md bg-[var(--text)] text-[var(--bg)] font-medium disabled:opacity-40" disabled={!title.trim() || busy}>Save</button>
         </div>
       </form>
     </div>
