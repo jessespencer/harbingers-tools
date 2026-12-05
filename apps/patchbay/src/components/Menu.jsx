@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check } from 'lucide-react';
 import { IconButton } from './IconButton';
 
@@ -59,6 +60,54 @@ function MenuPanel({ label, width, align, onClose, returnTo, children }) {
         {children}
       </div>
     </>
+  );
+}
+
+/**
+ * A menu that opens at a point (right-click / long-press). Portalled so the
+ * scrolling rack can't clip it; nudged back on screen if it would run off.
+ */
+export function ContextMenu({ label, heading, x, y, onClose, returnTo, width = 232, children }) {
+  const ref = useRef(null);
+  const [pos, setPos] = useState({ left: x, top: y });
+  const onKeyDown = useMenuKeys(ref, onClose);
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const left = Math.max(8, Math.min(x, window.innerWidth - box.offsetWidth - 8));
+    const top = y + box.offsetHeight > window.innerHeight - 8 ? Math.max(8, y - box.offsetHeight) : y;
+    setPos({ left, top });
+  }, [x, y]);
+  // the latest onClose, so a re-render doesn't re-run the effect (and steal focus)
+  const closeRef = useRef(onClose);
+  useEffect(() => { closeRef.current = onClose; });
+  useEffect(() => {
+    const el = returnTo;
+    const onScroll = () => closeRef.current();
+    window.addEventListener('scroll', onScroll, true);
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('resize', onScroll);
+      el?.focus({ preventScroll: true });
+    };
+  }, [returnTo]);
+  return createPortal(
+    <>
+      <div className="fixed inset-0 z-40" onMouseDown={onClose} onContextMenu={(e) => { e.preventDefault(); onClose(); }} />
+      <div
+        ref={ref}
+        role="menu"
+        aria-label={label}
+        onKeyDown={onKeyDown}
+        style={{ left: pos.left, top: pos.top, width }}
+        className="fixed z-50 rounded-lg bg-[var(--panel-2)] border border-[var(--line-2)] shadow-[var(--shadow-pop)] p-1.5 menu-in"
+      >
+        {heading && <div className="label !text-[10px] px-2.5 pt-1.5 pb-1 truncate">{heading}</div>}
+        {children}
+      </div>
+    </>,
+    document.body,
   );
 }
 

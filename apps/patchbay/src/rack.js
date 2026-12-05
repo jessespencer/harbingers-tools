@@ -20,6 +20,55 @@ export function describeJack(units, id) {
   return units.length > 1 && unit ? `${unit.name || 'Bay'} ${where}` : where;
 }
 
+// ---------- pairs ----------
+// A row (top or bottom) of two neighbouring channels can share one label, the
+// way a stereo pair is written across a real label strip. The pair lives on
+// the left channel as `pairTop` / `pairBottom`:
+//   { label, rearLabel, tags: [left, right] }
+// Each channel keeps its own labels underneath, so unpairing gives them back.
+
+export const pairKey = (pos) => (pos === 'top' ? 'pairTop' : 'pairBottom');
+export const labelKey = (pos, rear) => (rear ? (pos === 'top' ? 'rearLabelTop' : 'rearLabelBottom') : (pos === 'top' ? 'labelTop' : 'labelBottom'));
+
+/** "TEAC (L)" -> ["TEAC", "L"], "UA In 2" -> ["UA In", "2"], "Kemper" -> ["Kemper", ""]. */
+function splitTag(label) {
+  const m = /^(.*?)(?:\s+\(?|\s*\()([A-Za-z]|\d{1,2})\)?$/.exec(label.trim());
+  return m && m[1] ? [m[1].trim(), m[2]] : [label.trim(), ''];
+}
+
+/** Shared name + jack tags for two labels: "Kemper L" + "Kemper R" -> "Kemper", L / R. */
+function joinLabels(a, b) {
+  const [baseA, tagA] = splitTag(a);
+  const [baseB, tagB] = splitTag(b);
+  if (baseA && baseA.toLowerCase() === baseB.toLowerCase() && tagA && tagB && tagA !== tagB) {
+    return { label: baseA, tags: [tagA, tagB] };
+  }
+  return { label: a.trim() || b.trim(), tags: null };
+}
+
+export function makePair(left, right, pos) {
+  const front = joinLabels(left[labelKey(pos, false)], right[labelKey(pos, false)]);
+  const rear = joinLabels(left[labelKey(pos, true)], right[labelKey(pos, true)]);
+  return { label: front.label, rearLabel: rear.label, tags: front.tags ?? rear.tags ?? ['L', 'R'] };
+}
+
+/** Where a channel sits in a row's pairing: 'left', 'right' or null. */
+export function pairSide(columns, index, pos) {
+  const k = pairKey(pos);
+  if (columns[index]?.[k]) return 'left';
+  if (columns[index - 1]?.[k]) return 'right';
+  return null;
+}
+
+/** The name a jack goes by: its pair's name plus its tag, or its own label. */
+export function jackName(columns, index, pos, rear) {
+  const side = pairSide(columns, index, pos);
+  if (!side) return columns[index][labelKey(pos, rear)];
+  const pair = columns[side === 'left' ? index : index - 1][pairKey(pos)];
+  const name = rear ? pair.rearLabel : pair.label;
+  return name ? `${name} ${pair.tags[side === 'left' ? 0 : 1]}` : '';
+}
+
 function createColumns() {
   return Array.from({ length: CHANNELS }, (_, i) => ({
     id: i + 1,

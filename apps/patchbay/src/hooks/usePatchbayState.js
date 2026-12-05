@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { createRack, createUnit, migrate, MAX_UNITS, parseJack } from '../rack';
+import { createRack, createUnit, makePair, migrate, MAX_UNITS, pairKey, parseJack } from '../rack';
 
 const CABLE_COLORS = ['#f5c542', '#e8735a', '#4ecdc4', '#b39ddb', '#ff8a65'];
 const STORAGE_KEY = 'patchbay-state';
@@ -60,6 +60,28 @@ export function usePatchbayState() {
   const cycleMode = useCallback((unitId, colId) => {
     const modes = ['normalled', 'half-normalled', 'thru'];
     setState(mapColumn(unitId, colId, (col) => ({ ...col, mode: modes[(modes.indexOf(col.mode) + 1) % 3] })));
+  }, []);
+
+  /** Link a row of ch colId with ch colId + 1, or unlink them. */
+  const togglePair = useCallback((unitId, colId, pos) => {
+    const k = pairKey(pos);
+    setState((prev) => ({
+      ...prev,
+      units: prev.units.map((u) => {
+        if (u.id !== unitId) return u;
+        const i = u.columns.findIndex((c) => c.id === colId);
+        const left = u.columns[i];
+        const right = u.columns[i + 1];
+        if (!left || (!left[k] && (!right || right[k] || u.columns[i - 1]?.[k]))) return u;
+        const pair = left[k] ? null : makePair(left, right, pos);
+        return { ...u, columns: u.columns.map((c, j) => (j === i ? { ...c, [k]: pair } : c)) };
+      }),
+    }));
+  }, []);
+
+  const updatePair = useCallback((unitId, colId, pos, updates) => {
+    const k = pairKey(pos);
+    setState(mapColumn(unitId, colId, (col) => (col[k] ? { ...col, [k]: { ...col[k], ...updates } } : col)));
   }, []);
 
   // ---------- the rack ----------
@@ -285,6 +307,8 @@ export function usePatchbayState() {
     setHoveredJack,
     updateColumn,
     cycleMode,
+    togglePair,
+    updatePair,
     startPatch,
     removeCable,
     savePreset,
