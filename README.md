@@ -1,16 +1,26 @@
-# React + Vite
+# PatchDesk
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Every point labelled, every path traced. A virtual studio patchbay rack, part of Harbingers alongside Punch List.
 
-Currently, two official plugins are available:
+- Stack up to 8 patchbays (24 channels / 48 TRS points each) in a rack; name, reorder or remove them, and patch cables between bays
+- Label every jack, front and rear
+- Set each channel to normalled, half-normalled or thru
+- Patch cables between jacks and hover to trace signal flow
+- Per-channel notes
+- Three named presets, plus JSON export / import
+- Light, dark and System themes
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Everything is saved in the browser (`localStorage`). Reset, import, preset loads and unplugging can be undone from the toast.
 
-## React Compiler
+## Keyboard
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- <kbd>Tab</kbd> through jacks; <kbd>Enter</kbd> starts or finishes a patch
+- <kbd>Esc</kbd> cancels a half-made patch
+- <kbd>V</kbd> flips between front and rear
 
-## Expanding the ESLint configuration
+## Develop
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev
+```

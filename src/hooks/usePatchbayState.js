@@ -1,27 +1,17 @@
 import { useState, useCallback, useEffect } from 'react';
+import { createRack, createUnit, migrate, MAX_UNITS, parseJack } from '../rack';
 
 const CABLE_COLORS = ['#f5c542', '#e8735a', '#4ecdc4', '#b39ddb', '#ff8a65'];
 const STORAGE_KEY = 'patchdesk-state';
 const PRESETS_KEY = 'patchdesk-presets';
 
-function createDefaultColumns() {
-  return Array.from({ length: 24 }, (_, i) => ({
-    id: i + 1,
-    mode: 'normalled',
-    labelTop: '',
-    labelBottom: '',
-    rearLabelTop: '',
-    rearLabelBottom: '',
-    notes: '',
-  }));
-}
-
-function createDefaultState() {
-  return {
-    columns: createDefaultColumns(),
-    cables: [],
-  };
-}
+const mapColumn = (unitId, colId, fn) => (prev) => ({
+  ...prev,
+  units: prev.units.map((u) => (u.id !== unitId ? u : {
+    ...u,
+    columns: u.columns.map((col) => (col.id === colId ? fn(col) : col)),
+  })),
+});
 
 function randomColor() {
   return CABLE_COLORS[Math.floor(Math.random() * CABLE_COLORS.length)];
@@ -30,17 +20,17 @@ function randomColor() {
 export function usePatchbayState() {
   const [state, setState] = useState(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
-    } catch (e) { /* ignore */ }
-    return createDefaultState();
+      const saved = migrate(JSON.parse(localStorage.getItem(STORAGE_KEY)));
+      if (saved) return saved;
+    } catch { /* ignore */ }
+    return createRack();
   });
 
   const [presets, setPresets] = useState(() => {
     try {
       const saved = localStorage.getItem(PRESETS_KEY);
       if (saved) return JSON.parse(saved);
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
     return [
       { name: 'Session A', data: null },
       { name: 'Session B', data: null },
@@ -61,25 +51,53 @@ export function usePatchbayState() {
     localStorage.setItem(PRESETS_KEY, JSON.stringify(presets));
   }, [presets]);
 
-  const updateColumn = useCallback((id, updates) => {
-    setState(prev => ({
-      ...prev,
-      columns: prev.columns.map(col =>
-        col.id === id ? { ...col, ...updates } : col
-      ),
-    }));
+  const updateColumn = useCallback((unitId, colId, updates) => {
+    setState(mapColumn(unitId, colId, (col) => ({ ...col, ...updates })));
   }, []);
 
-  const cycleMode = useCallback((id) => {
+  const cycleMode = useCallback((unitId, colId) => {
     const modes = ['normalled', 'half-normalled', 'thru'];
-    setState(prev => ({
-      ...prev,
-      columns: prev.columns.map(col => {
-        if (col.id !== id) return col;
-        const idx = modes.indexOf(col.mode);
-        return { ...col, mode: modes[(idx + 1) % 3] };
-      }),
-    }));
+    setState(mapColumn(unitId, colId, (col) => ({ ...col, mode: modes[(modes.indexOf(col.mode) + 1) % 3] })));
+  }, []);
+
+  // ---------- the rack ----------
+  const addUnit = useCallback(() => {
+    setState((prev) => {
+      if (prev.units.length >= MAX_UNITS) return prev;
+      // next free "Patchbay N"
+      const taken = new Set(prev.units.map((u) => u.name));
+      let n = prev.units.length + 1;
+      while (taken.has(`Patchbay ${n}`)) n++;
+      return { ...prev, units: [...prev.units, createUnit(`Patchbay ${n}`)] };
+    });
+  }, []);
+
+  const removeUnit = useCallback((unitId) => {
+    setState((prev) => {
+      if (prev.units.length <= 1) return prev;
+      const onUnit = (j) => parseJack(j)?.unit === unitId;
+      return {
+        units: prev.units.filter((u) => u.id !== unitId),
+        cables: prev.cables.filter((c) => !onUnit(c.from) && !onUnit(c.to)),
+      };
+    });
+    setPendingJack((p) => (parseJack(p)?.unit === unitId ? null : p));
+  }, []);
+
+  const renameUnit = useCallback((unitId, name) => {
+    setState((prev) => ({ ...prev, units: prev.units.map((u) => (u.id === unitId ? { ...u, name } : u)) }));
+  }, []);
+
+  /** dir: -1 = up a slot, 1 = down. */
+  const moveUnit = useCallback((unitId, dir) => {
+    setState((prev) => {
+      const i = prev.units.findIndex((u) => u.id === unitId);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= prev.units.length) return prev;
+      const units = [...prev.units];
+      [units[i], units[j]] = [units[j], units[i]];
+      return { ...prev, units };
+    });
   }, []);
 
   const isJackOccupied = useCallback((jackId) => {
@@ -139,6 +157,12 @@ export function usePatchbayState() {
     }
   }, [pendingJack, pendingColor, isJackOccupied, state.cables]);
 
+  const clearCables = useCallback(() => {
+    setState((prev) => ({ ...prev, cables: [] }));
+    setPendingJack(null);
+    setPendingColor(null);
+  }, []);
+
   const removeCable = useCallback((cableId) => {
     setState(prev => ({
       ...prev,
@@ -149,15 +173,16 @@ export function usePatchbayState() {
   const savePreset = useCallback((index) => {
     setPresets(prev => {
       const next = [...prev];
-      next[index] = { ...next[index], data: JSON.parse(JSON.stringify(state)) };
+      next[index] = { ...next[index], data: structuredClone(state) };
       return next;
     });
     setActivePreset(index);
   }, [state]);
 
   const loadPreset = useCallback((index) => {
-    if (presets[index].data) {
-      setState(JSON.parse(JSON.stringify(presets[index].data)));
+    const data = migrate(structuredClone(presets[index].data));
+    if (data) {
+      setState(data);
       setActivePreset(index);
     }
   }, [presets]);
@@ -180,21 +205,40 @@ export function usePatchbayState() {
     URL.revokeObjectURL(url);
   }, [state]);
 
-  const importState = useCallback((file) => {
+  /** Resolves { ok: true } or { ok: false, reason }. */
+  const importState = useCallback((file) => new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
-        const data = JSON.parse(e.target.result);
-        if (data.columns && data.cables) {
+        const data = migrate(JSON.parse(e.target.result));
+        if (data) {
           setState(data);
+          setActivePreset(null);
+          resolve({ ok: true });
+        } else {
+          resolve({ ok: false, reason: 'That file isn\u2019t a PatchDesk config.' });
         }
-      } catch (err) { /* ignore bad file */ }
+      } catch {
+        resolve({ ok: false, reason: 'That file isn\u2019t valid JSON.' });
+      }
     };
+    reader.onerror = () => resolve({ ok: false, reason: 'The file couldn\u2019t be read.' });
     reader.readAsText(file);
+  }), []);
+
+  /** Put back a whole earlier state (for Undo). */
+  const replaceState = useCallback((next, preset = null) => {
+    setState(next);
+    setActivePreset(preset);
+  }, []);
+
+  const cancelPatch = useCallback(() => {
+    setPendingJack(null);
+    setPendingColor(null);
   }, []);
 
   const resetState = useCallback(() => {
-    setState(createDefaultState());
+    setState(createRack());
     setActivePreset(null);
   }, []);
 
@@ -228,7 +272,7 @@ export function usePatchbayState() {
 
     trace(jackId);
     return highlighted;
-  }, [state.cables, state.columns]);
+  }, [state.cables]);
 
   return {
     state,
@@ -246,6 +290,13 @@ export function usePatchbayState() {
     renamePreset,
     exportState,
     importState,
+    replaceState,
+    cancelPatch,
+    clearCables,
+    addUnit,
+    removeUnit,
+    renameUnit,
+    moveUnit,
     resetState,
     getConnectedCables,
     getSignalPath,

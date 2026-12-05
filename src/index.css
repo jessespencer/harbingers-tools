@@ -1,27 +1,349 @@
 @import "tailwindcss";
 
+/* Look and feel follow Punch List (Harbingers palette): warm charcoal / cream gear, gold accents */
 @theme {
-  --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
-  --color-rack-dark: #1a1a1e;
-  --color-rack-mid: #2a2a2e;
-  --color-rack-light: #3a3a3e;
-  --color-rack-border: #4a4a4e;
-  --color-jack-ring: #555;
-  --color-jack-hole: #0a0a0a;
-  --color-cable-yellow: #f5c542;
-  --color-cable-coral: #e8735a;
-  --color-cable-teal: #4ecdc4;
-  --color-cable-lavender: #b39ddb;
-  --color-cable-orange: #ff8a65;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
+:root {
+  color-scheme: dark;
+  --bg: #131110;
+  --panel: #1a1714;
+  --panel-2: #221e19;
+  --inset: #0e0c0b;
+  --line: #2e2924;
+  --line-2: #3e3833;
+  --text: #d4cfc6;
+  /* passes 4.5:1 on raised panels */
+  --muted: #948e83;
+  /* decoration only (separator dots, off LEDs): never for text */
+  --faint: #5e5850;
+  /* input edges, idle jack rings: 3:1 against every surface */
+  --border-field: #7a7368;
+  --gold: #d4b87f;
+  --focus-ring: var(--gold);
+  /* the Harbingers script wordmark (text/logo): a logo, so exempt from text contrast */
+  --logo: #5c5443;
+  --ok-text: #5ef08f;
+  --warn-text: #d4b87f;
+  --danger: #c84940;
+  --danger-text: #e07a72;
+  --hover: rgba(255,255,255,.025);
+  --hover-2: rgba(255,255,255,.06);
+  --overlay: rgba(0,0,0,.55);
+  --shadow-pop: 0 12px 40px rgba(0,0,0,.6);
+  --shadow-panel: 0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px rgba(0,0,0,.35);
+  --shadow-inset: inset 0 2px 6px rgba(0,0,0,.5);
+  --shadow-bevel: 0 1px 0 rgba(255,255,255,.05) inset;
+  --led-off: #2e2924;
+  --led-green: #5ef08f;
+  --led-amber: #d4b87f;
+  --led-red: #e07a72;
+  --led-socket: #221e19;
+  --led-ring: #4a443d;
+  --led-socket-depth: rgba(0,0,0,.8);
+
+  /* patchbay hardware */
+  --jack-bezel: #3e3833;
+  --jack-hole: #070605;
+  --jack-shine: rgba(255,255,255,.07);
+  --jack-trace: var(--gold);
+  --jack-pending: var(--text);
+  --screw-hi: #8a847a;
+  --screw-lo: #2e2924;
+  --screw-slot: #1a1714;
+  --cable-shadow: rgba(0,0,0,.35);
+  --cable-1: #e3c06f;
+  --cable-2: #e8735a;
+  --cable-3: #4ecdc4;
+  --cable-4: #b39ddb;
+  --cable-5: #ff8a65;
+}
+
+/* light: warm off-white, like cream-faced vintage gear */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2efe9;
+  --panel: #fbfaf7;
+  --panel-2: #ffffff;
+  --inset: #ebe7df;
+  --line: #dfd9ce;
+  --line-2: #cbc3b5;
+  --text: #1f1c18;
+  --muted: #655e53;
+  --faint: #a1998c;
+  --border-field: #857d71;
+  --gold: #8a6f3a;
+  --logo: #9a8c70;
+  --ok-text: #15703a;
+  --warn-text: #7a6232;
+  --danger: #a43831;
+  --danger-text: #a43831;
+  --hover: rgba(0,0,0,.025);
+  --hover-2: rgba(0,0,0,.05);
+  --overlay: rgba(30,26,20,.3);
+  --shadow-pop: 0 12px 36px rgba(60,45,25,.18);
+  --shadow-panel: 0 1px 0 rgba(255,255,255,.8) inset, 0 6px 20px rgba(60,45,25,.07);
+  --shadow-inset: inset 0 1px 3px rgba(60,45,25,.12);
+  --shadow-bevel: 0 1px 0 rgba(255,255,255,.9) inset;
+  --led-off: #e3ded4;
+  --led-green: #1fbf5c;
+  --led-amber: #b8984f;
+  --led-red: #c84940;
+  --led-socket: #ece8e0;
+  --led-ring: #c4bcae;
+  --led-socket-depth: rgba(60,45,25,.18);
+
+  --jack-bezel: #cbc3b5;
+  --jack-hole: #2a2622;
+  --jack-shine: rgba(255,255,255,.12);
+  --jack-pending: var(--text);
+  --screw-hi: #ffffff;
+  --screw-lo: #a1998c;
+  --screw-slot: #857d71;
+  --cable-shadow: rgba(60,45,25,.22);
+  /* deeper so they hold 3:1 on cream */
+  --cable-1: #a8841f;
+  --cable-2: #c4502f;
+  --cable-3: #1a8a82;
+  --cable-4: #7a5bb5;
+  --cable-5: #d0582a;
+}
+
+html, body, #root { min-height: 100%; }
+#root { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 body {
   margin: 0;
-  background: #111114;
-  color: #ccc;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: color-mix(in srgb, var(--focus-ring) 33%, transparent); }
+
+/* ---------- interaction defaults ---------- */
+@layer base {
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button:not(:disabled), [role="button"], [role="menuitem"], [role="menuitemradio"], [role="radio"], select, a[href] { cursor: pointer; }
+  :disabled, [aria-disabled="true"] { cursor: not-allowed; }
+}
+/* one keyboard focus ring for the whole app */
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible { outline-offset: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+}
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+
+/* ---------- shared pieces (from Punch List) ---------- */
+.panel {
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-panel);
+}
+.label {
   font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.led {
+  width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0;
+  background: var(--led-socket);
+  box-shadow: inset 0 0 0 1px var(--led-ring), inset 0 1px 2px var(--led-socket-depth);
+}
+.led-green { background: var(--led-green); box-shadow: 0 0 6px color-mix(in srgb, var(--led-green) 50%, transparent); }
+.led-amber { background: var(--led-amber); box-shadow: 0 0 6px color-mix(in srgb, var(--led-amber) 45%, transparent); }
+.led-red { background: var(--led-red); box-shadow: 0 0 6px color-mix(in srgb, var(--led-red) 45%, transparent); }
+.led-breathe { animation: led-breathe 1.6s ease-in-out infinite; }
+@keyframes led-breathe { 50% { opacity: .45; } }
+
+/* ---------- segment meter ---------- */
+.seg { flex: 1; border-radius: 1.5px; background: var(--led-off); transition: background-color 160ms, box-shadow 160ms; }
+.seg-done { background: var(--led-green); box-shadow: 0 0 4px color-mix(in srgb, var(--led-green) 30%, transparent); }
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  min-width: 18px;
+  display: inline-block;
+  text-align: center;
+  padding: 1px 4px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--text);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-#root {
-  min-height: 100vh;
+@keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes menu-in { from { transform: translateY(-4px); opacity: 0; } to { transform: none; opacity: 1; } }
+.menu-in { animation: menu-in 140ms ease-out; }
+@keyframes dialog-pop { from { transform: translateY(6px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+.dialog-pop { animation: dialog-pop 160ms ease-out; }
+@keyframes toast-rise { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.toast-rise { animation: toast-rise 220ms cubic-bezier(.2,.8,.3,1); }
+@keyframes enter { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.enter { animation: enter 360ms cubic-bezier(.2,.8,.3,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* 44px touch target around small controls, on touch screens only */
+@media (pointer: coarse) {
+  .hit { position: relative; }
+  .hit::after { content: ''; position: absolute; inset: -6px; }
 }
+
+.skip-link {
+  position: fixed; left: 12px; top: 12px; z-index: 200;
+  transform: translateY(-200%);
+  padding: 8px 12px; border-radius: 6px;
+  background: var(--panel-2); border: 1px solid var(--line-2); color: var(--text);
+  font-size: 13px;
+}
+.skip-link:focus-visible { transform: none; }
+#main:focus-visible { outline: none; }
+
+/* ---------- patchbay ---------- */
+/* Every rack size is a multiple of --s, which Patchbay sets so the rack fills the
+   screen. Text grows at about half that rate, so it doesn't get shouty. */
+:root { --s: 1; --s-text: 1; }
+.rack { --s-text: calc(1 + (var(--s) - 1) * .55); }
+/* the rack: an inset frame with two drilled rails, holding 1U bays */
+.rack-frame {
+  display: flex; flex-direction: column; gap: calc(6px * var(--s));
+  padding: calc(10px * var(--s)) calc(24px * var(--s));
+  border-radius: calc(12px * var(--s));
+  background: var(--inset); border: 1px solid var(--line); box-shadow: var(--shadow-inset);
+}
+.rack-frame::before, .rack-frame::after {
+  content: ''; position: absolute; top: calc(10px * var(--s)); bottom: calc(10px * var(--s));
+  width: calc(10px * var(--s)); border-radius: 3px;
+  background:
+    radial-gradient(circle, var(--jack-hole) 0 calc(1.75px * var(--s)), transparent calc(2.25px * var(--s))) center top / 100% calc(15px * var(--s)) repeat-y,
+    var(--panel-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.rack-frame::before { left: calc(7px * var(--s)); }
+.rack-frame::after { right: calc(7px * var(--s)); }
+.rack-unit { position: relative; z-index: 1; border-radius: calc(8px * var(--s)); }
+
+.rack-ears { display: flex; align-items: center; gap: calc(12px * var(--s)); padding: calc(7px * var(--s)) calc(12px * var(--s)); }
+.rack-screws { display: flex; gap: calc(8px * var(--s)); flex-shrink: 0; }
+.rack-ears-text { flex: 1; min-width: 0; font-size: calc(10px * var(--s-text)) !important; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: none; }
+/* equal widths either side, so the middle text stays centered on the panel */
+.rack-ears-left, .rack-ears-right { flex: 0 0 calc(190px * var(--s)); display: flex; align-items: center; gap: calc(8px * var(--s)); min-width: 0; }
+.rack-ears-right { justify-content: flex-end; }
+.rack-slot {
+  flex-shrink: 0; font-family: var(--font-mono); font-size: calc(10px * var(--s-text)); font-weight: 600; letter-spacing: .04em;
+  color: var(--muted); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line-2); background: var(--inset);
+  font-variant-numeric: tabular-nums;
+}
+.rack-name {
+  width: 100%; min-width: 0; padding: 2px 6px; border-radius: 4px; border: 1px solid transparent; background: transparent;
+  font-family: var(--font-mono); font-size: calc(10.5px * var(--s-text)); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--text); outline: none; text-overflow: ellipsis; transition: border-color 120ms, background-color 120ms;
+}
+.rack-name::placeholder { color: var(--muted); }
+.rack-name:hover { border-color: var(--line-2); background: var(--hover); }
+.rack-name:focus { border-color: var(--focus-ring); background: var(--bg); }
+
+.rack-empty {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: calc(44px * var(--s)); padding: 0 calc(14px * var(--s));
+  border-radius: calc(8px * var(--s)); border: 1.5px dashed var(--line-2); background: transparent;
+  color: var(--muted); font-size: calc(13px * var(--s-text)); font-weight: 500;
+  transition: color 150ms, border-color 150ms, background-color 150ms;
+}
+.rack-empty:hover { color: var(--text); border-color: var(--muted); background: var(--hover-2); }
+.rack-bed {
+  display: flex; align-items: stretch; gap: calc(8px * var(--s));
+  padding: calc(12px * var(--s)); margin: 0 calc(12px * var(--s));
+  border-radius: calc(8px * var(--s));
+  background: var(--inset); border: 1px solid var(--line); box-shadow: var(--shadow-inset);
+}
+.rack-side { width: calc(20px * var(--s)); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.rack-side .label { font-size: calc(9.5px * var(--s-text)); transform: rotate(-90deg); white-space: nowrap; user-select: none; }
+.rack-cols { display: flex; gap: calc(4px * var(--s)); }
+.rack-col { display: flex; flex-direction: column; align-items: center; gap: calc(6px * var(--s)); width: calc(50px * var(--s)); min-width: calc(50px * var(--s)); }
+.rack-mid { display: flex; flex-direction: column; align-items: center; gap: calc(4px * var(--s)); padding: calc(2px * var(--s)) 0; }
+.rack-num { font-family: var(--font-mono); font-size: calc(11px * var(--s-text)); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); user-select: none; }
+.notes-btn { width: calc(24px * var(--s)) !important; height: calc(24px * var(--s)) !important; }
+.notes-btn svg { width: calc(13px * var(--s-text)); height: calc(13px * var(--s-text)); }
+
+.label-input {
+  width: 100%;
+  padding: calc(2px * var(--s)) calc(3px * var(--s));
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: calc(10.5px * var(--s-text));
+  text-align: center;
+  outline: none;
+  text-overflow: ellipsis;
+  transition: border-color 120ms, background-color 120ms;
+}
+.label-input::placeholder { color: var(--muted); }
+.label-input:hover { border-color: var(--line-2); background: var(--hover); }
+.label-input:focus { border-color: var(--focus-ring); background: var(--bg); }
+
+.jack { border-radius: 999px; transition: opacity 150ms, transform 120ms; }
+.jack svg { width: calc(28px * var(--s)); height: calc(28px * var(--s)); }
+.jack:active { transform: scale(.94); }
+.jack .jack-bezel { fill: none; stroke: var(--jack-bezel); }
+.jack .jack-ring { fill: none; stroke: var(--border-field); transition: stroke 150ms; }
+.jack .jack-hole { fill: var(--jack-hole); }
+.jack .jack-shine { fill: var(--jack-shine); }
+.jack:hover .jack-ring { stroke: var(--muted); }
+.jack.is-traced .jack-ring { stroke: var(--jack-trace); }
+.jack.is-pending .jack-ring, .jack.is-pending .jack-pulse { stroke: var(--jack-pending); }
+.jack.is-dimmed { opacity: .3; }
+
+.mode-badge {
+  min-width: calc(26px * var(--s)); height: calc(18px * var(--s)); padding: 0 calc(5px * var(--s));
+  border-radius: 999px;
+  font-family: var(--font-mono); font-size: calc(10px * var(--s-text)); font-weight: 600; letter-spacing: .04em;
+  border: 1px solid transparent;
+  transition: background-color 150ms, border-color 150ms;
+}
+.mode-normalled { color: var(--ok-text); background: color-mix(in srgb, var(--led-green) 12%, transparent); border-color: color-mix(in srgb, var(--led-green) 25%, transparent); }
+.mode-half-normalled { color: var(--warn-text); background: color-mix(in srgb, var(--led-amber) 14%, transparent); border-color: color-mix(in srgb, var(--led-amber) 30%, transparent); }
+.mode-thru { color: var(--danger-text); background: color-mix(in srgb, var(--led-red) 12%, transparent); border-color: color-mix(in srgb, var(--led-red) 28%, transparent); }
+.mode-badge:hover { border-color: currentColor; }
+
+.cable-path {
+  fill: none;
+  stroke-linecap: round;
+  transition: opacity 150ms;
+}
+.cable-shadow { fill: none; stroke: var(--cable-shadow); stroke-linecap: round; }
+.cable-path.dimmed { opacity: .15; }
+.cable-disconnect { opacity: 0; transition: opacity 150ms; outline: none; }
+.cable-disconnect circle { fill: var(--panel-2); stroke: var(--line-2); transition: stroke 120ms; }
+.cable-disconnect path { stroke: var(--danger-text); }
+.cable-disconnect:hover circle { stroke: var(--danger-text); }
+.cable-disconnect:focus-visible circle { stroke: var(--focus-ring); stroke-width: 2; }
+.cable-group:hover .cable-disconnect, .cable-disconnect:focus-visible { opacity: 1; }
+@media (hover: none) { .cable-disconnect { opacity: .9; } }
+
+.rack-screw {
+  width: calc(14px * var(--s)); height: calc(14px * var(--s)); border-radius: 50%; flex-shrink: 0;
+  position: relative;
+  background: radial-gradient(circle at 35% 35%, var(--screw-hi), var(--screw-lo));
+  box-shadow: inset 0 0 0 1px var(--line-2), 0 1px 2px var(--cable-shadow);
+}
+.rack-screw::before, .rack-screw::after {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  width: calc(8px * var(--s)); height: calc(1.5px * var(--s)); background: var(--screw-slot);
+  transform: translate(-50%, -50%);
+}
+.rack-screw::after { transform: translate(-50%, -50%) rotate(90deg); }

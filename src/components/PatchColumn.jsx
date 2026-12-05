@@ -1,8 +1,10 @@
-import Jack from './Jack';
-import ModeBadge from './ModeBadge';
-import NotesPopover from './NotesPopover';
+import { Jack } from './Jack';
+import { ModeBadge } from './ModeBadge';
+import { NotesPopover } from './NotesPopover';
+import { jackId as makeJackId } from '../rack';
 
-export default function PatchColumn({
+export function PatchColumn({
+  unitId,
   column,
   isRearView,
   pendingJack,
@@ -16,78 +18,62 @@ export default function PatchColumn({
   onJackLeave,
   registerJack,
 }) {
-  const topJackId = `${column.id}-top`;
-  const bottomJackId = `${column.id}-bottom`;
-
-  const topLabel = isRearView ? column.rearLabelTop : column.labelTop;
-  const bottomLabel = isRearView ? column.rearLabelBottom : column.labelBottom;
-  const topLabelKey = isRearView ? 'rearLabelTop' : 'labelTop';
-  const bottomLabelKey = isRearView ? 'rearLabelBottom' : 'labelBottom';
-
-  const topCableColor = cables.find(c => c.from === topJackId || c.to === topJackId)?.color;
-  const bottomCableColor = cables.find(c => c.from === bottomJackId || c.to === bottomJackId)?.color;
-
-  const topHighlighted = signalPath ? signalPath.has(topJackId) : false;
-  const bottomHighlighted = signalPath ? signalPath.has(bottomJackId) : false;
+  const side = isRearView ? 'rear' : 'front';
   const anyHover = !!hoveredJack;
 
+  const renderLabel = (pos) => {
+    const key = isRearView ? (pos === 'top' ? 'rearLabelTop' : 'rearLabelBottom') : (pos === 'top' ? 'labelTop' : 'labelBottom');
+    return (
+      <input
+        className="label-input"
+        value={column[key]}
+        onChange={(e) => onUpdateColumn(unitId, column.id, { [key]: e.target.value })}
+        placeholder={pos === 'top' ? 'in' : 'out'}
+        aria-label={`Channel ${column.id} ${side} ${pos} label`}
+        data-tip-overflow
+        spellCheck={false}
+      />
+    );
+  };
+
+  const renderJack = (pos) => {
+    const jackId = makeJackId(unitId, column.id, pos);
+    const key = isRearView ? (pos === 'top' ? 'rearLabelTop' : 'rearLabelBottom') : (pos === 'top' ? 'labelTop' : 'labelBottom');
+    const name = column[key];
+    const color = cables.find((c) => c.from === jackId || c.to === jackId)?.color;
+    const traced = !!signalPath?.has(jackId);
+    const pending = pendingJack === jackId;
+    let tip = `Ch ${column.id} ${pos}${name ? ` · ${name}` : ''}`;
+    if (pending) tip = 'Click again to cancel';
+    else if (pendingJack) tip = `Patch to ch ${column.id} ${pos}`;
+    return (
+      <div ref={(el) => registerJack(jackId, el)}>
+        <Jack
+          label={`Channel ${column.id} ${pos} jack${name ? `, ${name}` : ''}${color ? ', patched' : ''}`}
+          tip={tip}
+          isPending={pending}
+          isTraced={traced}
+          connectedColor={color}
+          dimmed={anyHover && !traced}
+          onClick={() => onJackClick(jackId)}
+          onMouseEnter={() => onJackHover(jackId)}
+          onMouseLeave={onJackLeave}
+        />
+      </div>
+    );
+  };
+
   return (
-    <div className="flex flex-col items-center gap-0.5" style={{ width: '52px', minWidth: '52px' }}>
-      {/* Top label strip */}
-      <input
-        className="label-input"
-        value={topLabel}
-        onChange={(e) => onUpdateColumn(column.id, { [topLabelKey]: e.target.value })}
-        placeholder={isRearView ? 'rear...' : 'label'}
-        title={topLabel}
-      />
-
-      {/* Top jack */}
-      <div ref={(el) => registerJack(topJackId, el)}>
-        <Jack
-          jackId={topJackId}
-          isPending={pendingJack === topJackId}
-          isActive={signalPath?.has(topJackId)}
-          connectedColor={topCableColor}
-          onClick={() => onJackClick(topJackId)}
-          onMouseEnter={() => onJackHover(topJackId)}
-          onMouseLeave={onJackLeave}
-          dimmed={anyHover && !topHighlighted && !signalPath?.has(topJackId)}
-        />
+    <div role="group" aria-label={`Channel ${column.id}`} className="rack-col">
+      {renderLabel('top')}
+      {renderJack('top')}
+      <div className="rack-mid">
+        <span className="rack-num" aria-hidden>{column.id}</span>
+        <ModeBadge column={column.id} mode={column.mode} onClick={() => onCycleMode(unitId, column.id)} />
+        <NotesPopover unitId={unitId} column={column.id} notes={column.notes} onChange={(notes) => onUpdateColumn(unitId, column.id, { notes })} />
       </div>
-
-      {/* Column number + mode badge */}
-      <div className="flex flex-col items-center gap-0.5">
-        <span className="text-[0.6rem] text-gray-500 font-bold select-none">{column.id}</span>
-        <ModeBadge mode={column.mode} onClick={() => onCycleMode(column.id)} />
-        <NotesPopover
-          notes={column.notes}
-          onChange={(notes) => onUpdateColumn(column.id, { notes })}
-        />
-      </div>
-
-      {/* Bottom jack */}
-      <div ref={(el) => registerJack(bottomJackId, el)}>
-        <Jack
-          jackId={bottomJackId}
-          isPending={pendingJack === bottomJackId}
-          isActive={signalPath?.has(bottomJackId)}
-          connectedColor={bottomCableColor}
-          onClick={() => onJackClick(bottomJackId)}
-          onMouseEnter={() => onJackHover(bottomJackId)}
-          onMouseLeave={onJackLeave}
-          dimmed={anyHover && !bottomHighlighted && !signalPath?.has(bottomJackId)}
-        />
-      </div>
-
-      {/* Bottom label strip */}
-      <input
-        className="label-input"
-        value={bottomLabel}
-        onChange={(e) => onUpdateColumn(column.id, { [bottomLabelKey]: e.target.value })}
-        placeholder={isRearView ? 'rear...' : 'label'}
-        title={bottomLabel}
-      />
+      {renderJack('bottom')}
+      {renderLabel('bottom')}
     </div>
   );
 }
