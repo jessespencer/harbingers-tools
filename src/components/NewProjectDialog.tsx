@@ -22,7 +22,8 @@ export function NewProjectDialog({ onClose }: { onClose: () => void }) {
     if (!title.trim()) return
     const id = createProject({
       title: title.trim(), artist: artist.trim(), type, templateId, accent,
-      songTitles: songs.split('\n').map((s) => s.trim()).filter(Boolean),
+      // a single is one song, named after the project
+      songTitles: type === 'single' ? [title.trim()] : songs.split('\n').map((s) => s.trim()).filter(Boolean),
     })
     navigate(`/p/${id}`)
   }
@@ -40,7 +41,7 @@ export function NewProjectDialog({ onClose }: { onClose: () => void }) {
         <h2 className="text-lg font-semibold">New project</h2>
         <div className="grid grid-cols-2 gap-3">
           <label className="col-span-2 text-xs text-[var(--muted)] flex flex-col gap-1">Title
-            <input autoFocus className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Album or EP title" />
+            <input autoFocus className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={type === 'single' ? 'Single title' : type === 'ep' ? 'EP title' : 'Album title'} />
           </label>
           <label className="text-xs text-[var(--muted)] flex flex-col gap-1">Artist
             <input className={input} value={artist} onChange={(e) => setArtist(e.target.value)} placeholder="Optional" />
@@ -55,9 +56,18 @@ export function NewProjectDialog({ onClose }: { onClose: () => void }) {
               {TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.columns.length} columns)</option>)}
             </Select>
           </label>
-          <label className="col-span-2 text-xs text-[var(--muted)] flex flex-col gap-1">Songs, one per line
-            <textarea className={`${input} h-28 resize-none`} value={songs} onChange={(e) => setSongs(e.target.value)} />
-          </label>
+          {type === 'single' ? (
+            // what's typed in the list is kept, in case you switch back to EP or album
+            <div className="col-span-2 text-xs text-[var(--muted)] flex flex-col gap-1">Song
+              <p className="rounded-md border border-dashed border-[var(--line-2)] px-3 py-2.5 text-sm text-[var(--muted)]">
+                One song, named after the single{title.trim() && <>: <span className="text-[var(--text)]">{title.trim()}</span></>}
+              </p>
+            </div>
+          ) : (
+            <label className="col-span-2 text-xs text-[var(--muted)] flex flex-col gap-1">Songs, one per line
+              <textarea className={`${input} h-28 resize-none`} value={songs} onChange={(e) => setSongs(e.target.value)} />
+            </label>
+          )}
           <div className="col-span-2 flex items-center gap-2">
             <span className="text-xs text-[var(--muted)] mr-1">Color</span>
             <ColorPicker value={accent} onChange={setAccent} />
