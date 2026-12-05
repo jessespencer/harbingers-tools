@@ -98,6 +98,10 @@ Project artwork is stored on the server, in the same database file, so the
 server backups above include it. A JSON export keeps each project's link to its
 artwork but not the image itself.
 
+To fill in a cover from a release link, the server fetches it from Spotify,
+Bandcamp or Apple Music (and only those sites and their image hosts), so the
+server needs outbound internet access for that one feature.
+
 ## Developing
 
 ```bash

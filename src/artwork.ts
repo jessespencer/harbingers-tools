@@ -35,3 +35,29 @@ async function shrink(file: File): Promise<Blob> {
   if (!jpeg) throw new Error("That image couldn't be converted.")
   return jpeg
 }
+
+/** Links the server can find a cover for (mirrors server/covers.mjs). */
+export function isReleaseLink(link: string): boolean {
+  try {
+    const u = new URL(releaseHref(link))
+    return /^(open\.spotify\.com|([a-z0-9-]+\.)?bandcamp\.com|music\.apple\.com)$/.test(u.hostname) && u.pathname.length > 1
+  } catch {
+    return false
+  }
+}
+
+/** Have the server fetch a release's cover from its Spotify / Bandcamp / Apple Music link. Returns the artwork URL. */
+export async function coverFromLink(link: string): Promise<string> {
+  let res: Response
+  try {
+    res = await fetch('/api/covers', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: releaseHref(link) }) })
+  } catch {
+    throw new Error("Couldn't reach the server to fetch the cover.")
+  }
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(body.error ?? `Couldn't get the cover (${res.status}).`)
+  return body.url as string
+}
+
+/** A pasted link as https (the server only reads https). */
+const releaseHref = (link: string) => `https://${link.trim().replace(/^https?:\/\//i, '')}`
