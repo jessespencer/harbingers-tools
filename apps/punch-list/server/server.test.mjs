@@ -79,3 +79,26 @@ test('artwork: SVG and other types are refused', () => withServer(async (base) =
   assert.equal(r.status, 415)
   assert.equal((await fetch(`${base}/api/images/00000000-0000-0000-0000-000000000000`)).status, 404)
 }))
+
+const putDoc = (base, tool, body) => fetch(`${base}/api/docs/${tool}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+
+test('tool docs: each tool keeps its own versioned document', () => withServer(async (base) => {
+  assert.deepEqual(await (await fetch(`${base}/api/docs/patchbay`)).json(), { version: 0, updatedAt: null, data: null })
+
+  let r = await putDoc(base, 'patchbay', { baseVersion: 0, data: { state: { units: [] } } })
+  assert.equal((await r.json()).version, 1)
+  r = await putDoc(base, 'patchbay', { baseVersion: 0, data: { state: null } })
+  assert.equal(r.status, 409)
+  assert.deepEqual((await r.json()).data, { state: { units: [] } })
+
+  assert.equal((await (await fetch(`${base}/api/docs/patchbay?known=1`)).json()).unchanged, true)
+  assert.equal((await (await fetch(`${base}/api/docs/other`)).json()).version, 0)
+  // Punch List's own state is untouched
+  assert.equal((await (await fetch(`${base}/api/state`)).json()).version, 0)
+}))
+
+test('tool docs: junk and bad names are refused', () => withServer(async (base) => {
+  assert.equal((await putDoc(base, 'patchbay', { baseVersion: 0, data: 'x' })).status, 400)
+  assert.equal((await putDoc(base, 'patchbay', { data: {} })).status, 400)
+  assert.equal((await putDoc(base, 'Bad_Name', { baseVersion: 0, data: {} })).status, 404)
+}))

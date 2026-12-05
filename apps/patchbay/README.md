@@ -11,7 +11,7 @@ Every point labelled, every path traced. A virtual studio patchbay rack, part of
 - Three named presets, plus JSON export / import
 - Light, dark and System themes
 
-Everything is saved in the browser (`localStorage`). Reset, import, preset loads and unplugging can be undone from the toast.
+Everything is saved in the browser (`localStorage`). Served from the tools server (`npm start` at the root, or the Pi), the rack and presets also sync there, so every browser sees the same bay; the header chip shows the state. The theme stays per browser. Reset, import, preset loads and unplugging can be undone from the toast.
 
 ## Keyboard
 

@@ -43,6 +43,7 @@ export function Patchbay() {
     moveUnit,
     resetState,
     getSignalPath,
+    sync,
   } = usePatchbayState();
 
   const [isRearView, setIsRearView] = useState(false);
@@ -210,6 +211,7 @@ export function Patchbay() {
     <div className="min-h-dvh flex flex-col">
       <a href="#main" className="skip-link">Skip to rack</a>
       <Header
+        sync={sync}
         stats={stats}
         isRearView={isRearView}
         setIsRearView={setIsRearView}
