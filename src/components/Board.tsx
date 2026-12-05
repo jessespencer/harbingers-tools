@@ -409,7 +409,7 @@ export function Board({ project }: { project: Project }) {
               <span aria-hidden className="label !text-[var(--faint)]">·</span>
               <input aria-label="Artist" className="label [field-sizing:content] bg-transparent outline-none focus:!text-[var(--text)] min-w-0 placeholder:text-[var(--muted)] max-sm:!text-[16px] max-sm:!normal-case max-sm:!tracking-normal" value={project.artist} placeholder="Add artist" size={Math.max((project.artist || 'Add artist').length + 3, 6)}
                 onChange={(e) => updateProject(project.id, { artist: e.target.value })} />
-              {project.releaseUrl && <>
+              {project.releaseUrl && !done && <>
                 <span aria-hidden className="label !text-[var(--faint)]">·</span>
                 <a href={project.releaseUrl} target="_blank" rel="noreferrer" data-tip={project.releaseUrl}
                   className="label shrink-0 inline-flex items-center gap-0.5 hover:!text-[var(--text)]">Listen<ArrowUpRight size={11} strokeWidth={2} aria-hidden /></a>
@@ -420,6 +420,28 @@ export function Board({ project }: { project: Project }) {
           </div>
           </div>
 
+          {done ? (
+            /* the finish line: one unit in place of the stats, meter and 100% */
+            <div className={`done-banner ${celebrate ? 'done-banner-pop' : ''} w-full sm:w-auto sm:self-start xl:self-auto xl:shrink-0 rounded-lg border pl-5 pr-4 py-3.5 flex items-center gap-x-8 gap-y-3`}>
+              <div className="flex flex-col gap-1.5">
+                <span className="label !text-[var(--text)]/75">{project.songs.length} {project.songs.length === 1 ? 'song' : 'songs'} mastered</span>
+                <span className="flex items-center gap-1.5 text-[30px] font-semibold tracking-tight leading-none text-[var(--ok-text)]">
+                  <Check size={24} strokeWidth={3} aria-hidden />Done
+                </span>
+              </div>
+              {project.releaseUrl ? (
+                <a href={project.releaseUrl} target="_blank" rel="noreferrer"
+                  className="hit ml-auto h-8 pl-3.5 pr-3 rounded-md flex items-center gap-1.5 text-[13px] font-medium bg-[var(--text)] text-[var(--bg)] hover:opacity-90 shadow-[var(--shadow-bevel)]">
+                  Listen<ArrowUpRight size={15} strokeWidth={2} aria-hidden />
+                </a>
+              ) : (
+                <button onClick={() => setSettingsOpen('release')}
+                  className="hit ml-auto h-8 px-3 rounded-md flex items-center gap-1.5 text-[13px] border border-[var(--line-2)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--muted)]">
+                  <Plus size={14} strokeWidth={2} aria-hidden />Add release link
+                </button>
+              )}
+            </div>
+          ) : (
           <div className="flex flex-wrap items-end gap-x-8 gap-y-4 xl:shrink-0">
             {/* one stat per phase: green when every song has finished it, amber for the phase the record is in */}
             {summary.map(({ phase, tally: pt, finished }) => {
@@ -434,35 +456,15 @@ export function Board({ project }: { project: Project }) {
             })}
             <div className="w-full sm:w-72">
               <div className="flex items-baseline justify-between mb-2">
-                <span className="label">{done ? 'Done' : 'Overall'}</span>
+                <span className="label">Overall</span>
                 <span className="font-mono text-[34px] leading-none font-medium tabular-nums">{Math.round(total.percent * 100)}<span className="text-[var(--muted)] text-lg">%</span></span>
               </div>
               <Meter t={total} segments={32} height={12} />
             </div>
           </div>
-        </div>
-      </header>
-
-      {/* the finish line: big, green and hard to miss */}
-      {done && (
-        <div className={`done-banner ${celebrate ? 'done-banner-pop' : ''} px-4 md:px-8 py-4 md:py-5 border-b flex flex-wrap items-center gap-x-4 gap-y-3`}>
-          <div className="min-w-0">
-            <div className="text-[20px] md:text-[22px] leading-tight font-semibold tracking-tight">Done</div>
-            <div className="text-[13px] text-[var(--text)]/80">Every song is tracked, mixed and mastered.</div>
-          </div>
-          {project.releaseUrl ? (
-            <a href={project.releaseUrl} target="_blank" rel="noreferrer"
-              className="hit ml-auto h-8 pl-3.5 pr-3 rounded-md flex items-center gap-1.5 text-[13px] font-medium bg-[var(--text)] text-[var(--bg)] hover:opacity-90 shadow-[var(--shadow-bevel)]">
-              Listen<ArrowUpRight size={15} strokeWidth={2} aria-hidden />
-            </a>
-          ) : (
-            <button onClick={() => setSettingsOpen('release')}
-              className="hit ml-auto h-8 px-3 rounded-md flex items-center gap-1.5 text-[13px] border border-[var(--line-2)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--muted)]">
-              <Plus size={14} strokeWidth={2} aria-hidden />Add release link
-            </button>
           )}
         </div>
-      )}
+      </header>
 
       {filterName && (
         <div className="px-4 md:px-8 py-2.5 bg-[var(--led-amber)]/8 border-b border-[var(--led-amber)]/20 flex items-center gap-3 text-sm">

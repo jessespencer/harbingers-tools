@@ -3,7 +3,7 @@ import { Check, Image, LayoutGrid, Plus, Rows3, SlidersHorizontal } from 'lucide
 import { Menu, MenuGroup, MenuRadio } from './Menu'
 import { Fragment, useState } from 'react'
 import { useStore } from '../store'
-import { lastActive, poolTally, projectDone, projectStatus, projectTally, projectYear } from '../progress'
+import { lastActive, poolTally, projectDone, projectStatus, projectTally, projectYear, type Tally } from '../progress'
 import { Meter } from './ProgressBar'
 import { LedMatrix } from './LedMatrix'
 import { NewProjectDialog } from './NewProjectDialog'
@@ -113,20 +113,39 @@ function groupByArtist(projects: Project[]): ArtistGroup[] {
 }
 
 /**
- * A finished record: no counts, no meter, nothing left to measure. Just
- * "Done" and how many songs made it, stacked where the % and meter were.
+ * The right side of a card: small details on top, the big figure underneath,
+ * so it reads like the label-over-title on the left. A finished record drops
+ * the counts and meter: there's nothing left to measure.
  */
-function DoneSummary({ p, size, className = '' }: { p: Project; size: number; className?: string }) {
-  const n = p.songs.length
+function Summary({ p, t, size, segments, className = '', doneAlign = 'items-end', lineHeight }: { p: Project; t: Tally; size: number; segments: number; className?: string; doneAlign?: string; lineHeight: number }) {
+  // the big line is as tall as the title beside it, so the two columns stack line for line
+  if (projectDone(p)) {
+    const n = p.songs.length
+    return (
+      <div className={`flex flex-col gap-2 ${doneAlign} ${className}`}>
+        <span className="label">{n} {n === 1 ? 'song' : 'songs'} mastered</span>
+        <span className="flex items-center gap-1.5 font-semibold tracking-tight leading-none text-[var(--ok-text)]" style={{ fontSize: size, minHeight: lineHeight }}>
+          <Check size={Math.round(size * 0.8)} strokeWidth={3} aria-hidden />Done
+        </span>
+      </div>
+    )
+  }
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
-      <span className="flex items-center gap-1.5 font-semibold tracking-tight leading-none text-[var(--ok-text)]" style={{ fontSize: size }}>
-        <Check size={Math.round(size * 0.8)} strokeWidth={3} aria-hidden />Done
-      </span>
-      <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--muted)]">{n} {n === 1 ? 'song' : 'songs'} mastered</span>
+      <div className="label flex items-center gap-3 tabular-nums">
+        <span data-tip="Done" className="flex items-center gap-1.5"><Dot color="var(--ok-text)" />{t.done}</span>
+        <span data-tip="In progress" className="flex items-center gap-1.5"><Dot color="var(--warn-text)" />{t.progress}</span>
+        <PhaseTag p={p} />
+      </div>
+      <div className="flex items-center gap-3" style={{ minHeight: lineHeight }}>
+        <span className="flex-1 min-w-0"><Meter t={t} segments={segments} height={Math.round(size / 2.8)} /></span>
+        <span className="font-mono leading-none tabular-nums" style={{ fontSize: size }}>{Math.round(t.percent * 100)}<span className="text-[var(--muted)]" style={{ fontSize: Math.round(size * 0.55) }}>%</span></span>
+      </div>
     </div>
   )
 }
+
+const Dot = ({ color }: { color: string }) => <span aria-hidden className="size-1.5 rounded-full shrink-0" style={{ background: color }} />
 
 /** Where a record is: the phase its least-advanced song is in, or Done. */
 function PhaseTag({ p }: { p: Project }) {
@@ -177,19 +196,7 @@ function ProjectTile({ p, grouped }: { p: Project; grouped: boolean }) {
           {p.songs.length ? <LedMatrix project={p} dot={7} gap={3} maxWidth={240} /> : <span className="label !text-[var(--muted)]">No songs yet</span>}
         </div>
       )}
-      {projectDone(p) ? <DoneSummary p={p} size={24} className="mt-auto items-end" /> : (
-      <div className="mt-auto flex flex-col gap-2.5">
-        <div className="flex items-baseline justify-between">
-          <div className="flex gap-3 font-mono text-[11px] text-[var(--muted)] tabular-nums">
-            <span data-tip="Done"><span className="text-[var(--ok-text)]">●</span> {t.done}</span>
-            <span data-tip="In progress"><span className="text-[var(--warn-text)]">●</span> {t.progress}</span>
-            <PhaseTag p={p} />
-          </div>
-          <span className="font-mono text-[24px] leading-none tabular-nums">{Math.round(t.percent * 100)}<span className="text-sm text-[var(--muted)]">%</span></span>
-        </div>
-        <Meter t={t} segments={20} height={8} />
-      </div>
-      )}
+      <Summary p={p} t={t} size={24} segments={16} className="mt-auto" lineHeight={26} />
     </button>
   )
 }
@@ -215,19 +222,7 @@ function ProjectRow({ p, grouped }: { p: Project; grouped: boolean }) {
         </div>
         <div data-tip-overflow className="text-[22px] font-semibold tracking-tight truncate">{p.title}</div>
       </div>
-      {projectDone(p) ? <DoneSummary p={p} size={28} className="w-full sm:w-64 items-start sm:items-end" /> : (
-      <div className="w-full sm:w-64 flex flex-col gap-3">
-        <div className="flex items-baseline justify-between">
-          <div className="flex gap-4 font-mono text-[11px] text-[var(--muted)] tabular-nums">
-            <span data-tip="Done"><span className="text-[var(--ok-text)]">●</span> {t.done}</span>
-            <span data-tip="In progress"><span className="text-[var(--warn-text)]">●</span> {t.progress}</span>
-            <PhaseTag p={p} />
-          </div>
-          <span className="font-mono text-[28px] leading-none tabular-nums">{Math.round(t.percent * 100)}<span className="text-base text-[var(--muted)]">%</span></span>
-        </div>
-        <Meter t={t} segments={24} height={10} />
-      </div>
-      )}
+      <Summary p={p} t={t} size={28} segments={18} className="w-full sm:w-72" lineHeight={33} doneAlign="items-start sm:items-end" />
     </button>
   )
 }
