@@ -3,7 +3,7 @@ import { Check, Image, LayoutGrid, Plus, Rows3, SlidersHorizontal } from 'lucide
 import { Menu, MenuGroup, MenuRadio } from './Menu'
 import { Fragment, useState } from 'react'
 import { useStore } from '../store'
-import { lastActive, poolTally, projectStatus, projectTally, projectYear } from '../progress'
+import { lastActive, poolTally, projectDone, projectStatus, projectTally, projectYear } from '../progress'
 import { Meter } from './ProgressBar'
 import { LedMatrix } from './LedMatrix'
 import { NewProjectDialog } from './NewProjectDialog'
@@ -112,6 +112,25 @@ function groupByArtist(projects: Project[]): ArtistGroup[] {
   return [...named, ...out.filter((g) => !g.key)]
 }
 
+/**
+ * A finished record: no counts, no segments, nothing left to measure. Just
+ * "Done" and one solid line where the meter was, so the card keeps its shape.
+ */
+function DoneSummary({ p, size, height, className = '' }: { p: Project; size: number; height: number; className?: string }) {
+  const n = p.songs.length
+  return (
+    <div className={`flex flex-col gap-2.5 ${className}`}>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--muted)]">{n} {n === 1 ? 'song' : 'songs'} mastered</span>
+        <span className="flex items-center gap-1.5 font-semibold tracking-tight leading-none text-[var(--ok-text)]" style={{ fontSize: size }}>
+          <Check size={Math.round(size * 0.8)} strokeWidth={3} aria-hidden />Done
+        </span>
+      </div>
+      <span className="meter-done" style={{ height }} />
+    </div>
+  )
+}
+
 /** Where a record is: the phase its least-advanced song is in, or Done. */
 function PhaseTag({ p }: { p: Project }) {
   const { phase, finished, total } = projectStatus(p)
@@ -161,6 +180,7 @@ function ProjectTile({ p, grouped }: { p: Project; grouped: boolean }) {
           {p.songs.length ? <LedMatrix project={p} dot={7} gap={3} maxWidth={240} /> : <span className="label !text-[var(--muted)]">No songs yet</span>}
         </div>
       )}
+      {projectDone(p) ? <DoneSummary p={p} size={24} height={8} className="mt-auto" /> : (
       <div className="mt-auto flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between">
           <div className="flex gap-3 font-mono text-[11px] text-[var(--muted)] tabular-nums">
@@ -168,10 +188,11 @@ function ProjectTile({ p, grouped }: { p: Project; grouped: boolean }) {
             <span data-tip="In progress"><span className="text-[var(--warn-text)]">●</span> {t.progress}</span>
             <PhaseTag p={p} />
           </div>
-          <span className={`font-mono text-[24px] leading-none tabular-nums ${t.percent >= 1 ? 'text-[var(--ok-text)]' : ''}`}>{Math.round(t.percent * 100)}<span className="text-sm text-[var(--muted)]">%</span></span>
+          <span className="font-mono text-[24px] leading-none tabular-nums">{Math.round(t.percent * 100)}<span className="text-sm text-[var(--muted)]">%</span></span>
         </div>
         <Meter t={t} segments={20} height={8} />
       </div>
+      )}
     </button>
   )
 }
@@ -197,6 +218,7 @@ function ProjectRow({ p, grouped }: { p: Project; grouped: boolean }) {
         </div>
         <div data-tip-overflow className="text-[22px] font-semibold tracking-tight truncate">{p.title}</div>
       </div>
+      {projectDone(p) ? <DoneSummary p={p} size={28} height={10} className="w-full sm:w-64" /> : (
       <div className="w-full sm:w-64 flex flex-col gap-3">
         <div className="flex items-baseline justify-between">
           <div className="flex gap-4 font-mono text-[11px] text-[var(--muted)] tabular-nums">
@@ -204,10 +226,11 @@ function ProjectRow({ p, grouped }: { p: Project; grouped: boolean }) {
             <span data-tip="In progress"><span className="text-[var(--warn-text)]">●</span> {t.progress}</span>
             <PhaseTag p={p} />
           </div>
-          <span className={`font-mono text-[28px] leading-none tabular-nums ${t.percent >= 1 ? 'text-[var(--ok-text)]' : ''}`}>{Math.round(t.percent * 100)}<span className="text-base text-[var(--muted)]">%</span></span>
+          <span className="font-mono text-[28px] leading-none tabular-nums">{Math.round(t.percent * 100)}<span className="text-base text-[var(--muted)]">%</span></span>
         </div>
         <Meter t={t} segments={24} height={10} />
       </div>
+      )}
     </button>
   )
 }
