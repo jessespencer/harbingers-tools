@@ -1,4 +1,4 @@
-import { Wordmark } from './Wordmark'
+import { ToolSwitcher } from '@harbingers/ui'
 import { Check, Image, LayoutGrid, Plus, Rows3, SlidersHorizontal } from 'lucide-react'
 import { Menu, MenuGroup, MenuRadio } from './Menu'
 import { Fragment, useState } from 'react'
@@ -241,8 +241,8 @@ export function Dashboard() {
     <div className="max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
       {/* app bar: who this is + app-level utilities, kept quiet and out of the content's way */}
       <div className="flex items-center justify-between h-9">
-        {/* the suite's mark; the tool's name is the page headline */}
-        <Wordmark className="h-[34px] text-[var(--muted)]" />
+        {/* the suite's mark, which also switches between the Harbingers tools; the tool's name is the page headline */}
+        <ToolSwitcher current="punch-list" />
         <div className="flex items-center gap-2">
           <SyncStatus />
           <ThemeToggle />

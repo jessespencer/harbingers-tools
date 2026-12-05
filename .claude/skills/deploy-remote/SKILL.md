@@ -1,22 +1,22 @@
 ---
 name: deploy-remote
-description: Deploy the current origin/main to Punch List's self-hosted production server (a Raspberry Pi, home server, or VPS running the app under pm2). Use this skill when the user asks to "deploy", "deploy to the server", "deploy to pi", "ship to pi", "push to prod", or runs `/deploy-remote`. Refuses to deploy if the working tree is dirty or local commits are unpushed. Needs PUNCH_REMOTE_HOST configured in .env.local (see .env.example).
+description: Deploy the current origin/main of the Harbingers tools monorepo to the self-hosted server (a Raspberry Pi, home server, or VPS running every tool in one pm2 process). Use this skill when the user asks to "deploy", "deploy to the server", "deploy to pi", "ship to pi", "push to prod", or runs `/deploy-remote`. Refuses to deploy if the working tree is dirty or local commits are unpushed. Needs TOOLS_REMOTE_HOST configured in the root .env.local (see .env.example).
 ---
 
 # Deploy to the remote server
 
-Deploys the current `origin/main` to the production pm2 process on your self-hosted server. Only deploys code that is **already committed and pushed**. Same flow as Zero's deploy-remote.
+Deploys the current `origin/main` to the production pm2 process on your self-hosted server. One process serves every tool on one port: Punch List at `/` (with its sync API), the others at `/<tool>/`. Only deploys code that is **already committed and pushed**. Same flow as Zero's deploy-remote.
 
 ## Configuration
 
-Server-side steps go through `scripts/remote.sh`, which loads these via `bin/remote-env.sh` from the environment or `.env.local` (run it with `bash`):
+Server-side steps go through `scripts/remote.sh`, which loads these via the root `bin/remote-env.sh` from the environment or the root `.env.local` (run it with `bash`):
 
 | Variable | Meaning | Default |
 |---|---|---|
-| `PUNCH_REMOTE_HOST` | ssh target (`user@host` or an `~/.ssh/config` alias) | **required** |
-| `PUNCH_REMOTE_DIR` | the server's checkout, relative to its home dir or absolute (no `~`) | `punch-list` |
-| `PUNCH_REMOTE_PM2_NAME` | pm2 process to restart | `punch-list` |
-| `PUNCH_REMOTE_URL` | app URL, shown in the final report | — |
+| `TOOLS_REMOTE_HOST` | ssh target (`user@host` or an `~/.ssh/config` alias) | **required** |
+| `TOOLS_REMOTE_DIR` | the server's checkout, relative to its home dir or absolute (no `~`) | `harbingers-tools` |
+| `TOOLS_REMOTE_PM2_NAME` | pm2 process to restart | `harbingers-tools` |
+| `TOOLS_REMOTE_URL` | app URL, shown in the final report | — |
 
 Run `bash .claude/skills/deploy-remote/scripts/remote.sh info` first to show where the deploy is headed. If it exits with "not configured", stop and tell the user which variables to add to `.env.local`. Do not guess a host.
 
@@ -83,12 +83,12 @@ Expect `online` and `{"ok":true,...}`. If `errored` or `stopped`, fetch the last
 ### 5. Report
 
 ```
-Deployed <short-sha> to <host>. punch-list is online (N restarts). <PUNCH_REMOTE_URL>
+Deployed <short-sha> to <host>. harbingers-tools is online (N restarts). <TOOLS_REMOTE_URL>
 ```
 
 ## Notes
 
-- **Schema migrations** run automatically on boot (`migrate()` in `server/index.mjs`, tracked with SQLite's `user_version`).
-- **Database backups** come from the server's own cron running `npm run backup`. A deploy does not trigger one. To force one before a risky deploy: `bash .claude/skills/deploy-remote/scripts/remote.sh backup`.
-- **Unreachable host**: override for one run with `PUNCH_REMOTE_HOST=<other>` in front of the command — a real env var wins over `.env.local`.
+- **Schema migrations** run automatically on boot (`migrate()` in `apps/punch-list/server/index.mjs`, tracked with SQLite's `user_version`).
+- **Database backups** come from the server's own cron running `npm run backup` (Punch List's database; Patchbay saves in the browser). A deploy does not trigger one. To force one before a risky deploy: `bash .claude/skills/deploy-remote/scripts/remote.sh backup`.
+- **Unreachable host**: override for one run with `TOOLS_REMOTE_HOST=<other>` in front of the command — a real env var wins over `.env.local`.
 - **Branch**: deploys `origin/main`, which the server's checkout tracks.

@@ -5,5 +5,5 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   // In dev, `npm run dev:server` runs the sync server; Vite forwards /api to it.
-  server: { proxy: { '/api': { target: 'http://localhost:4050' } } },
+  server: { port: 5173, proxy: { '/api': { target: 'http://localhost:4050' } } },
 })
