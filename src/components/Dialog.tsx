@@ -38,6 +38,7 @@ export function tell(opts: { title: string; body?: string; confirmLabel?: string
 export function DialogHost() {
   const d = useDialog((s) => s.current)
   const confirmRef = useRef<HTMLButtonElement>(null)
+  const cancelRef = useRef<HTMLButtonElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   const opener = useRef<HTMLElement | null>(null)
 
@@ -52,7 +53,8 @@ export function DialogHost() {
   useEffect(() => {
     if (!d) return
     if (!opener.current && !boxRef.current?.contains(document.activeElement)) opener.current = document.activeElement as HTMLElement
-    if (!boxRef.current?.contains(document.activeElement)) confirmRef.current?.focus()
+    // a destructive dialog starts on Cancel, so a stray Enter doesn't delete
+    if (!boxRef.current?.contains(document.activeElement)) (d.danger ? cancelRef.current ?? confirmRef.current : confirmRef.current)?.focus()
     // capture phase, so the board's own shortcuts (Esc = back) don't also fire
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(false) }
@@ -85,7 +87,7 @@ export function DialogHost() {
         </div>
         <div className="flex justify-end gap-2 pt-2">
           {d.cancelLabel && (
-            <button data-cancel onClick={() => close(false)}
+            <button ref={cancelRef} data-cancel onClick={() => close(false)}
               className="h-8 px-3.5 rounded-md text-sm border border-[var(--line)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--line-2)]">
               {d.cancelLabel}
             </button>

@@ -1,5 +1,5 @@
 import { Wordmark } from './Wordmark'
-import { toast, undoable } from './Toasts'
+import { confirmDelete, toast } from './Toasts'
 import { useFocusTrap } from '../useFocusTrap'
 import { Select } from './Select'
 import { Menu, MenuDivider, MenuItem, useMenuKeys } from './Menu'
@@ -311,7 +311,15 @@ export function Board({ project }: { project: Project }) {
               {(close) => <>
                 <MenuItem onClick={() => { close(); setSettingsOpen(true) }}>Project settings…</MenuItem>
                 <MenuDivider />
-                <MenuItem danger onClick={() => { close(); undoable(project.id, `Deleted “${project.title}”`, () => deleteProject(project.id)); navigate('/') }}>Delete project</MenuItem>
+                <MenuItem danger onClick={async () => {
+                  close()
+                  const n = project.songs.length
+                  const ok = await confirmDelete({
+                    projectId: project.id, title: `Delete “${project.title}”?`, done: `Deleted “${project.title}”`,
+                    body: `Its ${n} ${n === 1 ? 'song' : 'songs'} and all their progress and notes go with it.`,
+                  }, () => deleteProject(project.id))
+                  if (ok) navigate('/')
+                }}>Delete project…</MenuItem>
               </>}
             </Menu>
           </div>
@@ -396,7 +404,10 @@ export function Board({ project }: { project: Project }) {
                   onRename={(name) => { if (name.trim()) renameColumn(project.id, c.id, name.trim()); setRenaming(null) }}
                   onStartRename={() => setRenaming(c.id)}
                   onMove={(d) => moveColumn(project.id, c.id, d)}
-                  onDelete={() => undoable(project.id, `Deleted the “${c.name}” column`, () => deleteColumn(project.id, c.id))} />
+                  onDelete={() => confirmDelete({
+                    projectId: project.id, title: `Delete the “${c.name}” column?`, done: `Deleted the “${c.name}” column`,
+                    body: `Its marks and notes on every song go with it.`,
+                  }, () => deleteColumn(project.id, c.id))} />
               </div>
             ))}
             <div style={{ gridColumn: gc(cols.length - 1) + 1 }} className="flex items-end justify-center pb-2">
