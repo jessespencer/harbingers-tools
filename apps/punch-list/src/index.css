@@ -1,0 +1,310 @@
+@import "tailwindcss";
+
+@theme {
+  /* Harbingers type: Space Grotesk (the site), JetBrains Mono (plugin labels) */
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-marker: "Permanent Marker", "Marker Felt", cursive;
+}
+
+:root {
+  color-scheme: dark;
+  /* Harbingers core surfaces (harbingers-lab/design-system tokens, --hb-core-*) */
+  --bg: #131110;        /* surface/bg-main */
+  --panel: #1a1714;     /* the site's card surface */
+  --panel-2: #221e19;   /* surface/bg-elevated */
+  --inset: #0e0c0b;
+  /* the song + progress rail on the board: its own surface, since it's clickable */
+  --rail: #1e1b17;
+  --rail-hi: #2a2520;   /* surface/bg-knob */
+  --line: #2e2924;      /* surface/bg-control */
+  --line-2: #3e3833;    /* surface/border-control */
+  --text: #d4cfc6;      /* text/primary */
+  /* a step above text/secondary (#8a847a), which falls under 4.5:1 on raised panels */
+  --muted: #948e83;
+  /* text/tertiary. Decoration only (separator dots, off LEDs): never for text, it can't reach 4.5:1 */
+  --faint: #5e5850;
+  /* the script wordmark: text/logo. A logo, so it's exempt from text contrast */
+  --logo: #5c5443;
+  /* input and field edges: 3:1 against every surface */
+  --border-field: #7a7368;
+  /* Harbingers gold (environments/gold-400): selection, active, focus */
+  --gold: #d4b87f;
+  /* status colors when used as text or small marks */
+  --ok-text: #5ef08f;
+  /* in progress is Harbingers gold */
+  --warn-text: #d4b87f;
+  --focus-ring: var(--gold);
+  --hover: rgba(255,255,255,.025);
+  --hover-2: rgba(255,255,255,.06);
+  --focus: rgba(255,255,255,.4);
+  --overlay: rgba(0,0,0,.55);
+  /* Harbingers red (red-400) for fills under white text; red-300-ish for red text, which red-400 can't carry */
+  --danger: #c84940;
+  --danger-text: #e07a72;
+  --ok: #5ef08f;
+  --shadow-pop: 0 12px 40px rgba(0,0,0,.6);
+  --shadow-panel: 0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px rgba(0,0,0,.35);
+  --shadow-inset: inset 0 2px 6px rgba(0,0,0,.5);
+  --shadow-bevel: 0 1px 0 rgba(255,255,255,.05) inset;
+  /* LEDs */
+  --led-green: #5ef08f;
+  --led-amber: #f0923a;   /* the in-progress LED: a true orange, well clear of done green */
+  --led-off: #2e2924;
+  --led-off-shadow: inset 0 1px 1px rgba(0,0,0,.6);
+  --led-blue: #6cb6ff;
+  --led-socket: #221e19;
+  --led-ring: #4a443d;
+  --led-socket-depth: rgba(0,0,0,.8);
+  /* whiteboard: a dark board in the same warm charcoal, with chalk-white marker */
+  --wb-surface:
+    radial-gradient(ellipse at 20% 0%, rgba(255,240,220,0.04), transparent 60%),
+    linear-gradient(180deg, #1c1916, #151311);
+  --wb-frame: #2e2924;
+  --wb-ink: #efebe3;
+  --wb-blue: #7cb9ff;
+  --wb-red: #ff6b6b;
+  --wb-active: #ffb340;
+  --wb-line: rgba(255,255,255,.13);
+  --wb-shadow: 0 20px 60px rgba(0,0,0,.5);
+}
+
+/* light: warm off-white, like cream-faced vintage gear */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2efe9;
+  --panel: #fbfaf7;
+  --panel-2: #ffffff;
+  --inset: #ebe7df;
+  --rail: #f3f0ea;
+  --rail-hi: #eae5dc;
+  --line: #dfd9ce;
+  --line-2: #cbc3b5;
+  --text: #1f1c18;
+  --muted: #655e53;
+  --faint: #a1998c;
+  --border-field: #857d71;
+  --ok-text: #15703a;
+  --warn-text: #7a6232;
+  --gold: #8a6f3a;      /* gold-700: the step that holds 3:1 on light surfaces */
+  --focus-ring: var(--gold);
+  --logo: #9a8c70;
+  --hover: rgba(0,0,0,.025);
+  --hover-2: rgba(0,0,0,.05);
+  --focus: rgba(0,0,0,.35);
+  --overlay: rgba(30,26,20,.3);
+  --danger: #a43831;     /* red-500: holds 4.5:1 as text and under white */
+  --danger-text: #a43831;
+  --ok: #15a34a;
+  --shadow-pop: 0 12px 36px rgba(60,45,25,.18);
+  --shadow-panel: 0 1px 0 rgba(255,255,255,.8) inset, 0 6px 20px rgba(60,45,25,.07);
+  --shadow-inset: inset 0 1px 3px rgba(60,45,25,.12);
+  --shadow-bevel: 0 1px 0 rgba(255,255,255,.9) inset;
+  --led-green: #1fbf5c;
+  --led-amber: #d06a12;
+  --led-off: #e3ded4;
+  --led-off-shadow: inset 0 1px 1px rgba(60,45,25,.15);
+  --led-blue: #2f80ed;
+  --led-socket: #ece8e0;
+  --led-ring: #c4bcae;
+  --led-socket-depth: rgba(60,45,25,.18);
+  /* the classic whiteboard */
+  --wb-surface:
+    radial-gradient(ellipse at 20% 0%, rgba(255,255,255,0.9), transparent 60%),
+    linear-gradient(180deg, #fbfaf8, #efeeea);
+  --wb-frame: #c9ccd1;
+  --wb-ink: #1b1b1b;
+  --wb-blue: #1d4ed8;
+  --wb-red: #dc2626;
+  --wb-active: #d97706;
+  --wb-line: rgba(43,43,43,.25);
+  --wb-shadow: 0 14px 40px rgba(60,45,25,.15);
+}
+
+html, body, #root { height: 100%; }
+/* clear the notch and home bar when installed to an iPad / iPhone home screen */
+#root { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: color-mix(in srgb, var(--focus-ring) 33%, transparent); }
+
+/* ---------- interaction defaults ---------- */
+@layer base {
+  /* Tailwind 4 resets buttons to the arrow cursor; everything clickable gets a pointer */
+  button:not(:disabled), [role="button"], [role="menuitem"], [role="menuitemradio"], [role="radio"], select, summary, a[href], label:has(> input[type="file"]) { cursor: pointer; }
+  :disabled, [aria-disabled="true"] { cursor: not-allowed; }
+}
+/* one keyboard focus ring for the whole app (beats per-component outline-none) */
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offset: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- form fields ---------- */
+@layer components {
+  .field {
+    width: 100%; border-radius: 6px; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border-field); padding: 8px 12px; outline: none;
+    /* 16px on phones so iOS doesn't zoom into the field */
+    font-size: 16px; line-height: 1.4;
+    transition: border-color 120ms;
+  }
+  @media (min-width: 640px) { .field { font-size: 14px; } }
+  .field::placeholder { color: var(--muted); }
+  .field:hover { border-color: var(--muted); }
+  .field:focus { border-color: var(--focus-ring); }
+}
+
+/* ---------- LEDs ---------- */
+.led {
+  width: 15px; height: 15px; border-radius: 999px;
+  background: var(--led-socket);
+  box-shadow: inset 0 0 0 1.5px var(--led-ring), inset 0 1px 3px var(--led-socket-depth);
+  transition: background-color 120ms, box-shadow 160ms;
+}
+.led-done {
+  background: radial-gradient(circle at 35% 30%, #d8ffe5 0 18%, var(--led-green) 45%, #2fb862 100%);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--led-green) 40%, transparent), 0 0 12px color-mix(in srgb, var(--led-green) 15%, transparent);
+}
+.led-progress {
+  /* half lit, so it reads as "partway" by shape as well as color (green/orange is a common colorblind pair) */
+  background:
+    linear-gradient(to right, transparent 50%, var(--led-socket) 50%),
+    radial-gradient(circle at 35% 30%, #ffe0bd 0 10%, #f6a454 38%, #e07f26 70%, #a9550f 100%);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--led-amber) 70%, var(--led-ring)), 0 0 5px color-mix(in srgb, var(--led-amber) 35%, transparent), 0 0 10px color-mix(in srgb, var(--led-amber) 12%, transparent);
+  animation: led-breathe 2.4s ease-in-out infinite;
+}
+@keyframes led-breathe { 50% { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--led-amber) 70%, var(--led-ring)), 0 0 3px color-mix(in srgb, var(--led-amber) 35%, transparent); filter: brightness(.88); } }
+.led-na {
+  width: 14px; height: 2px; border-radius: 2px; background: var(--line-2); box-shadow: none;
+}
+@keyframes led-pop {
+  0% { transform: scale(.5); filter: brightness(2.2); }
+  55% { transform: scale(1.3); }
+  100% { transform: scale(1); filter: none; }
+}
+.led-pop { animation: led-pop 280ms cubic-bezier(.2,.8,.3,1.3); }
+
+/* ---------- segment meter ---------- */
+.seg { flex: 1; border-radius: 1.5px; background: var(--led-off); }
+.seg-done { background: var(--led-green); box-shadow: 0 0 4px color-mix(in srgb, var(--led-green) 30%, transparent); }
+.seg-progress { background: var(--led-amber); box-shadow: 0 0 4px color-mix(in srgb, var(--led-amber) 25%, transparent); }
+
+/* ---------- panels ---------- */
+/* project cards: lift, brighten and edge up on hover, so it's clear what you're about to open.
+   The inset shadow is the tint: it paints over the panel gradient but under the content. */
+.card-lift { transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease; }
+.card-lift:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--muted) 55%, transparent);
+  box-shadow: var(--shadow-pop), inset 0 0 0 999px var(--hover-2);
+}
+.card-lift:active { transform: translateY(-1px); transition-duration: 80ms; }
+.panel {
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-panel);
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* a rule that sits in a row of labels: baseline-aligned like them, the line drawn at their cap-height middle */
+.header-rule {
+  background: linear-gradient(var(--line-2), var(--line-2)) no-repeat 0 50% / 100% 1px;
+}
+
+/* board header over project artwork: lift the small text off the image */
+.art-header .label { color: color-mix(in srgb, var(--text) 72%, transparent); }
+.art-header .label, .art-header input { text-shadow: 0 1px 10px color-mix(in srgb, var(--inset) 90%, transparent); }
+
+
+@keyframes row-glow {
+  0% { background-color: color-mix(in srgb, var(--led-green) 16%, transparent); }
+  100% { background-color: transparent; }
+}
+.row-glow { animation: row-glow 1800ms ease-out; }
+
+/* ---------- the finish line: a record with every song mastered ---------- */
+.done-banner {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--led-green) 18%, var(--panel)), color-mix(in srgb, var(--led-green) 6%, var(--panel)) 70%);
+  border-color: color-mix(in srgb, var(--led-green) 40%, var(--line));
+}
+@keyframes done-pop {
+  0% { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--led-green) 28%, transparent); }
+  100% { box-shadow: inset 0 0 0 999px transparent; }
+}
+.done-banner-pop { animation: done-pop 2200ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .done-banner-pop { animation: none; } }
+
+@keyframes toast-in {
+  from { transform: translate(-50%, 12px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+.toast-in { animation: toast-in 220ms ease-out; }
+@keyframes toast-rise { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.toast-rise { animation: toast-rise 220ms cubic-bezier(.2,.8,.3,1); }
+ /* page entrance: content rises in, sections staggered by --i */
+@keyframes enter { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.enter { animation: enter 360ms cubic-bezier(.2,.8,.3,1) both; animation-delay: calc(var(--i, 0) * 50ms); }
+@keyframes menu-in { from { transform: translateY(-4px); opacity: 0; } to { transform: none; opacity: 1; } }
+.menu-in { animation: menu-in 140ms ease-out; transform-origin: top right; }
+
+@keyframes dialog-pop {
+  from { transform: translateY(6px) scale(.98); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.toast-pop { animation: dialog-pop 160ms ease-out; }
+
+/* ---------- whiteboard ---------- */
+@keyframes stroke-in {
+  0% { transform: scale(0.4) rotate(-12deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+.stroke-in { animation: stroke-in 260ms cubic-bezier(.2,.8,.3,1.2); }
+.whiteboard {
+  background: var(--wb-surface);
+  color: var(--wb-ink);
+}
+.whiteboard .wb-line { border-color: var(--wb-line); }
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  min-width: 18px;
+  display: inline-block;
+  text-align: center;
+  padding: 1px 4px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--text);
+}
+
+@keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* 44px touch target around small controls, on touch screens only */
+@media (pointer: coarse) {
+  .hit { position: relative; }
+  .hit::after { content: ''; position: absolute; inset: -6px; }
+}
+
+/* the skip link lands here; no ring around the whole page */
+#main:focus-visible { outline: none; }
+
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }

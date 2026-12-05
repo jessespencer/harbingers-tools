@@ -1,0 +1,41 @@
+# Punch List
+
+**The studio progress board, without the spreadsheet.** Songs down the side, parts across the top (drums, bass, guitars, vocals, mix ready…), and a light in every cell: next up, in progress, done, or not needed. Self-hosted and free, like [Zero](https://github.com/jessespencer/zero-budget).
+
+## What's inside
+
+- **The board** — click a cell to step it through next up → in progress → done; drag to select a range; right-click for N/A or a note; drag a song or column name to reorder it. Keyboard-first: arrows, `1 2 3 0`, `/` to filter "everything still needing BGVs". Deleting a song, column or project asks first, and Undo brings it back.
+- **Phases** — every song goes Tracking → Edit → Mix → Master. A phase waits, dimmed, until the one before it is done; the board shows how far each phase has got, and each record's card says which phase it's in.
+- **Honest progress** — phases are weighted (tracking 60, edit 10, mix 20, master 10), so a tracked-but-unmixed record reads 60%, not 90%. N/A cells leave the math entirely; in-progress counts for partial credit.
+- **Moments** — a row lights up when a song is ready to mix, ready to master, or done. When every song is mastered, the stats and meter give way to a single Done mark, with a Listen button once you add its Spotify, Bandcamp or Apple Music link. Paste that link and the cover art fills itself in.
+- **Console or whiteboard** — LED hardware look, or hand-drawn ✕ / ○ marks; light, dark, or follow your system.
+- **Dashboard** — every record at a glance, as rows or tiles; grouped by artist or as one list, sorted by what you last worked on, A–Z, year, what’s left or what’s nearly done. Each project can carry a release year.
+- **Syncs between your devices** — laptop and iPad at the console share one board through a small server you run; it keeps working offline and never silently overwrites.
+- **Your data in one file** — a single SQLite database on your own machine, with timestamped backups and JSON export/import.
+
+## Quick start
+
+```bash
+git clone https://github.com/jessespencer/punch-list.git
+cd punch-list
+npm install
+npm run build
+npm start
+```
+
+Then open `http://localhost:4050`. Running it on a Raspberry Pi, keeping it always on, backups and updates: see the **[install guide](docs/INSTALL.md)**.
+
+> **Punch List has no login, by design.** Keep it on your own machine or a private network, never on the open internet — see [SECURITY.md](SECURITY.md).
+
+## Developing
+
+```bash
+npm run dev:server   # sync server on :4050 with a local DB in data/
+npm run dev          # the app on :5173, /api forwarded to the server
+npm test             # app tests (progress math, data migration)
+npm run test:server  # server tests
+```
+
+## License
+
+[AGPL-3.0](LICENSE). Use it, change it and self-host it freely; if you run a modified version as a service for other people, share your source with them.
