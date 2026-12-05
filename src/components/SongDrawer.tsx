@@ -1,4 +1,4 @@
-import { undoable } from './Toasts'
+import { confirmDelete } from './Toasts'
 import { IconButton } from './IconButton'
 import { Lock, LockOpen, X } from 'lucide-react'
 import { useStore } from '../store'
@@ -57,7 +57,13 @@ export function SongDrawer({ project, songId, onClose }: { project: Project; son
           <button className="px-3 py-1.5 rounded-md border border-[var(--line)] hover:border-[var(--focus)]" onClick={() => moveSong(project.id, song.id, -1)}>↑ Move up</button>
           <button className="px-3 py-1.5 rounded-md border border-[var(--line)] hover:border-[var(--focus)]" onClick={() => moveSong(project.id, song.id, 1)}>↓ Move down</button>
           <button className="ml-auto px-3 py-1.5 rounded-md text-[var(--danger-text)] hover:bg-[var(--danger)]/10"
-            onClick={() => { onClose(); undoable(project.id, `Deleted “${song.title}”`, () => deleteSong(project.id, song.id)) }}>Delete</button>
+            onClick={async () => {
+              const ok = await confirmDelete({
+                projectId: project.id, title: `Delete “${song.title}”?`, done: `Deleted “${song.title}”`,
+                body: 'Its marks, notes and lock go with it.',
+              }, () => deleteSong(project.id, song.id))
+              if (ok) onClose()
+            }}>Delete…</button>
         </div>
       </aside>
     </>
