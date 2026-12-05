@@ -89,6 +89,6 @@ Deployed <short-sha> to <host>. harbingers-tools is online (N restarts). <TOOLS_
 ## Notes
 
 - **Schema migrations** run automatically on boot (`migrate()` in `apps/punch-list/server/index.mjs`, tracked with SQLite's `user_version`).
-- **Database backups** come from the server's own cron running `npm run backup` (Punch List's database; Patchbay saves in the browser). A deploy does not trigger one. To force one before a risky deploy: `bash .claude/skills/deploy-remote/scripts/remote.sh backup`.
+- **Database backups** come from the server's own cron running `npm run backup` (the one database: Punch List's data and Patchbay's rack). A deploy does not trigger one. To force one before a risky deploy: `bash .claude/skills/deploy-remote/scripts/remote.sh backup`.
 - **Unreachable host**: override for one run with `TOOLS_REMOTE_HOST=<other>` in front of the command — a real env var wins over `.env.local`.
 - **Branch**: deploys `origin/main`, which the server's checkout tracks.
