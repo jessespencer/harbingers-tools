@@ -31,13 +31,15 @@ async function call(method, path, body) {
 export function useServerSync(doc, apply) {
   const [status, setStatus] = useState('connecting');
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
-  const s = useRef({ version: Number(localStorage.getItem(KNOWN_KEY)) || 0, sent: null, ready: false, timer: 0, busy: false });
+  const s = useRef({ version: Number(localStorage.getItem(KNOWN_KEY)) || 0, sent: null, ready: false, timer: 0, busy: false, adopting: false });
   const json = JSON.stringify(doc);
   const latest = useRef(json);
   const applyRef = useRef(apply);
   useLayoutEffect(() => {
     latest.current = json;
     applyRef.current = apply;
+    // the first render after taking a server copy is that copy (as this app normalises it): don't send it back
+    if (s.current.adopting) { s.current.sent = json; s.current.adopting = false; }
   });
 
   const known = (v, at) => {
@@ -48,6 +50,7 @@ export function useServerSync(doc, apply) {
 
   const take = (data, v, at) => {
     s.current.sent = JSON.stringify(data);
+    s.current.adopting = true;
     known(v, at);
     applyRef.current(data);
   };
@@ -83,10 +86,14 @@ export function useServerSync(doc, apply) {
         const { json: r } = await call('GET', URL_);
         if (!live) return;
         s.current.ready = true;
-        if (r.data && r.version !== s.current.version) take(r.data, r.version, r.updatedAt);
-        else { known(r.version, r.updatedAt); if (r.data) s.current.sent = JSON.stringify(r.data); }
         setStatus('synced');
-        push();
+        if (r.data && r.version !== s.current.version) take(r.data, r.version, r.updatedAt);
+        else {
+          // same version as last time: send anything edited here since (offline edits)
+          known(r.version, r.updatedAt);
+          if (r.data) s.current.sent = JSON.stringify(r.data);
+          push();
+        }
       } catch (e) {
         if (!live) return;
         setStatus(e.noServer ? 'local' : 'offline');
@@ -118,7 +125,6 @@ export function useServerSync(doc, apply) {
         const { json: r } = await call('GET', `${URL_}?known=${st.version}`);
         if (!r.unchanged && r.data && latest.current === st.sent) take(r.data, r.version, r.updatedAt);
         setStatus('synced');
-        if (latest.current !== st.sent) push();
       } catch (e) {
         setStatus(e.noServer ? 'local' : 'offline');
       }
