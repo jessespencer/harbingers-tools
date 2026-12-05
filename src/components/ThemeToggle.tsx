@@ -1,20 +1,26 @@
 import { Moon, Sun, SunMoon } from 'lucide-react'
 import { useStore } from '../store'
-import { IconButton } from './IconButton'
+import { Menu, MenuRadio } from './Menu'
 import type { ThemePref } from '../types'
 
-const ORDER: ThemePref[] = ['system', 'light', 'dark']
-const NAME: Record<ThemePref, string> = { system: 'System', light: 'Light', dark: 'Dark' }
+const OPTIONS: { v: ThemePref; name: string; Icon: typeof Sun }[] = [
+  { v: 'system', name: 'System', Icon: SunMoon },
+  { v: 'light', name: 'Light', Icon: Sun },
+  { v: 'dark', name: 'Dark', Icon: Moon },
+]
 
-/** One button that cycles System → Light → Dark. The tooltip says what's on and what's next. */
+/** Theme menu: the button shows the current choice; the menu lists all three. */
 export function ThemeToggle() {
   const theme = useStore((s) => s.settings.theme ?? 'system')
   const updateSettings = useStore((s) => s.updateSettings)
-  const next = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length]
-  const Icon = theme === 'system' ? SunMoon : theme === 'light' ? Sun : Moon
+  const current = OPTIONS.find((o) => o.v === theme) ?? OPTIONS[0]
   return (
-    <IconButton label={`Theme: ${NAME[theme]}. Switch to ${NAME[next]}`} tip={`Theme: ${NAME[theme]}`} onClick={() => updateSettings({ theme: next })}>
-      <Icon size={15} strokeWidth={1.75} />
-    </IconButton>
+    <Menu label={`Theme: ${current.name}`} width="w-40" icon={<current.Icon size={15} strokeWidth={1.75} />}>
+      {(close) => OPTIONS.map(({ v, name, Icon }) => (
+        <MenuRadio key={v} checked={theme === v} onClick={() => { close(); updateSettings({ theme: v }) }}>
+          <Icon size={14} strokeWidth={1.75} aria-hidden />{name}
+        </MenuRadio>
+      ))}
+    </Menu>
   )
 }
