@@ -6,6 +6,7 @@ import { uploadArtwork } from '../artwork'
 import { Cover } from './Cover'
 import { useStore } from '../store'
 import type { Project, ProjectType } from '../types'
+import { parseYear } from '../progress'
 import { ColorPicker } from './ColorPicker'
 
 const TYPES: { value: ProjectType; label: string }[] = [
@@ -20,6 +21,7 @@ export function ProjectSettingsDialog({ project, onClose }: { project: Project; 
   const [title, setTitle] = useState(project.title)
   const [artist, setArtist] = useState(project.artist)
   const [type, setType] = useState<ProjectType>(project.type)
+  const [year, setYear] = useState(project.year ? String(project.year) : '')
   const [accent, setAccent] = useState(project.accent)
   const [artwork, setArtwork] = useState(project.artwork)
   const [uploading, setUploading] = useState(false)
@@ -38,7 +40,7 @@ export function ProjectSettingsDialog({ project, onClose }: { project: Project; 
   const save = (e: React.FormEvent) => {
     e.preventDefault()
     if (!title.trim()) return
-    updateProject(project.id, { title: title.trim(), artist: artist.trim(), type, accent, artwork })
+    updateProject(project.id, { title: title.trim(), artist: artist.trim(), type, accent, artwork, year: parseYear(year) })
     onClose()
   }
 
@@ -60,9 +62,14 @@ export function ProjectSettingsDialog({ project, onClose }: { project: Project; 
         <label className="label flex flex-col gap-1.5">Title
           <input autoFocus className={input} value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
-        <label className="label flex flex-col gap-1.5">Artist
-          <input className={input} value={artist} onChange={(e) => setArtist(e.target.value)} placeholder="Optional" />
-        </label>
+        <div className="grid grid-cols-[1fr_5.5rem] gap-3">
+          <label className="label flex flex-col gap-1.5">Artist
+            <input className={input} value={artist} onChange={(e) => setArtist(e.target.value)} placeholder="Optional" />
+          </label>
+          <label className="label flex flex-col gap-1.5">Year
+            <input className={`${input} tabular-nums`} inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, ''))} placeholder="Optional" />
+          </label>
+        </div>
 
         <div className="flex flex-col gap-1.5">
           <span className="label">Type</span>

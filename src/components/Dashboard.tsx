@@ -3,37 +3,49 @@ import { Image, LayoutGrid, Plus, Rows3, SlidersHorizontal } from 'lucide-react'
 import { Menu, MenuGroup, MenuRadio } from './Menu'
 import { useState } from 'react'
 import { useStore } from '../store'
-import { projectTally, partsComplete, songStates, tally } from '../progress'
+import { lastActive, projectTally, projectYear, partsComplete, songStates, tally } from '../progress'
 import { Meter } from './ProgressBar'
 import { LedMatrix } from './LedMatrix'
 import { NewProjectDialog } from './NewProjectDialog'
 import { navigate } from '../App'
-import type { DashboardSort, Project } from '../types'
+import type { DashboardGroup, DashboardSort, Project } from '../types'
 import { ThemeToggle } from './ThemeToggle'
 import { DataMenu } from './DataMenu'
 import { SyncStatus } from './SyncStatus'
 import { Cover } from './Cover'
 
-const SORTS: { v: DashboardSort; label: string }[] = [
-  { v: 'artist', label: 'By artist' },
-  { v: 'left', label: 'Most left to do' },
-  { v: 'done', label: 'Closest to done' },
-  { v: 'az', label: 'A–Z' },
+const SORTS: { v: DashboardSort; label: string; short: string }[] = [
+  { v: 'recent', label: 'Recently worked on', short: 'Recent' },
+  { v: 'az', label: 'A–Z', short: 'A–Z' },
+  { v: 'year', label: 'Year, newest first', short: 'Year' },
+  { v: 'left', label: 'Most left to do', short: 'Most left' },
+  { v: 'done', label: 'Closest to done', short: 'Nearly done' },
 ]
 
+/** The saved view, with the old single "By artist" sort read as grouped + recent. */
+function useArrangement() {
+  const saved = useStore((s) => s.settings.dashboardSort)
+  const savedGroup = useStore((s) => s.settings.dashboardGroup)
+  const group: DashboardGroup = savedGroup ?? (saved && saved !== 'artist' ? 'none' : 'artist')
+  const sort: DashboardSort = !saved || saved === 'artist' ? 'recent' : saved
+  return { group, sort }
+}
+
 /**
- * The home list in the chosen order. "By artist" keeps creation order inside
- * each artist; the others are one flat list.
+ * The home list in the chosen order: sections per artist (A–Z, "No artist"
+ * last) with the sort applied inside each, or one sorted list.
  */
-function arrange(projects: Project[], sort: DashboardSort, w: number): ArtistGroup[] {
-  if (sort === 'artist') return groupByArtist(projects)
+function arrange(projects: Project[], group: DashboardGroup, sort: DashboardSort, w: number): ArtistGroup[] {
   const pct = new Map(projects.map((p) => [p.id, projectTally(p, w).percent]))
   const byTitle = (a: Project, b: Project) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true })
-  const sorted = [...projects].sort(
+  const cmp: (a: Project, b: Project) => number =
     sort === 'az' ? byTitle
+      : sort === 'recent' ? (a, b) => lastActive(b) - lastActive(a) || byTitle(a, b)
+      : sort === 'year' ? (a, b) => projectYear(b) - projectYear(a) || byTitle(a, b)
       : sort === 'left' ? (a, b) => pct.get(a.id)! - pct.get(b.id)! || byTitle(a, b)
-      : (a, b) => pct.get(b.id)! - pct.get(a.id)! || byTitle(a, b))
-  return [{ key: 'all', name: '', projects: sorted }]
+      : (a, b) => pct.get(b.id)! - pct.get(a.id)! || byTitle(a, b)
+  const groups = group === 'artist' ? groupByArtist(projects) : [{ key: 'all', name: '', projects }]
+  return groups.map((g) => ({ ...g, projects: [...g.projects].sort(cmp) }))
 }
 
 const STATUS_ICON = <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden>{[2, 6.5, 11].flatMap((y) => [2, 6.5, 11].map((x) => <circle key={`${x}${y}`} cx={x + 1.5} cy={y + 1.5} r="1.6" />))}</svg>
@@ -49,9 +61,10 @@ function ViewMenu() {
   const updateSettings = useStore((s) => s.updateSettings)
   const preview = settings.dashboardPreview ?? 'status'
   const layout = settings.dashboardView ?? 'rows'
-  const sort = settings.dashboardSort ?? 'artist'
+  const { group, sort } = useArrangement()
+  const sortShort = SORTS.find((o) => o.v === sort)!.short
   return (
-    <Menu label="View" align="left" width="w-56" icon={<SlidersHorizontal size={14} strokeWidth={1.75} aria-hidden />} text={SORTS.find((o) => o.v === sort)!.label}>
+    <Menu label="View" align="left" width="w-56" icon={<SlidersHorizontal size={14} strokeWidth={1.75} aria-hidden />} text={group === 'artist' ? `Artist, ${sortShort}` : sortShort}>
       {() => <>
         <MenuGroup label="Show">
           <MenuRadio checked={preview === 'status'} onClick={() => updateSettings({ dashboardPreview: 'status' })}>{STATUS_ICON}Status</MenuRadio>
@@ -61,8 +74,12 @@ function ViewMenu() {
           <MenuRadio checked={layout === 'rows'} onClick={() => updateSettings({ dashboardView: 'rows' })}><Rows3 size={14} strokeWidth={1.75} aria-hidden />Rows</MenuRadio>
           <MenuRadio checked={layout === 'tiles'} onClick={() => updateSettings({ dashboardView: 'tiles' })}><LayoutGrid size={14} strokeWidth={1.75} aria-hidden />Tiles</MenuRadio>
         </MenuGroup>
-        <MenuGroup label="Sort">
-          {SORTS.map((o) => <MenuRadio key={o.v} checked={sort === o.v} onClick={() => updateSettings({ dashboardSort: o.v })}>{o.label}</MenuRadio>)}
+        <MenuGroup label="Group">
+          <MenuRadio checked={group === 'artist'} onClick={() => updateSettings({ dashboardGroup: 'artist', dashboardSort: sort })}>By artist</MenuRadio>
+          <MenuRadio checked={group === 'none'} onClick={() => updateSettings({ dashboardGroup: 'none', dashboardSort: sort })}>None</MenuRadio>
+        </MenuGroup>
+        <MenuGroup label={group === 'artist' ? 'Sort within artist' : 'Sort'}>
+          {SORTS.map((o) => <MenuRadio key={o.v} checked={sort === o.v} onClick={() => updateSettings({ dashboardGroup: group, dashboardSort: o.v })}>{o.label}</MenuRadio>)}
         </MenuGroup>
       </>}
     </Menu>
@@ -74,7 +91,7 @@ const TYPE_LABEL = { single: 'Single', ep: 'EP', album: 'Album' }
 interface ArtistGroup { key: string; name: string; projects: Project[] }
 
 /**
- * Projects by artist, in the order each artist first appears. Names match
+ * Projects by artist. Names match
  * ignoring case and spacing; the group shows the most-used spelling.
  */
 function groupByArtist(projects: Project[]): ArtistGroup[] {
@@ -90,8 +107,9 @@ function groupByArtist(projects: Project[]): ArtistGroup[] {
   const out = [...groups.values()].map(({ spellings, ...g }) => ({
     ...g, name: [...spellings].sort((a, b) => b[1] - a[1])[0][0] || 'No artist',
   }))
-  // projects with no artist go last
-  return [...out.filter((g) => g.key), ...out.filter((g) => !g.key)]
+  // artists A–Z, so each one stays put whatever the sort; projects with no artist go last
+  const named = out.filter((g) => g.key).sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }))
+  return [...named, ...out.filter((g) => !g.key)]
 }
 
 function ArtistHeader({ g }: { g: ArtistGroup }) {
@@ -122,6 +140,7 @@ function ProjectTile({ p, grouped }: { p: Project; grouped: boolean }) {
       <div className="min-w-0 flex flex-col gap-1.5">
         <div className="flex items-center gap-2 min-w-0">
           <span className="label">{TYPE_LABEL[p.type]}</span>
+          {p.year && <><span aria-hidden className="label !text-[var(--faint)]">·</span><span className="label tabular-nums">{p.year}</span></>}
           <span aria-hidden className="label !text-[var(--faint)]">·</span><span className="label">{p.songs.length} {p.songs.length === 1 ? 'song' : 'songs'}</span>
         </div>
         <div data-tip-overflow className="text-[19px] font-semibold tracking-tight leading-snug truncate">{p.title}</div>
@@ -164,6 +183,7 @@ function ProjectRow({ p, grouped }: { p: Project; grouped: boolean }) {
         <div className="flex items-center gap-2">
           <span className="label">{TYPE_LABEL[p.type]}</span>
           {p.artist && !grouped && <><span aria-hidden className="label !text-[var(--faint)]">·</span><span className="label">{p.artist}</span></>}
+          {p.year && <><span aria-hidden className="label !text-[var(--faint)]">·</span><span className="label tabular-nums">{p.year}</span></>}
           <span aria-hidden className="label !text-[var(--faint)]">·</span><span className="label">{p.songs.length} {p.songs.length === 1 ? 'song' : 'songs'}</span>
         </div>
         <div data-tip-overflow className="text-[22px] font-semibold tracking-tight truncate">{p.title}</div>
@@ -190,8 +210,8 @@ export function Dashboard() {
   const [creating, setCreating] = useState(false)
   const all = projects.flatMap((p) => p.songs.flatMap((s) => songStates(p, s)))
   const t = tally(all, w)
-  const sort = useStore((s) => s.settings.dashboardSort ?? 'artist')
-  const groups = arrange(projects, sort, w)
+  const { group, sort } = useArrangement()
+  const groups = arrange(projects, group, sort, w)
   // sections only once there's more than one artist
   const grouped = groups.length > 1
   return (

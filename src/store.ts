@@ -18,13 +18,14 @@ interface NewProjectInput {
   templateId: string
   songTitles: string[]
   accent: string
+  year?: number
 }
 
 interface State {
   projects: Project[]
   settings: Settings
   createProject: (input: NewProjectInput) => string
-  updateProject: (id: string, patch: Partial<Pick<Project, 'title' | 'artist' | 'type' | 'accent' | 'artwork'>>) => void
+  updateProject: (id: string, patch: Partial<Pick<Project, 'title' | 'artist' | 'type' | 'accent' | 'artwork' | 'year'>>) => void
   deleteProject: (id: string) => void
   /** Put a project back as it was (Undo), at its old place in the list. */
   restoreProject: (project: Project, index: number) => void
@@ -85,11 +86,11 @@ export const useStore = create<State>()(
       projects: seedProjects(),
       settings: { inProgressWeight: 0.5, boardStyle: 'clean', theme: 'system' },
 
-      createProject: ({ title, artist, type, templateId, songTitles, accent }) => {
+      createProject: ({ title, artist, type, templateId, songTitles, accent, year }) => {
         const tpl = TEMPLATES.find((t) => t.id === templateId) ?? TEMPLATES[0]
         const id = nanoid(10)
         const project: Project = {
-          id, title, artist, type, accent, createdAt: Date.now(),
+          id, title, artist, type, accent, year, createdAt: Date.now(),
           columns: tpl.columns.map((c) => ({ id: nanoid(8), ...c })),
           songs: songTitles.map((t) => ({ id: nanoid(8), title: t, locked: false, notes: '' })),
           cells: {}, events: [],
