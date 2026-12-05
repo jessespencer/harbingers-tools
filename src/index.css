@@ -197,11 +197,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 /* ---------- segment meter ---------- */
 .seg { flex: 1; border-radius: 1.5px; background: var(--led-off); }
 .seg-done { background: var(--led-green); box-shadow: 0 0 4px color-mix(in srgb, var(--led-green) 30%, transparent); }
-.meter-done {
-  display: block; width: 100%; border-radius: 2px;
-  background: var(--led-green);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--led-green) 35%, transparent);
-}
 .seg-progress { background: var(--led-amber); box-shadow: 0 0 4px color-mix(in srgb, var(--led-amber) 25%, transparent); }
 
 /* ---------- panels ---------- */
