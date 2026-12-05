@@ -105,15 +105,27 @@ export function Board({ project }: { project: Project }) {
     }
     return out
   }
+  /** Drop cells on locked songs; if that leaves nothing, say why (and offer to unlock). */
+  const unlockedOnly = (t: { songId: string; columnId: string }[]) => {
+    const open = t.filter((x) => !project.songs.find((s) => s.id === x.songId)?.locked)
+    if (t.length && !open.length) {
+      const ids = [...new Set(t.map((x) => x.songId))]
+      const names = ids.map((id) => project.songs.find((s) => s.id === id)?.title).filter(Boolean)
+      toast(`${names.length === 1 ? `“${names[0]}” is` : `${names.length} songs are`} locked`, {
+        action: { label: 'Unlock', run: () => ids.forEach((id) => updateSong(project.id, id, { locked: false })) },
+      })
+    }
+    return open
+  }
   const applyToSelection = (state: CellState) => {
-    const t = targets()
+    const t = unlockedOnly(targets())
     if (!t.length) return
     if (state === 'na' && t.every((x) => stateOf(project, x.songId, x.columnId) === 'na')) state = 'next'
     setCells(project.id, t, state)
   }
 
   const menuSet = (state: CellState) => {
-    const t = targets()
+    const t = unlockedOnly(targets())
     if (t.length) setCells(project.id, t, state)
     setCellMenu(null)
   }
@@ -167,7 +179,7 @@ export function Board({ project }: { project: Project }) {
       if (KEY_STATE[e.key]) { e.preventDefault(); applyToSelection(KEY_STATE[e.key]); return }
       switch (e.key) {
         case '0': e.preventDefault(); applyToSelection('na'); break
-        case ' ': if (song && col) { e.preventDefault(); cycleCell(project.id, song.id, col.id) } break
+        case ' ': if (song && col) { e.preventDefault(); if (unlockedOnly([{ songId: song.id, columnId: col.id }]).length) cycleCell(project.id, song.id, col.id) } break
         case 'n': if (song && col) { e.preventDefault(); setNoteFor({ songId: song.id, columnId: col.id }) } break
         case 'L': if (song) updateSong(project.id, song.id, { locked: !song.locked }); break
         case 'Enter': if (song) { e.preventDefault(); setDrawerSong(song.id) } break
@@ -201,7 +213,7 @@ export function Board({ project }: { project: Project }) {
     lastClick.current = { r, c }
     if (e.altKey) {
       const s = songs[r], col = cols[c]
-      setCells(project.id, [{ songId: s.id, columnId: col.id }], stateOf(project, s.id, col.id) === 'na' ? 'next' : 'na')
+      if (unlockedOnly([{ songId: s.id, columnId: col.id }]).length) setCells(project.id, [{ songId: s.id, columnId: col.id }], stateOf(project, s.id, col.id) === 'na' ? 'next' : 'na')
       setCursor({ r, c }); setAnchor(null); return
     }
     dragging.current = { start: { r, c }, x: e.clientX, y: e.clientY, moved: false }
@@ -223,7 +235,7 @@ export function Board({ project }: { project: Project }) {
   const onCellUp = (e: React.MouseEvent) => {
     if (e.button !== 0) return
     const d = dragging.current
-    if (d && !d.moved) cycleCell(project.id, songs[d.start.r].id, cols[d.start.c].id)
+    if (d && !d.moved && unlockedOnly([{ songId: songs[d.start.r].id, columnId: cols[d.start.c].id }]).length) cycleCell(project.id, songs[d.start.r].id, cols[d.start.c].id)
     dragging.current = null
   }
 
@@ -583,7 +595,7 @@ export function Board({ project }: { project: Project }) {
                   const waiting = phaseIndex(c.kind) > stage && (cell?.state ?? 'next') === 'next'
                   return (
                     <div key={c.id} style={{ gridColumn: gc(ci) }}
-                      className={`cursor-pointer ${whiteboard ? 'border-l wb-line' : hotCol ? 'bg-[var(--hover)]' : ''} ${dragColId === c.id ? 'opacity-40' : waiting ? '[&>*]:opacity-35' : ''}`}
+                      className={`${s.locked ? 'cursor-not-allowed' : 'cursor-pointer'} ${whiteboard ? 'border-l wb-line' : hotCol ? 'bg-[var(--hover)]' : ''} ${dragColId === c.id ? 'opacity-40' : waiting ? '[&>*]:opacity-35' : ''}`}
                       onMouseDown={(e) => onCellDown(e, r, ci)} onMouseEnter={(e) => onCellEnter(e, r, ci)} onMouseUp={onCellUp}
                       onContextMenu={(e) => {
                         e.preventDefault()
