@@ -16,22 +16,22 @@ export const TEMPLATES: Template[] = [
     id: 'full',
     name: 'Full production',
     columns: [
-      p('Drums'), p('Bass'), p('Piano'), p('Acoustic'), p('Electric'), p('Keys'),
-      p('Orchestra'), p('Aux Perc'), p('Effects'), p('Lead Vox'), p('BG Vox'), e('Vox Edit'), ...finish,
+      p('Drums'), p('Percussion'), p('Bass'), p('Acoustic'), p('Electric'), p('Piano'),
+      p('Synth'), p('Orchestra'), p('VOX'), p('BGVs'), e('Vox Edit'), ...finish,
     ],
   },
   {
     id: 'band',
     name: 'Rock band',
     columns: [
-      p('Drums'), p('Bass'), p('Rhythm Gtr'), p('Lead Gtr'), p('Keys'), p('Aux Perc'),
-      p('Lead Vox'), p('BG Vox'), e('Edits'), ...finish,
+      p('Drums'), p('Percussion'), p('Bass'), p('Rhythm Gtr'), p('Lead Gtr'), p('Synth'),
+      p('VOX'), p('BGVs'), e('Edits'), ...finish,
     ],
   },
   {
     id: 'songwriter',
     name: 'Singer-songwriter',
-    columns: [p('Acoustic'), p('Piano'), p('Lead Vox'), p('BG Vox'), p('Strings'), p('Aux Perc'), e('Vox Edit'), ...finish],
+    columns: [p('Percussion'), p('Acoustic'), p('Piano'), p('Strings'), p('VOX'), p('BGVs'), e('Vox Edit'), ...finish],
   },
   {
     id: 'blank',
