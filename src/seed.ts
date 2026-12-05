@@ -4,7 +4,7 @@ import { cellKey, type CellState, type ColumnKind, type Project, type ProjectTyp
 // Made-up demo projects, shown on a brand-new device until it syncs.
 // D = done, P = in progress, N = next up, X = n/a
 const SHEET_COLUMNS: [string, ColumnKind][] = [
-  ['Drums', 'part'], ['Bass', 'part'], ['Piano', 'part'], ['Acoustic Gtr', 'part'], ['Electric Gtr', 'part'],
+  ['Drums', 'part'], ['Bass', 'part'], ['Piano', 'part'], ['Acoustic', 'part'], ['Electric', 'part'],
   ['Keys', 'part'], ['Orchestra', 'part'], ['Aux Perc', 'part'], ['Effects', 'part'], ['Vocals', 'part'],
   ['Mix Ready', 'stage'],
 ]
