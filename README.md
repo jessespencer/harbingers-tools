@@ -20,7 +20,20 @@ npm run build            # builds every tool
 npm test
 ```
 
-Each tool's own README covers running and self-hosting it.
+Each tool's own README covers it in more detail.
+
+## Run it on your own server
+
+One small Node server runs every tool on one port: Punch List at `/` (with its sync API), Patchbay at `/patchbay/`. The wordmark in each tool's header switches between them.
+
+```bash
+npm install
+npm run deploy    # build every tool + start (or restart) the "harbingers-tools" pm2 process
+```
+
+Then open `http://<server>:4050`. Setting up a Raspberry Pi, backups and updating from your dev machine: [Punch List's install guide](apps/punch-list/docs/INSTALL.md).
+
+> **No login, by design.** Keep it on your own machine, home network or tailnet, never on the open internet.
 
 ## License
 

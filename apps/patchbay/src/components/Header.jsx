@@ -1,7 +1,7 @@
 import { Cable, Download, Ellipsis, LayoutTemplate, Plus, RotateCcw, Upload } from 'lucide-react';
 import { Menu, MenuDivider, MenuItem } from './Menu';
 import { ThemeMenu } from './ThemeMenu';
-import { Wordmark } from './Wordmark';
+import { ToolSwitcher } from '@harbingers/ui';
 import { Meter } from './Meter';
 
 /** Front / rear: a two-way segmented control, styled like Punch List's. */
@@ -52,7 +52,7 @@ export function Header({ stats, isRearView, setIsRearView, onExport, onImportCli
     <header className="px-4 md:px-8 pt-4 md:pt-5 pb-4 md:pb-5 border-b border-[var(--line)] bg-[var(--inset)]">
       {/* app bar */}
       <div className="flex items-center justify-between gap-3 h-9">
-        <Wordmark className="h-[30px] sm:h-[34px] text-[var(--muted)]" />
+        <ToolSwitcher current="patchbay" />
         <div className="flex items-center gap-2">
           <ViewToggle isRearView={isRearView} setIsRearView={setIsRearView} />
           <ThemeMenu />

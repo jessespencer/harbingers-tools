@@ -9,8 +9,12 @@
   "scripts": {
     "dev:patchbay": "npm run dev -w patchbay",
     "dev:punch-list": "npm run dev -w punch-list",
+    "dev:server": "npm run dev:server -w punch-list",
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present && npm run test:server --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present && npm run test:server --workspaces --if-present",
+    "start": "npm start -w punch-list",
+    "deploy": "npm run build && (pm2 restart harbingers-tools || pm2 start npm --name harbingers-tools -- start)",
+    "backup": "npm run backup -w punch-list"
   }
 }

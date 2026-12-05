@@ -1,0 +1,46 @@
+/* The tool switcher. Plain CSS (not Tailwind classes) so each app picks it up
+   without scanning this package; colours come from the apps' theme tokens. */
+
+/* its own layer, above headers that animate in (a transform makes them a layer too) */
+.hb-switcher { position: relative; z-index: 40; display: inline-flex; }
+
+.hb-switcher-trigger {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; margin-left: -8px; padding: 0 8px; border-radius: 6px;
+  border: 1px solid transparent; background: transparent;
+  color: var(--muted); cursor: pointer;
+  transition: color 120ms, background-color 120ms, border-color 120ms;
+}
+.hb-switcher-trigger:hover, .hb-switcher-trigger[aria-expanded="true"] {
+  color: var(--text); background: var(--hover-2); border-color: var(--line);
+}
+
+.hb-switcher-mark {
+  display: inline-block; flex-shrink: 0; height: 30px; aspect-ratio: 104 / 32; background: currentColor;
+}
+@media (min-width: 640px) { .hb-switcher-mark { height: 34px; } }
+.hb-switcher-chevron { flex-shrink: 0; }
+
+.hb-switcher-panel {
+  position: absolute; left: -8px; top: calc(100% + 6px); z-index: 50;
+  width: 264px; padding: 6px; border-radius: 8px;
+  background: var(--panel-2); border: 1px solid var(--line-2); box-shadow: var(--shadow-pop);
+  animation: hb-switcher-in 140ms ease-out;
+}
+@keyframes hb-switcher-in { from { transform: translateY(-4px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.hb-switcher-heading {
+  padding: 6px 10px 4px;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+}
+
+.hb-switcher-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 10px; border-radius: 6px;
+  color: var(--text); text-decoration: none; outline-offset: -2px;
+}
+.hb-switcher-item:hover { background: var(--hover-2); }
+.hb-switcher-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.hb-switcher-name { font-size: 13.5px; font-weight: 500; }
+.hb-switcher-blurb { font-size: 12px; color: var(--muted); }
+.hb-switcher-check { margin-left: auto; flex-shrink: 0; color: var(--gold); }
