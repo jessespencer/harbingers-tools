@@ -5,8 +5,9 @@
 ## What's inside
 
 - **The board** — click a cell to step it through next up → in progress → done; drag to select a range; right-click for N/A or a note; drag a song or column name to reorder it. Keyboard-first: arrows, `1 2 3 0`, `/` to filter "everything still needing BGVs". Deleting a song, column or project asks first, and Undo brings it back.
-- **Honest progress** — N/A cells leave the math entirely, so a song can reach 100%; in-progress counts for partial credit. Song and project numbers always agree.
-- **Ready-to-mix moment** — a row lights up when its last part is done.
+- **Phases** — every song goes Tracking → Edit → Mix → Master. A phase waits, dimmed, until the one before it is done; the board shows how far each phase has got, and each record's card says which phase it's in.
+- **Honest progress** — phases are weighted (tracking 60, edit 10, mix 20, master 10), so a tracked-but-unmixed record reads 60%, not 90%. N/A cells leave the math entirely; in-progress counts for partial credit.
+- **Moments** — a row lights up when a song is ready to mix, ready to master, or done. When every song is mastered the record gets a Done banner, with a Listen button once you add its Spotify or Bandcamp link.
 - **Console or whiteboard** — LED hardware look, or hand-drawn ✕ / ○ marks; light, dark, or follow your system.
 - **Dashboard** — every record at a glance, as rows or tiles; grouped by artist or as one list, sorted by what you last worked on, A–Z, year, what’s left or what’s nearly done. Each project can carry a release year.
 - **Syncs between your devices** — laptop and iPad at the console share one board through a small server you run; it keeps working offline and never silently overwrites.
@@ -31,6 +32,7 @@ Then open `http://localhost:4050`. Running it on a Raspberry Pi, keeping it alwa
 ```bash
 npm run dev:server   # sync server on :4050 with a local DB in data/
 npm run dev          # the app on :5173, /api forwarded to the server
+npm test             # app tests (progress math, data migration)
 npm run test:server  # server tests
 ```
 

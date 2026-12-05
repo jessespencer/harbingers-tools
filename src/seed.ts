@@ -1,4 +1,5 @@
 import { nanoid } from 'nanoid'
+import { SCHEMA } from './migrate'
 import { cellKey, type CellState, type ColumnKind, type Project, type ProjectType } from './types'
 
 // Made-up demo projects, shown on a brand-new device until it syncs.
@@ -6,7 +7,7 @@ import { cellKey, type CellState, type ColumnKind, type Project, type ProjectTyp
 const SHEET_COLUMNS: [string, ColumnKind][] = [
   ['Drums', 'part'], ['Bass', 'part'], ['Piano', 'part'], ['Acoustic', 'part'], ['Electric', 'part'],
   ['Keys', 'part'], ['Orchestra', 'part'], ['Aux Perc', 'part'], ['Effects', 'part'], ['Vocals', 'part'],
-  ['Mix Ready', 'stage'],
+  ['Mix', 'mix'], ['Master', 'master'],
 ]
 
 const CODE: Record<string, CellState> = { D: 'done', P: 'progress', N: 'next', X: 'na' }
@@ -15,25 +16,25 @@ const SHEET: { title: string; artist: string; type: ProjectType; accent: string;
   {
     title: 'Paper Lanterns', artist: 'The Night Ferries', type: 'album', accent: '#38bdf8',
     songs: [
-      ['Harbour Lights', 'DDDXDDXDDPN'],
-      ['Low Tide', 'DDPXNDXPXNN'],
-      ['Satellite Town', 'DDDDNDDDDDD'],
-      ['Weathervane', 'PNPXNNXNXNN'],
-      ['Long Way Round', 'NNNNNNNNNNN'],
-      ['Paper Lanterns', 'DNDDNDDNXNN'],
+      ['Harbour Lights', 'DDDXDDXDDPNN'],
+      ['Low Tide', 'DDPXNDXPXNNN'],
+      ['Satellite Town', 'DDDDDDDDDDDP'],
+      ['Weathervane', 'PNPXNNXNXNNN'],
+      ['Long Way Round', 'NNNNNNNNNNNN'],
+      ['Paper Lanterns', 'DNDDNDDNXNNN'],
     ],
   },
   {
     title: 'Northern Static', artist: 'The Night Ferries', type: 'ep', accent: '#22c55e',
     songs: [
-      ['Radio Silence', 'DDDDNDDDDPN'],
-      ['Copper Wire', 'NDDNNDDNDPN'],
-      ['Cold Front', 'DNDDXDDDDPN'],
+      ['Radio Silence', 'DDDDXDDDDDDD'],
+      ['Copper Wire', 'NDDNNDDNDPNN'],
+      ['Cold Front', 'DNDDXDDDDPNN'],
     ],
   },
   {
     title: 'Slow Burn', artist: 'Mara Wilde', type: 'single', accent: '#f59e0b',
-    songs: [['Slow Burn', 'PDDNNXPPPXN']],
+    songs: [['Slow Burn', 'PDDNNXPPPXNN']],
   },
 ]
 
@@ -49,7 +50,7 @@ export function seedProjects(): Project[] {
       })
     })
     return {
-      id: nanoid(10), title: p.title, artist: p.artist, type: p.type, accent: p.accent,
+      id: nanoid(10), title: p.title, artist: p.artist, type: p.type, accent: p.accent, schema: SCHEMA,
       createdAt: Date.now() - (SHEET.length - i) * 1000, columns, songs, cells, events: [],
     }
   })

@@ -3,6 +3,8 @@ import { persist } from 'zustand/middleware'
 import { nanoid } from 'nanoid'
 import { seedProjects } from './seed'
 import { TEMPLATES } from './templates'
+import { migrateProjects, SCHEMA } from './migrate'
+import { phaseIndex } from './progress'
 import type { AppData } from './data'
 import { cellKey, STATE_ORDER, type CellState, type ColumnKind, type Project, type ProjectType, type Settings } from './types'
 
@@ -10,6 +12,10 @@ const MAX_EVENTS = 5000
 
 /** Whether this browser had saved data before this page load (false on a brand-new device). */
 export const hadSavedData = typeof localStorage !== 'undefined' && localStorage.getItem('punch-list') !== null
+
+/** Set when this load migrated saved data: sync writes the new shape back once. */
+let migratedOnLoad = false
+export const takeMigratedOnLoad = () => { const m = migratedOnLoad; migratedOnLoad = false; return m }
 
 interface NewProjectInput {
   title: string
@@ -25,7 +31,7 @@ interface State {
   projects: Project[]
   settings: Settings
   createProject: (input: NewProjectInput) => string
-  updateProject: (id: string, patch: Partial<Pick<Project, 'title' | 'artist' | 'type' | 'accent' | 'artwork' | 'year'>>) => void
+  updateProject: (id: string, patch: Partial<Pick<Project, 'title' | 'artist' | 'type' | 'accent' | 'artwork' | 'year' | 'releaseUrl'>>) => void
   deleteProject: (id: string) => void
   /** Put a project back as it was (Undo), at its old place in the list. */
   restoreProject: (project: Project, index: number) => void
@@ -90,7 +96,7 @@ export const useStore = create<State>()(
         const tpl = TEMPLATES.find((t) => t.id === templateId) ?? TEMPLATES[0]
         const id = nanoid(10)
         const project: Project = {
-          id, title, artist, type, accent, year, createdAt: Date.now(),
+          id, title, artist, type, accent, year, schema: SCHEMA, createdAt: Date.now(),
           columns: tpl.columns.map((c) => ({ id: nanoid(8), ...c })),
           songs: songTitles.map((t) => ({ id: nanoid(8), title: t, locked: false, notes: '' })),
           cells: {}, events: [],
@@ -167,11 +173,11 @@ export const useStore = create<State>()(
         set((s) => ({
           projects: mapProject(s.projects, projectId, (p) => {
             const col = { id: nanoid(8), name, kind }
-            // parts go before the first stage; stages go at the end
-            const firstStage = p.columns.findIndex((c) => c.kind === 'stage')
+            // at the end of its own phase, so phases stay in order
+            let after = -1
+            p.columns.forEach((c, i) => { if (phaseIndex(c.kind) <= phaseIndex(kind)) after = i })
             const columns = p.columns.slice()
-            if (kind === 'part' && firstStage !== -1) columns.splice(firstStage, 0, col)
-            else columns.push(col)
+            columns.splice(after + 1, 0, col)
             return { ...p, columns }
           }),
         })),
@@ -187,9 +193,12 @@ export const useStore = create<State>()(
         })),
       moveColumn: (projectId, columnId, delta) =>
         set((s) => ({
-          projects: mapProject(s.projects, projectId, (p) => ({
-            ...p, columns: move(p.columns, p.columns.findIndex((c) => c.id === columnId), delta),
-          })),
+          projects: mapProject(s.projects, projectId, (p) => {
+            // only within its own phase
+            const i = p.columns.findIndex((c) => c.id === columnId)
+            if (p.columns[i + delta]?.kind !== p.columns[i]?.kind) return p
+            return { ...p, columns: move(p.columns, i, delta) }
+          }),
         })),
 
       placeColumn: (projectId, columnId, targetId, after) =>
@@ -207,8 +216,18 @@ export const useStore = create<State>()(
         })),
 
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
-      replaceData: (data) => set((s) => ({ projects: data.projects, settings: { ...s.settings, inProgressWeight: data.inProgressWeight } })),
+      replaceData: (data) => set((s) => ({ projects: migrateProjects(data.projects).projects, settings: { ...s.settings, inProgressWeight: data.inProgressWeight } })),
     }),
-    { name: 'punch-list', version: 1 },
+    {
+      name: 'punch-list', version: 2,
+      // saved data from before phases: migrate it the same way synced data is
+      migrate: (state) => {
+        const s = state as { projects?: Project[] }
+        if (!s.projects) return s as never
+        const m = migrateProjects(s.projects)
+        if (m.changed) migratedOnLoad = true
+        return { ...s, projects: m.projects } as never
+      },
+    },
   ),
 )

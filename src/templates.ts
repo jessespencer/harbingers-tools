@@ -7,7 +7,9 @@ export interface Template {
 }
 
 const p = (name: string) => ({ name, kind: 'part' as const })
-const s = (name: string) => ({ name, kind: 'stage' as const })
+const e = (name: string) => ({ name, kind: 'edit' as const })
+/** every template ends the same way: mix, then master */
+const finish = [{ name: 'Mix', kind: 'mix' as const }, { name: 'Master', kind: 'master' as const }]
 
 export const TEMPLATES: Template[] = [
   {
@@ -15,7 +17,7 @@ export const TEMPLATES: Template[] = [
     name: 'Full production',
     columns: [
       p('Drums'), p('Bass'), p('Piano'), p('Acoustic'), p('Electric'), p('Keys'),
-      p('Orchestra'), p('Aux Perc'), p('Effects'), p('Lead Vox'), p('BG Vox'), s('Vox Edit'), s('Mix Ready'),
+      p('Orchestra'), p('Aux Perc'), p('Effects'), p('Lead Vox'), p('BG Vox'), e('Vox Edit'), ...finish,
     ],
   },
   {
@@ -23,17 +25,17 @@ export const TEMPLATES: Template[] = [
     name: 'Rock band',
     columns: [
       p('Drums'), p('Bass'), p('Rhythm Gtr'), p('Lead Gtr'), p('Keys'), p('Aux Perc'),
-      p('Lead Vox'), p('BG Vox'), s('Edits'), s('Mix Ready'),
+      p('Lead Vox'), p('BG Vox'), e('Edits'), ...finish,
     ],
   },
   {
     id: 'songwriter',
     name: 'Singer-songwriter',
-    columns: [p('Acoustic'), p('Piano'), p('Lead Vox'), p('BG Vox'), p('Strings'), p('Aux Perc'), s('Vox Edit'), s('Mix Ready')],
+    columns: [p('Acoustic'), p('Piano'), p('Lead Vox'), p('BG Vox'), p('Strings'), p('Aux Perc'), e('Vox Edit'), ...finish],
   },
   {
     id: 'blank',
     name: 'Blank',
-    columns: [s('Mix Ready')],
+    columns: [...finish],
   },
 ]

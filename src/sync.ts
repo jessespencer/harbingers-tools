@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 import { nanoid } from 'nanoid'
-import { useStore, selectData, hadSavedData } from './store'
+import { useStore, selectData, hadSavedData, takeMigratedOnLoad } from './store'
 import type { AppData } from './data'
+import { migrateProjects } from './migrate'
 
 /**
  * Sync with the self-hosted server (server/index.mjs).
@@ -77,12 +78,21 @@ let pushTimer: ReturnType<typeof setTimeout> | undefined
 
 const sameData = (a: AppData, b: AppData) => JSON.stringify(a) === JSON.stringify(b)
 
-function applyRemote(data: AppData, version: number, updatedAt: string | null) {
+/** The server's copy as this version of the app reads it (older saves get migrated). */
+function current(data: AppData): { data: AppData; migrated: boolean } {
+  const m = migrateProjects(data.projects)
+  return { data: m.changed ? { ...data, projects: m.projects } : data, migrated: m.changed }
+}
+
+function applyRemote(raw: AppData, version: number, updatedAt: string | null) {
+  const { data, migrated } = current(raw)
   applyingRemote = true
   useStore.getState().replaceData(data)
   applyingRemote = false
-  saveMeta({ version, dirty: false, lastSyncedAt: updatedAt ?? new Date().toISOString() })
+  // an older save was migrated on the way in: write the new shape back
+  saveMeta({ version, dirty: migrated, lastSyncedAt: updatedAt ?? new Date().toISOString() })
   useSync.setState({ status: 'synced', conflict: null })
+  if (migrated) schedulePush()
 }
 
 function schedulePush(delay = 700) {
@@ -105,7 +115,7 @@ async function push() {
     })
     if (r.status === 409) {
       const s: ServerState = await r.json()
-      if (s.data && sameData(s.data, data)) {
+      if (s.data && sameData(current(s.data).data, data)) {
         saveMeta({ version: s.version, dirty: changeCount !== startedAt, lastSyncedAt: s.updatedAt })
         useSync.setState({ status: 'synced' })
       } else if (s.data) {
@@ -135,6 +145,8 @@ export async function pull() {
   if (s.version === 0) { saveMeta({ dirty: true }); schedulePush(0); return }
 
   if (s.unchanged || s.version === meta.version) {
+    // saved data was migrated on load and the server is where we left it: write it back
+    if (takeMigratedOnLoad()) saveMeta({ dirty: true })
     if (meta.dirty) schedulePush(0)
     else useSync.setState({ status: 'synced' })
     return
@@ -146,9 +158,11 @@ export async function pull() {
   // A device that has never synced but already had saved data may hold the
   // only copy of real work; a brand-new device just has the sample projects.
   const unsyncedWork = meta.version === 0 && hadSavedData
-  if (sameData(s.data, local)) {
-    saveMeta({ version: s.version, dirty: false, lastSyncedAt: s.updatedAt })
+  const server = current(s.data)
+  if (sameData(server.data, local)) {
+    saveMeta({ version: s.version, dirty: server.migrated, lastSyncedAt: s.updatedAt })
     useSync.setState({ status: 'synced' })
+    if (server.migrated) schedulePush()
   } else if (meta.dirty || unsyncedWork) {
     // both sides have something the other doesn't: let the user pick
     useSync.setState({ status: 'conflict', conflict: { serverVersion: s.version, serverUpdatedAt: s.updatedAt, serverData: s.data } })

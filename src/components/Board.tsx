@@ -4,11 +4,11 @@ import { useFocusTrap } from '../useFocusTrap'
 import { Select } from './Select'
 import { Menu, MenuDivider, MenuItem, useMenuKeys } from './Menu'
 import { IconButton } from './IconButton'
-import { Check, ChevronLeft, ChevronRight, Ellipsis, Pencil, Lock, Plus, Presentation, SlidersVertical, X } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Ellipsis, Pencil, Lock, Plus, Presentation, SlidersVertical, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
-import { partsComplete, pct, projectTally, songTally, stateOf } from '../progress'
-import { cellKey, type CellState, type Column, type Project } from '../types'
+import { PHASES, phaseIndex, phaseSummary, pct, projectDone, projectStatus, projectTally, readyToMix, songDone, songStage, songTally, stateOf } from '../progress'
+import { cellKey, type CellState, type Column, type ColumnKind, type Project } from '../types'
 import { CellView, Led } from './CellView'
 import { Meter } from './ProgressBar'
 import { SongDrawer } from './SongDrawer'
@@ -33,11 +33,11 @@ export function Board({ project }: { project: Project }) {
   const [anchor, setAnchor] = useState<Pos | null>(null)
   const [noteFor, setNoteFor] = useState<{ songId: string; columnId: string } | null>(null)
   // right-click menu on a cell: set state (incl. N/A) or add a note
-  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState<boolean | 'release'>(false)
   const [cellMenu, setCellMenu] = useState<{ x: number; y: number; songId: string; columnId: string } | null>(null)
   const [drawerSong, setDrawerSong] = useState<string | null>(null)
   const [renaming, setRenaming] = useState<string | null>(null)
-  const [adding, setAdding] = useState<'song' | 'part' | 'stage' | null>(null)
+  const [adding, setAdding] = useState<'song' | ColumnKind | null>(null)
   const [showHelp, setShowHelp] = useState(false)
   const [glow, setGlow] = useState<Set<string>>(new Set())
   // keyboard mode shows the cursor box; in mouse mode the highlight just follows the pointer
@@ -58,21 +58,40 @@ export function Board({ project }: { project: Project }) {
     setCursor((p) => ({ r: Math.min(p.r, Math.max(songs.length - 1, 0)), c: Math.min(p.c, Math.max(cols.length - 1, 0)) }))
   }, [songs.length, cols.length])
 
-  // "ready to mix" moment: detect songs whose parts just became complete
-  const prevReady = useRef<Map<string, boolean> | null>(null)
+  // moments: a song becomes ready to mix, ready to master, or done; the whole record is done
+  const done = projectDone(project)
+  const [celebrate, setCelebrate] = useState(false)
+  const prevStages = useRef<{ stages: Map<string, number>; done: boolean } | null>(null)
   useEffect(() => {
-    const now = new Map(project.songs.map((s) => [s.id, partsComplete(project, s)]))
-    const prev = prevReady.current
+    const N = PHASES.length
+    // songs with nothing to do sit at -1, so they never "finish"
+    const stageOf = (sid: string) => {
+      const s = project.songs.find((x) => x.id === sid)!
+      if (songDone(project, s)) return N
+      const st = songStage(project, s)
+      return st < N ? st : -1
+    }
+    const stages = new Map(project.songs.map((s) => [s.id, stageOf(s.id)]))
+    const prev = prevStages.current
     if (prev) {
-      const fresh = project.songs.filter((s) => now.get(s.id) && prev.get(s.id) === false)
-      if (fresh.length) {
-        toast(`${fresh.map((s) => s.title).join(', ')} ${fresh.length > 1 ? 'are' : 'is'} ready to mix`, { good: true })
-        setGlow(new Set(fresh.map((s) => s.id)))
-        setTimeout(() => setGlow(new Set()), 1700)
+      const lit = (ids: string[]) => { setGlow(new Set(ids)); setTimeout(() => setGlow(new Set()), 1700) }
+      if (done && !prev.done) {
+        toast(`“${project.title}” is done: every song is mastered`, { good: true })
+        lit(project.songs.map((s) => s.id))
+        setCelebrate(true); setTimeout(() => setCelebrate(false), 2400)
+      } else {
+        const moved = project.songs.filter((s) => prev.stages.has(s.id) && stages.get(s.id)! > prev.stages.get(s.id)!)
+        const say = (at: number, what: string) => {
+          const these = moved.filter((s) => stages.get(s.id) === at)
+          if (these.length) toast(`${these.map((s) => s.title).join(', ')} ${these.length > 1 ? 'are' : 'is'} ${what}`, { good: true })
+          return these
+        }
+        const shown = [...say(phaseIndex('mix'), 'ready to mix'), ...say(phaseIndex('master'), 'ready to master'), ...say(N, 'done')]
+        if (shown.length) lit(shown.map((s) => s.id))
       }
     }
-    prevReady.current = now
-  }, [project])
+    prevStages.current = { stages, done }
+  }, [project, done])
 
   const range = useMemo(() => {
     const a = anchor ?? cursor
@@ -253,7 +272,7 @@ export function Board({ project }: { project: Project }) {
     window.addEventListener('pointerup', up)
     return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
   }, [project.id, placeSong])
-  // drag a column by its name to reorder, within its own section (Tracking or Stages)
+  // drag a column by its name to reorder, within its own phase
   const tableRef = useRef<HTMLDivElement>(null)
   const [dragColId, setDragColId] = useState<string | null>(null)
   const [colDrop, setColDrop] = useState<{ id: string; after: boolean; x: number } | null>(null)
@@ -306,13 +325,14 @@ export function Board({ project }: { project: Project }) {
   const narrow = useNarrow()
   // compact rail: just the % (no meter) when the panel is open or the screen is narrow
   const compactRail = !!drawerSong || narrow
-  const firstStage = cols.findIndex((c) => c.kind === 'stage')
-  const partCount = firstStage === -1 ? cols.length : firstStage
+  // columns are kept in phase order; each phase with columns is one section
+  const groups = PHASES.map((ph) => ({ ph, start: cols.findIndex((c) => c.kind === ph.kind), count: cols.filter((c) => c.kind === ph.kind).length })).filter((g) => g.count)
+  const startsGroup = (i: number) => groups.some((g, gi) => gi > 0 && g.start === i)
   const filterName = cols.find((c) => c.id === filterCol)?.name
-  const readyCount = project.songs.filter((s) => partsComplete(project, s)).length
-  const left = total.applicable - total.done - total.progress
+  const status = projectStatus(project)
+  const summary = phaseSummary(project, w)
 
-  // grid: [song][meter][parts...][gap][stages...][add]
+  // grid: [song][meter][tracking...][gap][edit...][gap][mix...][gap][master...][add]
   // each column is at least as wide as the longest word in its label (mono 11.5px ≈ 7.9px/char + padding)
   const cellW = (c: Column) => {
     if (whiteboard) return 'minmax(58px, 1fr)'
@@ -320,12 +340,12 @@ export function Board({ project }: { project: Project }) {
     return `minmax(${Math.max(58, Math.ceil(longest * 7.9 + 14))}px, 1fr)`
   }
   const progW = compactRail ? 60 : 168
-  const colTracks = cols.map((c, i) => (i === firstStage ? `${whiteboard ? 14 : 20}px ${cellW(c)}` : cellW(c))).join(' ')
+  const colTracks = cols.map((c, i) => (startsGroup(i) ? `${whiteboard ? 14 : 20}px ${cellW(c)}` : cellW(c))).join(' ')
   const gridTemplate = whiteboard
     ? `${narrow ? 'minmax(150px, 190px)' : 'minmax(220px, 320px)'} 132px ${colTracks} 40px`
     : `${narrow ? 'minmax(150px, 190px)' : 'minmax(220px, 320px)'} ${progW}px ${colTracks} 48px`
   // grid column (1-based) for column index i
-  const gc = (i: number) => 3 + i + (firstStage !== -1 && i >= firstStage ? 1 : 0)
+  const gc = (i: number) => 3 + i + groups.filter((g, gi) => gi > 0 && g.start <= i).length
 
   const lineCls = whiteboard ? 'border-t-2 wb-line' : 'border-t border-[var(--line)]'
 
@@ -333,7 +353,7 @@ export function Board({ project }: { project: Project }) {
     <div className="h-full flex">
     <div className="flex-1 min-w-0 flex flex-col">
       {/* ---------- top bar ---------- */}
-      <header className={`${project.artwork ? 'art-header ' : ''}relative isolate overflow-hidden px-4 md:px-8 pt-4 md:pt-6 pb-5 md:pb-6 border-b border-[var(--line)] bg-[var(--inset)]`}>
+      <header className={`${project.artwork ? 'art-header ' : ''}relative isolate overflow-clip px-4 md:px-8 pt-4 md:pt-6 pb-5 md:pb-6 border-b border-[var(--line)] bg-[var(--inset)]`}>
         {/* the artwork, full-bleed behind the header, shaded so the text and stats stay readable */}
         {project.artwork && (
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
@@ -387,8 +407,13 @@ export function Board({ project }: { project: Project }) {
               <button onClick={() => setSettingsOpen(true)} data-tip="Change type (single / EP / album)"
                 className="label hover:!text-[var(--text)] underline decoration-dotted decoration-[var(--faint)] underline-offset-4">{project.type === 'ep' ? 'EP' : project.type}</button>
               <span aria-hidden className="label !text-[var(--faint)]">·</span>
-              <input aria-label="Artist" className="label bg-transparent outline-none focus:!text-[var(--text)] min-w-0 placeholder:text-[var(--muted)] max-sm:!text-[16px] max-sm:!normal-case max-sm:!tracking-normal" value={project.artist} placeholder="Add artist"
+              <input aria-label="Artist" className="label [field-sizing:content] bg-transparent outline-none focus:!text-[var(--text)] min-w-0 placeholder:text-[var(--muted)] max-sm:!text-[16px] max-sm:!normal-case max-sm:!tracking-normal" value={project.artist} placeholder="Add artist" size={Math.max((project.artist || 'Add artist').length + 3, 6)}
                 onChange={(e) => updateProject(project.id, { artist: e.target.value })} />
+              {project.releaseUrl && <>
+                <span aria-hidden className="label !text-[var(--faint)]">·</span>
+                <a href={project.releaseUrl} target="_blank" rel="noreferrer" data-tip={project.releaseUrl}
+                  className="label shrink-0 inline-flex items-center gap-0.5 hover:!text-[var(--text)]">Listen<ArrowUpRight size={11} strokeWidth={2} aria-hidden /></a>
+              </>}
             </div>
             <input aria-label="Project title" className="bg-transparent text-[clamp(1.6rem,1.1rem+1.8vw,2.15rem)] leading-tight font-semibold tracking-tight outline-none w-full" value={project.title}
               onChange={(e) => updateProject(project.id, { title: e.target.value })} />
@@ -396,13 +421,20 @@ export function Board({ project }: { project: Project }) {
           </div>
 
           <div className="flex flex-wrap items-end gap-x-8 gap-y-4 xl:shrink-0">
-            <Stat label="Done" value={total.done} color="var(--led-green)" />
-            <Stat label="In prog" value={total.progress} color="var(--led-amber)" />
-            <Stat label="Left" value={left} />
-            <Stat label="Mix ready" value={`${readyCount}/${project.songs.length}`} />
+            {/* one stat per phase: green when every song has finished it, amber for the phase the record is in */}
+            {summary.map(({ phase, tally: pt, finished }) => {
+              const n = project.songs.length
+              const all = n > 0 && finished === n
+              const now = status.phase?.kind === phase.kind
+              return (
+                <Stat key={phase.kind} label={phase.did} color={all ? 'var(--led-green)' : now ? 'var(--led-amber)' : undefined}
+                  value={phase.kind === 'part' ? pct(pt.percent) : `${finished}/${n}`}
+                  tip={phase.kind === 'part' ? `${finished} of ${n} songs fully tracked` : `${finished} of ${n} songs ${phase.did.toLowerCase()}`} />
+              )
+            })}
             <div className="w-full sm:w-72">
               <div className="flex items-baseline justify-between mb-2">
-                <span className="label">Tracked</span>
+                <span className="label">{done ? 'Done' : 'Overall'}</span>
                 <span className="font-mono text-[34px] leading-none font-medium tabular-nums">{Math.round(total.percent * 100)}<span className="text-[var(--muted)] text-lg">%</span></span>
               </div>
               <Meter t={total} segments={32} height={12} />
@@ -410,6 +442,28 @@ export function Board({ project }: { project: Project }) {
           </div>
         </div>
       </header>
+
+      {/* the finish line: big, green and hard to miss */}
+      {done && (
+        <div className={`done-banner ${celebrate ? 'done-banner-pop' : ''} px-4 md:px-8 py-4 md:py-5 border-b flex flex-wrap items-center gap-x-4 gap-y-3`}>
+          <span className="size-10 md:size-11 shrink-0 rounded-full grid place-items-center done-check"><Check size={22} strokeWidth={3} aria-hidden /></span>
+          <div className="min-w-0">
+            <div className="text-[20px] md:text-[22px] leading-tight font-semibold tracking-tight">Done</div>
+            <div className="text-[13px] text-[var(--text)]/80">Every song is tracked, mixed and mastered.</div>
+          </div>
+          {project.releaseUrl ? (
+            <a href={project.releaseUrl} target="_blank" rel="noreferrer"
+              className="hit ml-auto h-8 pl-3.5 pr-3 rounded-md flex items-center gap-1.5 text-[13px] font-medium bg-[var(--text)] text-[var(--bg)] hover:opacity-90 shadow-[var(--shadow-bevel)]">
+              Listen<ArrowUpRight size={15} strokeWidth={2} aria-hidden />
+            </a>
+          ) : (
+            <button onClick={() => setSettingsOpen('release')}
+              className="hit ml-auto h-8 px-3 rounded-md flex items-center gap-1.5 text-[13px] border border-[var(--line-2)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--muted)]">
+              <Plus size={14} strokeWidth={2} aria-hidden />Add release link
+            </button>
+          )}
+        </div>
+      )}
 
       {filterName && (
         <div className="px-4 md:px-8 py-2.5 bg-[var(--led-amber)]/8 border-b border-[var(--led-amber)]/20 flex items-center gap-3 text-sm">
@@ -435,16 +489,11 @@ export function Board({ project }: { project: Project }) {
                 <div className="label px-3 md:px-5 pb-2">Song</div>
                 <div className="label pl-1 pb-2">{compactRail ? '%' : 'Progress'}</div>
               </div>
-              {partCount > 0 && (
-                <div className="pt-4 px-2" style={{ gridColumn: `${gc(0)} / span ${partCount}` }}>
-                  <div className="label !text-[9.5px] pb-2 text-center">Tracking</div>
+              {groups.map((g) => (
+                <div key={g.ph.kind} className="pt-4 px-2" style={{ gridColumn: `${gc(g.start)} / span ${g.count}` }}>
+                  <div className="label !text-[9.5px] pb-2 text-center whitespace-nowrap">{g.ph.name}</div>
                 </div>
-              )}
-              {firstStage !== -1 && (
-                <div className="pt-4 px-2" style={{ gridColumn: `${gc(firstStage)} / span ${cols.length - firstStage}` }}>
-                  <div className="label !text-[9.5px] pb-2 text-center">Stages</div>
-                </div>
-              )}
+              ))}
             </div>
           )}
 
@@ -479,7 +528,9 @@ export function Board({ project }: { project: Project }) {
           {/* rows */}
           {songs.map((s, r) => {
             const t = songTally(project, s, w)
-            const ready = partsComplete(project, s)
+            const finished = songDone(project, s)
+            const ready = readyToMix(project, s)
+            const stage = songStage(project, s)
             const open = drawerSong === s.id
             const hotRow = (showHot && cursor.r === r) || open
             return (
@@ -509,6 +560,7 @@ export function Board({ project }: { project: Project }) {
                       </span>
                     )}
                     <span data-tip-overflow className={`truncate ${whiteboard ? (hotRow ? 'text-[var(--wb-blue)]' : '') : `text-[15px] md:text-[16px] font-medium ${hotRow || open ? 'text-[var(--text)]' : 'text-[var(--text)]/85'}`}`}>{s.title}</span>
+                    {finished && <span data-tip="Mixed and mastered" className="shrink-0 text-[var(--ok-text)]"><Check size={14} strokeWidth={2.5} aria-label="Done" /></span>}
                     {s.locked && <span data-tip="Locked" data-tip-key="L" className="opacity-60 shrink-0"><Lock size={12} strokeWidth={2} /></span>}
                     {!whiteboard && <span className={`ml-auto shrink-0 text-[var(--muted)] transition-opacity ${open ? 'opacity-100' : 'opacity-0 group-hover/rh:opacity-100'}`}>›</span>}
                   </span>
@@ -526,9 +578,11 @@ export function Board({ project }: { project: Project }) {
                 {cols.map((c, ci) => {
                   const cell = project.cells[cellKey(s.id, c.id)]
                   const hotCol = showHot && cursor.c === ci
+                  // a later phase waits, dimmed, until the one before is done (still clickable)
+                  const waiting = phaseIndex(c.kind) > stage && (cell?.state ?? 'next') === 'next'
                   return (
                     <div key={c.id} style={{ gridColumn: gc(ci) }}
-                      className={`cursor-pointer ${whiteboard ? 'border-l wb-line' : hotCol ? 'bg-[var(--hover)]' : ''} ${dragColId === c.id ? 'opacity-40' : ''}`}
+                      className={`cursor-pointer ${whiteboard ? 'border-l wb-line' : hotCol ? 'bg-[var(--hover)]' : ''} ${dragColId === c.id ? 'opacity-40' : waiting ? '[&>*]:opacity-35' : ''}`}
                       onMouseDown={(e) => onCellDown(e, r, ci)} onMouseEnter={(e) => onCellEnter(e, r, ci)} onMouseUp={onCellUp}
                       onContextMenu={(e) => {
                         e.preventDefault()
@@ -541,9 +595,9 @@ export function Board({ project }: { project: Project }) {
                     </div>
                   )
                 })}
-                {ready && !whiteboard && (
-                  <div style={{ gridColumn: gc(cols.length - 1) + 1 }} className="grid place-items-center" data-tip="All parts tracked: ready to mix">
-                    <span className="font-mono text-[9px] tracking-wider text-[var(--ok-text)]">RDY</span>
+                {(ready || finished) && !whiteboard && (
+                  <div style={{ gridColumn: gc(cols.length - 1) + 1 }} className="grid place-items-center" data-tip={finished ? 'Mixed and mastered' : 'Tracked and edited: ready to mix'}>
+                    <span className={`font-mono text-[9px] tracking-wider ${finished ? 'font-semibold text-[var(--ok-text)]' : 'text-[var(--ok-text)]'}`}>{finished ? 'DONE' : 'RDY'}</span>
                   </div>
                 )}
               </div>
@@ -574,13 +628,13 @@ export function Board({ project }: { project: Project }) {
           )}
         </div>
 
-        {(adding === 'part' || adding === 'stage') && (
+        {adding && adding !== 'song' && (
           <div className="mt-4 flex items-center gap-2 max-w-md">
-            <Select value={adding} onChange={(e) => setAdding(e.target.value as 'part' | 'stage')} wrapperClassName="shrink-0 w-28"
+            <Select aria-label="Phase" value={adding} onChange={(e) => setAdding(e.target.value as ColumnKind)} wrapperClassName="shrink-0 w-32"
               className="field">
-              <option value="part">Part</option><option value="stage">Stage</option>
+              {PHASES.map((ph) => <option key={ph.kind} value={ph.kind}>{ph.name}</option>)}
             </Select>
-            <InlineInput placeholder="Column name, e.g. Banjo" onSubmit={(v) => { if (v) addColumn(project.id, v, adding); setAdding(null) }} onCancel={() => setAdding(null)} />
+            <InlineInput key={adding} placeholder={`Column name, e.g. ${EXAMPLE[adding]}`} onSubmit={(v) => { if (v) addColumn(project.id, v, adding); setAdding(null) }} onCancel={() => setAdding(null)} />
           </div>
         )}
       </div>
@@ -591,6 +645,9 @@ export function Board({ project }: { project: Project }) {
         <LegendItem state="progress" label="In progress" />
         <LegendItem state="next" label="Next up" />
         <LegendItem state="na" label="N/A" />
+        <span className="flex items-center gap-2 label !text-[10px] whitespace-nowrap" data-tip="A phase opens once the one before it is done">
+          <span className="w-3 grid place-items-center opacity-35"><Led state="next" animate={false} /></span>Waiting
+        </span>
         <div className="ml-auto hidden md:flex items-center gap-5 whitespace-nowrap text-[11.5px] text-[var(--muted)]">
           <div className="hidden xl:flex items-center gap-5">
             {([['Click', 'cycle'], ['Drag', 'select'], ['Right-click', 'menu']] as const).map(([what, does]) => (
@@ -616,7 +673,7 @@ export function Board({ project }: { project: Project }) {
 
     </div>
 
-      {settingsOpen && <ProjectSettingsDialog project={project} onClose={() => setSettingsOpen(false)} />}
+      {settingsOpen && <ProjectSettingsDialog project={project} focus={settingsOpen === 'release' ? 'release' : undefined} onClose={() => setSettingsOpen(false)} />}
 
       {cellMenu && (
         <CellMenu
@@ -643,9 +700,11 @@ export function Board({ project }: { project: Project }) {
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n))
 
-function Stat({ label, value, color }: { label: string; value: number | string; color?: string }) {
+const EXAMPLE: Record<ColumnKind, string> = { part: 'Banjo', edit: 'Tune', mix: 'Stems', master: 'Vinyl master' }
+
+function Stat({ label, value, color, tip }: { label: string; value: number | string; color?: string; tip?: string }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1.5" data-tip={tip}>
       <span className="label flex items-center gap-1.5">
         {color && <span className="size-1.5 rounded-full" style={{ background: color, boxShadow: `0 0 6px ${color}` }} />}{label}
       </span>

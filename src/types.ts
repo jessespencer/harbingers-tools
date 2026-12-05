@@ -1,5 +1,6 @@
 export type CellState = 'next' | 'progress' | 'done' | 'na'
-export type ColumnKind = 'part' | 'stage'
+/** Which phase a column belongs to: tracking (parts), edit, mix or master. */
+export type ColumnKind = 'part' | 'edit' | 'mix' | 'master'
 export type ProjectType = 'single' | 'ep' | 'album'
 
 export interface Column {
@@ -34,6 +35,10 @@ export interface Project {
   artist: string
   type: ProjectType
   accent: string
+  /** Where the finished record lives (Spotify, Bandcamp…), once it's out. */
+  releaseUrl?: string
+  /** Data version; see migrate.ts. */
+  schema?: number
   /** Release year, if set. Sorting falls back to the year it was created. */
   year?: number
   /** Cover image URL (served by the sync server), if one was added. */
