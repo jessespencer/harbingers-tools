@@ -76,7 +76,10 @@ function move<T>(arr: T[], index: number, delta: number): T[] {
 function applyStates(p: Project, targets: { songId: string; columnId: string }[], to: CellState): Project {
   const cells = { ...p.cells }
   const events = p.events.slice()
+  // a locked song is signed off: its cells don't change until it's unlocked
+  const locked = new Set(p.songs.filter((s) => s.locked).map((s) => s.id))
   for (const { songId, columnId } of targets) {
+    if (locked.has(songId)) continue
     const k = cellKey(songId, columnId)
     const from = cells[k]?.state ?? 'next'
     if (from === to) continue
