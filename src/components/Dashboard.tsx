@@ -138,7 +138,7 @@ function Summary({ p, t, size, segments, className = '', doneAlign = 'items-end'
         <PhaseTag p={p} />
       </div>
       <div className="flex items-center gap-3" style={{ minHeight: lineHeight }}>
-        <span className="flex-1 min-w-0"><Meter t={t} segments={segments} height={Math.round(size / 2.8)} /></span>
+        <span className="flex-1 min-w-0"><Meter t={t} segments={segments} height={Math.round(size / 2.2)} /></span>
         <span className="font-mono leading-none tabular-nums" style={{ fontSize: size }}>{Math.round(t.percent * 100)}<span className="text-[var(--muted)]" style={{ fontSize: Math.round(size * 0.55) }}>%</span></span>
       </div>
     </div>
@@ -196,7 +196,7 @@ function ProjectTile({ p, grouped }: { p: Project; grouped: boolean }) {
           {p.songs.length ? <LedMatrix project={p} dot={7} gap={3} maxWidth={240} /> : <span className="label !text-[var(--muted)]">No songs yet</span>}
         </div>
       )}
-      <Summary p={p} t={t} size={24} segments={16} className="mt-auto" lineHeight={26} />
+      <Summary p={p} t={t} size={19} segments={16} className="mt-auto" lineHeight={26} />
     </button>
   )
 }
@@ -222,7 +222,7 @@ function ProjectRow({ p, grouped }: { p: Project; grouped: boolean }) {
         </div>
         <div data-tip-overflow className="text-[22px] font-semibold tracking-tight truncate">{p.title}</div>
       </div>
-      <Summary p={p} t={t} size={28} segments={18} className="w-full sm:w-72" lineHeight={33} doneAlign="items-start sm:items-end" />
+      <Summary p={p} t={t} size={22} segments={18} className="w-full sm:w-72" lineHeight={33} doneAlign="items-start sm:items-end" />
     </button>
   )
 }
