@@ -16,12 +16,14 @@ const TYPES: { value: ProjectType; label: string }[] = [
 ]
 
 /** Edit a project's title, artist, type (single / EP / album), color and artwork. */
-export function ProjectSettingsDialog({ project, onClose }: { project: Project; onClose: () => void }) {
+/** `focus="release"` opens with the release link field ready to type in. */
+export function ProjectSettingsDialog({ project, onClose, focus }: { project: Project; onClose: () => void; focus?: 'release' }) {
   const updateProject = useStore((s) => s.updateProject)
   const [title, setTitle] = useState(project.title)
   const [artist, setArtist] = useState(project.artist)
   const [type, setType] = useState<ProjectType>(project.type)
   const [year, setYear] = useState(project.year ? String(project.year) : '')
+  const [releaseUrl, setReleaseUrl] = useState(project.releaseUrl ?? '')
   const [accent, setAccent] = useState(project.accent)
   const [artwork, setArtwork] = useState(project.artwork)
   const [uploading, setUploading] = useState(false)
@@ -40,7 +42,7 @@ export function ProjectSettingsDialog({ project, onClose }: { project: Project; 
   const save = (e: React.FormEvent) => {
     e.preventDefault()
     if (!title.trim()) return
-    updateProject(project.id, { title: title.trim(), artist: artist.trim(), type, accent, artwork, year: parseYear(year) })
+    updateProject(project.id, { title: title.trim(), artist: artist.trim(), type, accent, artwork, year: parseYear(year), releaseUrl: cleanUrl(releaseUrl) })
     onClose()
   }
 
@@ -60,7 +62,7 @@ export function ProjectSettingsDialog({ project, onClose }: { project: Project; 
         </div>
 
         <label className="label flex flex-col gap-1.5">Title
-          <input autoFocus className={input} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <input autoFocus={focus !== 'release'} className={input} value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
         <div className="grid grid-cols-[1fr_5.5rem] gap-3">
           <label className="label flex flex-col gap-1.5">Artist
@@ -82,6 +84,10 @@ export function ProjectSettingsDialog({ project, onClose }: { project: Project; 
             ))}
           </div>
         </div>
+
+        <label className="label flex flex-col gap-1.5">Release link
+          <input autoFocus={focus === 'release'} className={input} inputMode="url" autoComplete="url" spellCheck={false} value={releaseUrl} onChange={(e) => setReleaseUrl(e.target.value)} placeholder="Spotify, Bandcamp… once it's out" />
+        </label>
 
         <div className="flex flex-col gap-1.5">
           <span className="label">Color</span>
@@ -124,4 +130,11 @@ export function ProjectSettingsDialog({ project, onClose }: { project: Project; 
       </form>
     </div>
   )
+}
+
+/** Empty means no link; a bare address gets https:// in front. */
+function cleanUrl(v: string) {
+  const t = v.trim()
+  if (!t) return undefined
+  return /^https?:\/\//i.test(t) ? t : `https://${t}`
 }

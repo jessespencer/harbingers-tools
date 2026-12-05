@@ -103,6 +103,7 @@ artwork but not the image itself.
 ```bash
 npm run dev:server   # sync server on :4050 (restarts on change), DB in data/
 npm run dev          # the app on :5173; /api is forwarded to :4050
+npm test             # app tests (progress math, data migration)
 npm run test:server  # server tests
 ```
 

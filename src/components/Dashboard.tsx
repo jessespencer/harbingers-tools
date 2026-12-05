@@ -1,9 +1,9 @@
 import { Wordmark } from './Wordmark'
-import { Image, LayoutGrid, Plus, Rows3, SlidersHorizontal } from 'lucide-react'
+import { Check, Image, LayoutGrid, Plus, Rows3, SlidersHorizontal } from 'lucide-react'
 import { Menu, MenuGroup, MenuRadio } from './Menu'
 import { useState } from 'react'
 import { useStore } from '../store'
-import { lastActive, projectTally, projectYear, partsComplete, songStates, tally } from '../progress'
+import { lastActive, poolTally, projectStatus, projectTally, projectYear } from '../progress'
 import { Meter } from './ProgressBar'
 import { LedMatrix } from './LedMatrix'
 import { NewProjectDialog } from './NewProjectDialog'
@@ -112,9 +112,20 @@ function groupByArtist(projects: Project[]): ArtistGroup[] {
   return [...named, ...out.filter((g) => !g.key)]
 }
 
+/** Where a record is: the phase its least-advanced song is in, or Done. */
+function PhaseTag({ p }: { p: Project }) {
+  const { phase, finished, total } = projectStatus(p)
+  if (!phase) return <span className="inline-flex items-center gap-1 font-semibold text-[var(--ok-text)]"><Check size={12} strokeWidth={3} aria-hidden />DONE</span>
+  return (
+    <span data-tip={`${finished} of ${total} ${total === 1 ? 'song' : 'songs'} past ${phase.name.toLowerCase()}`} className="uppercase">
+      {phase.doing} <span className="text-[var(--text)]/85">{finished}/{total}</span>
+    </span>
+  )
+}
+
 function ArtistHeader({ g }: { g: ArtistGroup }) {
   const w = useStore((s) => s.settings.inProgressWeight)
-  const t = tally(g.projects.flatMap((p) => p.songs.flatMap((s) => songStates(p, s))), w)
+  const t = poolTally(g.projects, w)
   return (
     <div className="flex items-baseline gap-3 mb-4">
       <h2 className={`text-[22px] leading-none font-semibold tracking-tight ${g.key ? '' : 'text-[var(--muted)] italic font-normal'}`}>{g.name}</h2>
@@ -131,7 +142,6 @@ function ProjectTile({ p, grouped }: { p: Project; grouped: boolean }) {
   const w = useStore((s) => s.settings.inProgressWeight)
   const preview = usePreview()
   const t = projectTally(p, w)
-  const ready = p.songs.filter((s) => partsComplete(p, s)).length
   return (
     <button onClick={() => navigate(`/p/${p.id}`)}
       className="group panel rounded-xl text-left text-[var(--text)] w-full flex flex-col gap-4 p-5 pt-6 card-lift relative overflow-hidden">
@@ -156,9 +166,9 @@ function ProjectTile({ p, grouped }: { p: Project; grouped: boolean }) {
           <div className="flex gap-3 font-mono text-[11px] text-[var(--muted)] tabular-nums">
             <span data-tip="Done"><span className="text-[var(--ok-text)]">●</span> {t.done}</span>
             <span data-tip="In progress"><span className="text-[var(--warn-text)]">●</span> {t.progress}</span>
-            <span data-tip="Mix ready">RDY {ready}/{p.songs.length}</span>
+            <PhaseTag p={p} />
           </div>
-          <span className="font-mono text-[24px] leading-none tabular-nums">{Math.round(t.percent * 100)}<span className="text-sm text-[var(--muted)]">%</span></span>
+          <span className={`font-mono text-[24px] leading-none tabular-nums ${t.percent >= 1 ? 'text-[var(--ok-text)]' : ''}`}>{Math.round(t.percent * 100)}<span className="text-sm text-[var(--muted)]">%</span></span>
         </div>
         <Meter t={t} segments={20} height={8} />
       </div>
@@ -170,7 +180,6 @@ function ProjectRow({ p, grouped }: { p: Project; grouped: boolean }) {
   const w = useStore((s) => s.settings.inProgressWeight)
   const preview = usePreview()
   const t = projectTally(p, w)
-  const ready = p.songs.filter((s) => partsComplete(p, s)).length
   return (
     <button onClick={() => navigate(`/p/${p.id}`)}
       className={`group panel rounded-xl text-left text-[var(--text)] w-full grid grid-cols-1 sm:grid-cols-[auto_1fr_auto] items-center gap-4 sm:gap-8 px-5 sm:px-6 ${preview === 'artwork' ? 'py-4' : 'py-5'} card-lift relative overflow-hidden`}>
@@ -193,9 +202,9 @@ function ProjectRow({ p, grouped }: { p: Project; grouped: boolean }) {
           <div className="flex gap-4 font-mono text-[11px] text-[var(--muted)] tabular-nums">
             <span data-tip="Done"><span className="text-[var(--ok-text)]">●</span> {t.done}</span>
             <span data-tip="In progress"><span className="text-[var(--warn-text)]">●</span> {t.progress}</span>
-            <span data-tip="Mix ready">RDY {ready}/{p.songs.length}</span>
+            <PhaseTag p={p} />
           </div>
-          <span className="font-mono text-[28px] leading-none tabular-nums">{Math.round(t.percent * 100)}<span className="text-base text-[var(--muted)]">%</span></span>
+          <span className={`font-mono text-[28px] leading-none tabular-nums ${t.percent >= 1 ? 'text-[var(--ok-text)]' : ''}`}>{Math.round(t.percent * 100)}<span className="text-base text-[var(--muted)]">%</span></span>
         </div>
         <Meter t={t} segments={24} height={10} />
       </div>
@@ -208,8 +217,7 @@ export function Dashboard() {
   const view = useStore((s) => s.settings.dashboardView ?? 'rows')
   const w = useStore((s) => s.settings.inProgressWeight)
   const [creating, setCreating] = useState(false)
-  const all = projects.flatMap((p) => p.songs.flatMap((s) => songStates(p, s)))
-  const t = tally(all, w)
+  const t = poolTally(projects, w)
   const { group, sort } = useArrangement()
   const groups = arrange(projects, group, sort, w)
   // sections only once there's more than one artist
