@@ -176,7 +176,7 @@ function ProjectRow({ p, grouped }: { p: Project; grouped: boolean }) {
       className={`group panel rounded-xl text-left text-[var(--text)] w-full grid grid-cols-1 sm:grid-cols-[auto_1fr_auto] items-center gap-4 sm:gap-8 px-5 sm:px-6 ${preview === 'artwork' ? 'py-4' : 'py-5'} card-lift relative overflow-hidden`}>
       {preview !== 'artwork' && p.accent && <span className="absolute left-0 inset-y-0 w-[3px]" style={{ background: p.accent, boxShadow: `0 0 12px ${p.accent}` }} />}
       {/* fixed width, so every title starts at the same place whatever the column count */}
-      {preview === 'artwork' ? <Cover project={p} size={72} className="hidden sm:block" /> : <div className="hidden sm:grid w-[168px] min-h-[46px] rounded-md bg-[var(--inset)] border border-[var(--line)] p-3 shadow-[var(--shadow-inset)] place-items-center">
+      {preview === 'artwork' ? <Cover project={p} size={72} className="hidden sm:grid" /> : <div className="hidden sm:grid w-[168px] min-h-[46px] rounded-md bg-[var(--inset)] border border-[var(--line)] p-3 shadow-[var(--shadow-inset)] place-items-center">
         {p.songs.length ? <LedMatrix project={p} dot={7} gap={3} maxWidth={142} /> : <span className="label !text-[9.5px] !text-[var(--muted)]">No songs yet</span>}
       </div>}
       <div className="min-w-0 flex flex-col gap-2">
