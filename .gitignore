@@ -1,0 +1,12 @@
+node_modules
+dist
+.env*
+!.env.example
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# claude code — keep project-level config (skills) in the repo, not local state
+.claude/settings.local.json
+.claude/worktrees/
+.claude/launch.json

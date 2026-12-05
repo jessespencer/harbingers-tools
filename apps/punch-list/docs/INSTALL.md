@@ -14,8 +14,8 @@ cron backup.
 
 1. Get the code and install:
    ```bash
-   git clone https://github.com/jessespencer/punch-list.git
-   cd punch-list
+   git clone https://github.com/jessespencer/harbingers-tools.git
+   cd harbingers-tools/apps/punch-list
    npm install
    ```
 2. Point the database somewhere permanent:

@@ -24,3 +24,7 @@ Everything is saved in the browser (`localStorage`). Reset, import, preset loads
 npm install
 npm run dev
 ```
+
+## License
+
+[AGPL-3.0](../../LICENSE), like the other Harbingers tools.

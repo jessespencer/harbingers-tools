@@ -16,8 +16,8 @@
 ## Quick start
 
 ```bash
-git clone https://github.com/jessespencer/punch-list.git
-cd punch-list
+git clone https://github.com/jessespencer/harbingers-tools.git
+cd harbingers-tools/apps/punch-list
 npm install
 npm run build
 npm start
@@ -38,4 +38,4 @@ npm run test:server  # server tests
 
 ## License
 
-[AGPL-3.0](LICENSE). Use it, change it and self-host it freely; if you run a modified version as a service for other people, share your source with them.
+[AGPL-3.0](../../LICENSE). Use it, change it and self-host it freely; if you run a modified version as a service for other people, share your source with them.
