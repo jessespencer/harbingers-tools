@@ -2,8 +2,10 @@ import { useState, useCallback, useEffect } from 'react';
 import { createRack, createUnit, migrate, MAX_UNITS, parseJack } from '../rack';
 
 const CABLE_COLORS = ['#f5c542', '#e8735a', '#4ecdc4', '#b39ddb', '#ff8a65'];
-const STORAGE_KEY = 'patchdesk-state';
-const PRESETS_KEY = 'patchdesk-presets';
+const STORAGE_KEY = 'patchbay-state';
+const PRESETS_KEY = 'patchbay-presets';
+// saves from before the rename (PatchDesk); read if the new key is empty
+const load = (key) => localStorage.getItem(key) ?? localStorage.getItem(key.replace('patchbay', 'patchdesk'));
 
 const mapColumn = (unitId, colId, fn) => (prev) => ({
   ...prev,
@@ -20,7 +22,7 @@ function randomColor() {
 export function usePatchbayState() {
   const [state, setState] = useState(() => {
     try {
-      const saved = migrate(JSON.parse(localStorage.getItem(STORAGE_KEY)));
+      const saved = migrate(JSON.parse(load(STORAGE_KEY)));
       if (saved) return saved;
     } catch { /* ignore */ }
     return createRack();
@@ -28,7 +30,7 @@ export function usePatchbayState() {
 
   const [presets, setPresets] = useState(() => {
     try {
-      const saved = localStorage.getItem(PRESETS_KEY);
+      const saved = load(PRESETS_KEY);
       if (saved) return JSON.parse(saved);
     } catch { /* ignore */ }
     return [
@@ -64,11 +66,11 @@ export function usePatchbayState() {
   const addUnit = useCallback(() => {
     setState((prev) => {
       if (prev.units.length >= MAX_UNITS) return prev;
-      // next free "Patchbay N"
+      // next free "Bay N"
       const taken = new Set(prev.units.map((u) => u.name));
       let n = prev.units.length + 1;
-      while (taken.has(`Patchbay ${n}`)) n++;
-      return { ...prev, units: [...prev.units, createUnit(`Patchbay ${n}`)] };
+      while (taken.has(`Bay ${n}`)) n++;
+      return { ...prev, units: [...prev.units, createUnit(`Bay ${n}`)] };
     });
   }, []);
 
@@ -200,7 +202,7 @@ export function usePatchbayState() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'patchdesk-config.json';
+    a.download = 'patchbay-config.json';
     a.click();
     URL.revokeObjectURL(url);
   }, [state]);
@@ -216,7 +218,7 @@ export function usePatchbayState() {
           setActivePreset(null);
           resolve({ ok: true });
         } else {
-          resolve({ ok: false, reason: 'That file isn\u2019t a PatchDesk config.' });
+          resolve({ ok: false, reason: 'That file isn\u2019t a Patchbay config.' });
         }
       } catch {
         resolve({ ok: false, reason: 'That file isn\u2019t valid JSON.' });

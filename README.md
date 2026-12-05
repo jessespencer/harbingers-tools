@@ -1,4 +1,4 @@
-# PatchDesk
+# Patchbay
 
 Every point labelled, every path traced. A virtual studio patchbay rack, part of Harbingers alongside Punch List.
 

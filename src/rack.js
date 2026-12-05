@@ -11,13 +11,13 @@ export function parseJack(id) {
   return m ? { unit: m[1], col: Number(m[2]), pos: m[3] } : null;
 }
 
-/** "Patchbay 2 ch 5 top", or just "ch 5 top" when there's only one bay. */
+/** "Bay 2 ch 5 top", or just "ch 5 top" when there's only one bay. */
 export function describeJack(units, id) {
   const j = parseJack(id);
   if (!j) return id;
   const unit = units.find((u) => u.id === j.unit);
   const where = `ch ${j.col} ${j.pos}`;
-  return units.length > 1 && unit ? `${unit.name || 'Patchbay'} ${where}` : where;
+  return units.length > 1 && unit ? `${unit.name || 'Bay'} ${where}` : where;
 }
 
 function createColumns() {
@@ -39,7 +39,7 @@ export function createUnit(name) {
 }
 
 export function createRack() {
-  return { units: [createUnit('Patchbay 1')], cables: [] };
+  return { units: [createUnit('Bay 1')], cables: [] };
 }
 
 /**
@@ -52,7 +52,7 @@ export function migrate(data) {
   if (Array.isArray(data.columns)) {
     const id = 'u1';
     return {
-      units: [{ id, name: 'Patchbay 1', columns: data.columns }],
+      units: [{ id, name: 'Bay 1', columns: data.columns }],
       cables: data.cables.map((c) => ({ ...c, from: `${id}.${c.from}`, to: `${id}.${c.to}` })),
     };
   }

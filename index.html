@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <!-- maximum-scale stops iOS zooming into the small label fields; pinch-zoom still works -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover" />
-    <title>PatchDesk</title>
+    <title>Patchbay</title>
     <meta name="description" content="Every point labelled, every path traced: a virtual studio patchbay for normalling, labels and cables. Part of Harbingers." />
     <meta name="theme-color" content="#131110" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f2efe9" media="(prefers-color-scheme: light)" />
@@ -14,9 +14,9 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="PatchDesk" />
+    <meta name="apple-mobile-web-app-title" content="Patchbay" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="PatchDesk" />
+    <meta property="og:title" content="Patchbay" />
     <meta property="og:description" content="Every point labelled, every path traced." />
     <meta property="og:image" content="/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -24,7 +24,7 @@
       // apply the saved theme before first paint, so there's no flash. 'system' (the default) follows the OS
       (function () {
         var t = 'system'
-        try { t = localStorage.getItem('patchdesk-theme') || 'system' } catch (e) {}
+        try { t = localStorage.getItem('patchbay-theme') || localStorage.getItem('patchdesk-theme') || 'system' } catch (e) {}
         if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         document.documentElement.dataset.theme = t
       })()

@@ -1,6 +1,6 @@
 {
-  "name": "PatchDesk",
-  "short_name": "PatchDesk",
+  "name": "Patchbay",
+  "short_name": "Patchbay",
   "description": "A virtual studio patchbay: every point labelled, every path traced. Part of Harbingers.",
   "start_url": "/",
   "display": "standalone",

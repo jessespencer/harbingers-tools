@@ -27,7 +27,7 @@ export function RackUnit({
   registerJack,
 }) {
   const own = cables.filter((c) => parseJack(c.from)?.unit === unit.id || parseJack(c.to)?.unit === unit.id).length;
-  const name = unit.name || `Patchbay ${slot}`;
+  const name = unit.name || `Bay ${slot}`;
   return (
     <section aria-label={`${name}, slot ${slot}`} className="rack-unit panel">
       <div className="rack-ears">
@@ -38,7 +38,7 @@ export function RackUnit({
             className="rack-name"
             value={unit.name}
             onChange={(e) => onRename(unit.id, e.target.value)}
-            placeholder={`Patchbay ${slot}`}
+            placeholder={`Bay ${slot}`}
             aria-label={`Name of patchbay in slot ${slot}`}
             data-tip="Rename"
             spellCheck={false}
