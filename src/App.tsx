@@ -36,7 +36,7 @@ export default function App() {
       const root = document.documentElement
       const next = theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme
       if (root.dataset.theme === next) return
-      // swap colours in one frame: no transitions fading through the old theme
+      // swap colors in one frame: no transitions fading through the old theme
       root.classList.add('theme-switching')
       root.dataset.theme = next
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')))
