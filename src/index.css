@@ -222,6 +222,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
   color: var(--muted);
 }
 
+/* a rule that sits in a row of labels: baseline-aligned like them, the line drawn at their cap-height middle */
+.header-rule {
+  background: linear-gradient(var(--line-2), var(--line-2)) no-repeat 0 50% / 100% 1px;
+}
+
 /* board header over project artwork: lift the small text off the image */
 .art-header .label { color: color-mix(in srgb, var(--text) 72%, transparent); }
 .art-header .label, .art-header input { text-shadow: 0 1px 10px color-mix(in srgb, var(--inset) 90%, transparent); }
