@@ -20,6 +20,7 @@ export function Patchbay() {
     state,
     presets,
     activePreset,
+    activePresetEdited,
     pendingJack,
     hoveredJack,
     setHoveredJack,
@@ -222,7 +223,7 @@ export function Patchbay() {
         onClearCables={state.cables.length ? onClearCables : null}
         onAddUnit={state.units.length < MAX_UNITS ? onAddUnit : null}
       >
-        <PresetBar presets={presets} activePreset={activePreset} onLoad={onLoad} onSave={onSave} onRename={renamePreset} />
+        <PresetBar presets={presets} activePreset={activePreset} activeEdited={activePresetEdited} onLoad={onLoad} onSave={onSave} onRename={renamePreset} />
       </Header>
       <input
         ref={fileRef}

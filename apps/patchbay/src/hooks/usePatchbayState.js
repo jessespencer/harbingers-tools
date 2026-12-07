@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { createRack, createUnit, makePair, migrate, MAX_UNITS, pairKey, parseJack } from '../rack';
 import { useServerSync } from '../sync';
 
@@ -16,6 +16,12 @@ const mapColumn = (unitId, colId, fn) => (prev) => ({
   })),
 });
 
+// the third slot started out as "Mastering"; slots are just A, B, C now
+const DEFAULT_PRESET_NAMES = ['Session A', 'Session B', 'Session C'];
+const renameOldDefaults = (presets) => presets.map((p, i) => (
+  i === 2 && p.name === 'Mastering' ? { ...p, name: DEFAULT_PRESET_NAMES[2] } : p
+));
+
 function randomColor() {
   return CABLE_COLORS[Math.floor(Math.random() * CABLE_COLORS.length)];
 }
@@ -32,13 +38,9 @@ export function usePatchbayState() {
   const [presets, setPresets] = useState(() => {
     try {
       const saved = load(PRESETS_KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) return renameOldDefaults(JSON.parse(saved));
     } catch { /* ignore */ }
-    return [
-      { name: 'Session A', data: null },
-      { name: 'Session B', data: null },
-      { name: 'Mastering', data: null },
-    ];
+    return DEFAULT_PRESET_NAMES.map((name) => ({ name, data: null }));
   });
 
   const [activePreset, setActivePreset] = useState(null);
@@ -58,7 +60,7 @@ export function usePatchbayState() {
   const sync = useServerSync({ state, presets }, (doc) => {
     const next = migrate(structuredClone(doc.state));
     if (next) setState(next);
-    if (Array.isArray(doc.presets)) setPresets(doc.presets);
+    if (Array.isArray(doc.presets)) setPresets(renameOldDefaults(doc.presets));
     setPendingJack(null);
     setPendingColor(null);
   });
@@ -221,6 +223,12 @@ export function usePatchbayState() {
     }
   }, [presets]);
 
+  // the active slot no longer matches the rack: something changed since it was saved or loaded
+  const activePresetEdited = useMemo(() => {
+    const data = activePreset == null ? null : migrate(structuredClone(presets[activePreset]?.data));
+    return !!data && JSON.stringify(data) !== JSON.stringify(state);
+  }, [state, presets, activePreset]);
+
   const renamePreset = useCallback((index, name) => {
     setPresets(prev => {
       const next = [...prev];
@@ -313,6 +321,7 @@ export function usePatchbayState() {
     presets,
     sync,
     activePreset,
+    activePresetEdited,
     pendingJack,
     hoveredJack,
     setHoveredJack,
