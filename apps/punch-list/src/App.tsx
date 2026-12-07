@@ -7,6 +7,7 @@ import { ConflictBanner } from './components/SyncStatus'
 import { DialogHost } from './components/Dialog'
 import { TooltipLayer } from './components/Tooltip'
 import { ToastHost } from './components/Toasts'
+import { WelcomeHost } from './components/LocalNotice'
 
 startSync()
 
@@ -50,9 +51,9 @@ export default function App() {
   const m = route.match(/^\/p\/([^/]+)/)
   if (m) {
     const project = projects.find((p) => p.id === m[1])
-    if (project) return <><SkipLink /><Board project={project} /><ConflictBanner /><DialogHost /><TooltipLayer /><ToastHost /></>
+    if (project) return <><SkipLink /><Board project={project} /><ConflictBanner /><WelcomeHost /><DialogHost /><TooltipLayer /><ToastHost /></>
   }
-  return <><SkipLink /><Dashboard /><ConflictBanner /><DialogHost /><TooltipLayer /><ToastHost /></>
+  return <><SkipLink /><Dashboard /><ConflictBanner /><WelcomeHost /><DialogHost /><TooltipLayer /><ToastHost /></>
 }
 
 /** First Tab stop: jumps past the toolbar. (Hash routing, so it moves focus instead of following #main.) */

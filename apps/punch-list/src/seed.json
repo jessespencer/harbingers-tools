@@ -1,0 +1,2795 @@
+{
+ "projects": [
+  {
+   "id": "GBbOARvDC7",
+   "title": "Brand New Day EP",
+   "artist": "Jesse Spencer",
+   "type": "ep",
+   "accent": "#22c55e",
+   "createdAt": 1796401560986,
+   "columns": [
+    {
+     "id": "BQWPsl4q",
+     "name": "Drums",
+     "kind": "part"
+    },
+    {
+     "id": "eVKy8ZSc",
+     "name": "Percussion",
+     "kind": "part"
+    },
+    {
+     "id": "YNlCAobq",
+     "name": "Bass",
+     "kind": "part"
+    },
+    {
+     "id": "OYQ-L-ZO",
+     "name": "Acoustic",
+     "kind": "part"
+    },
+    {
+     "id": "BwysA91C",
+     "name": "Electric",
+     "kind": "part"
+    },
+    {
+     "id": "Ux9-ugRW",
+     "name": "Piano",
+     "kind": "part"
+    },
+    {
+     "id": "8HaI4_JB",
+     "name": "Synth",
+     "kind": "part"
+    },
+    {
+     "id": "KZzSv14m",
+     "name": "Orchestra",
+     "kind": "part"
+    },
+    {
+     "id": "vRcMgVRn",
+     "name": "VOX",
+     "kind": "part"
+    },
+    {
+     "id": "xqIGBVl7",
+     "name": "BGVs",
+     "kind": "part"
+    },
+    {
+     "id": "GBbOARvDC7-mix",
+     "name": "Mix",
+     "kind": "mix"
+    },
+    {
+     "id": "GBbOARvDC7-master",
+     "name": "Master",
+     "kind": "master"
+    }
+   ],
+   "songs": [
+    {
+     "id": "u0mGTdwd",
+     "title": "Getting Over You",
+     "locked": false,
+     "notes": ""
+    },
+    {
+     "id": "oPig8dLf",
+     "title": "Brand New Day",
+     "locked": false,
+     "notes": ""
+    },
+    {
+     "id": "G7Ud4OI_",
+     "title": "Time",
+     "locked": false,
+     "notes": ""
+    }
+   ],
+   "cells": {
+    "u0mGTdwd:BQWPsl4q": {
+     "state": "done"
+    },
+    "u0mGTdwd:YNlCAobq": {
+     "state": "done"
+    },
+    "u0mGTdwd:Ux9-ugRW": {
+     "state": "done"
+    },
+    "u0mGTdwd:OYQ-L-ZO": {
+     "state": "done"
+    },
+    "u0mGTdwd:8HaI4_JB": {
+     "state": "done"
+    },
+    "u0mGTdwd:KZzSv14m": {
+     "state": "done"
+    },
+    "u0mGTdwd:eVKy8ZSc": {
+     "state": "done"
+    },
+    "u0mGTdwd:vRcMgVRn": {
+     "state": "next"
+    },
+    "oPig8dLf:YNlCAobq": {
+     "state": "done"
+    },
+    "oPig8dLf:Ux9-ugRW": {
+     "state": "done"
+    },
+    "oPig8dLf:8HaI4_JB": {
+     "state": "done"
+    },
+    "oPig8dLf:KZzSv14m": {
+     "state": "done"
+    },
+    "oPig8dLf:vRcMgVRn": {
+     "state": "next"
+    },
+    "G7Ud4OI_:BQWPsl4q": {
+     "state": "done"
+    },
+    "G7Ud4OI_:Ux9-ugRW": {
+     "state": "done"
+    },
+    "G7Ud4OI_:OYQ-L-ZO": {
+     "state": "done"
+    },
+    "G7Ud4OI_:BwysA91C": {
+     "state": "na"
+    },
+    "G7Ud4OI_:8HaI4_JB": {
+     "state": "done"
+    },
+    "G7Ud4OI_:KZzSv14m": {
+     "state": "done"
+    },
+    "G7Ud4OI_:eVKy8ZSc": {
+     "state": "done"
+    },
+    "G7Ud4OI_:vRcMgVRn": {
+     "state": "next"
+    },
+    "oPig8dLf:BQWPsl4q": {
+     "state": "progress"
+    },
+    "oPig8dLf:OYQ-L-ZO": {
+     "state": "done"
+    },
+    "u0mGTdwd:BwysA91C": {
+     "state": "next"
+    },
+    "u0mGTdwd:xqIGBVl7": {
+     "state": "na"
+    },
+    "oPig8dLf:xqIGBVl7": {
+     "state": "na"
+    },
+    "G7Ud4OI_:xqIGBVl7": {
+     "state": "na"
+    }
+   },
+   "events": [
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "vRcMgVRn",
+     "from": "progress",
+     "to": "next",
+     "at": 1796410284414
+    },
+    {
+     "songId": "oPig8dLf",
+     "columnId": "vRcMgVRn",
+     "from": "progress",
+     "to": "next",
+     "at": 1796410284800
+    },
+    {
+     "songId": "G7Ud4OI_",
+     "columnId": "vRcMgVRn",
+     "from": "progress",
+     "to": "next",
+     "at": 1796410285228
+    },
+    {
+     "songId": "oPig8dLf",
+     "columnId": "BQWPsl4q",
+     "from": "next",
+     "to": "progress",
+     "at": 1796410289070
+    },
+    {
+     "songId": "oPig8dLf",
+     "columnId": "OYQ-L-ZO",
+     "from": "next",
+     "to": "progress",
+     "at": 1796410300727
+    },
+    {
+     "songId": "oPig8dLf",
+     "columnId": "OYQ-L-ZO",
+     "from": "progress",
+     "to": "done",
+     "at": 1796410301986
+    },
+    {
+     "songId": "G7Ud4OI_",
+     "columnId": "vT3RTCAn",
+     "from": "done",
+     "to": "na",
+     "at": 1796410417481
+    },
+    {
+     "songId": "oPig8dLf",
+     "columnId": "vT3RTCAn",
+     "from": "done",
+     "to": "na",
+     "at": 1796410419189
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "vT3RTCAn",
+     "from": "done",
+     "to": "na",
+     "at": 1796410419752
+    },
+    {
+     "songId": "oPig8dLf",
+     "columnId": "BQWPsl4q",
+     "from": "progress",
+     "to": "next",
+     "at": 1796410429248
+    },
+    {
+     "songId": "oPig8dLf",
+     "columnId": "BQWPsl4q",
+     "from": "next",
+     "to": "progress",
+     "at": 1796410430348
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "BwysA91C",
+     "from": "next",
+     "to": "progress",
+     "at": 1796438300989
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "BwysA91C",
+     "from": "progress",
+     "to": "next",
+     "at": 1796438302118
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "BwysA91C",
+     "from": "next",
+     "to": "progress",
+     "at": 1796438314987
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "BwysA91C",
+     "from": "progress",
+     "to": "next",
+     "at": 1796438316314
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "BwysA91C",
+     "from": "next",
+     "to": "progress",
+     "at": 1796438316576
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "BwysA91C",
+     "from": "progress",
+     "to": "done",
+     "at": 1796438316802
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "BwysA91C",
+     "from": "done",
+     "to": "progress",
+     "at": 1796438317502
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "BwysA91C",
+     "from": "progress",
+     "to": "next",
+     "at": 1796438317993
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "BwysA91C",
+     "from": "next",
+     "to": "progress",
+     "at": 1796438318385
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "BwysA91C",
+     "from": "progress",
+     "to": "next",
+     "at": 1796438319686
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "BwysA91C",
+     "from": "next",
+     "to": "done",
+     "at": 1796438320656
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "BwysA91C",
+     "from": "done",
+     "to": "next",
+     "at": 1796438321117
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "vRcMgVRn",
+     "from": "next",
+     "to": "progress",
+     "at": 1796438323481
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "vRcMgVRn",
+     "from": "progress",
+     "to": "done",
+     "at": 1796438323933
+    },
+    {
+     "songId": "u0mGTdwd",
+     "columnId": "vRcMgVRn",
+     "from": "done",
+     "to": "next",
+     "at": 1796438324313
+    }
+   ],
+   "schema": 2,
+   "artwork": "seed/0d03cf50.webp"
+  },
+  {
+   "id": "fhU9_YPByh",
+   "title": "If I Knew EP",
+   "artist": "Jesse Spencer",
+   "type": "ep",
+   "accent": "#38bdf8",
+   "createdAt": 1796401561986,
+   "columns": [
+    {
+     "id": "MLOrV0Pq",
+     "name": "Drums",
+     "kind": "part"
+    },
+    {
+     "id": "_NP0nTe_",
+     "name": "Percussion",
+     "kind": "part"
+    },
+    {
+     "id": "RHMfiyK5",
+     "name": "Bass",
+     "kind": "part"
+    },
+    {
+     "id": "r_dwnWy_",
+     "name": "Acoustic",
+     "kind": "part"
+    },
+    {
+     "id": "NQ2ZK-Jx",
+     "name": "Electric",
+     "kind": "part"
+    },
+    {
+     "id": "gp1Tv6Ou",
+     "name": "Piano",
+     "kind": "part"
+    },
+    {
+     "id": "oZPzaW0B",
+     "name": "Synth",
+     "kind": "part"
+    },
+    {
+     "id": "b09Lfsqx",
+     "name": "Orchestra",
+     "kind": "part"
+    },
+    {
+     "id": "P6nwZ9Zp",
+     "name": "VOX",
+     "kind": "part"
+    },
+    {
+     "id": "Tg0WKw6p",
+     "name": "BGVs",
+     "kind": "part"
+    },
+    {
+     "id": "fhU9_YPByh-mix",
+     "name": "Mix",
+     "kind": "mix"
+    },
+    {
+     "id": "fhU9_YPByh-master",
+     "name": "Master",
+     "kind": "master"
+    }
+   ],
+   "songs": [
+    {
+     "id": "8n3xWRDc",
+     "title": "If I Knew",
+     "locked": false,
+     "notes": ""
+    },
+    {
+     "id": "DxpKkLcN",
+     "title": "Before I Go",
+     "locked": false,
+     "notes": ""
+    },
+    {
+     "id": "bJVVKv1z",
+     "title": "Your Story",
+     "locked": false,
+     "notes": ""
+    },
+    {
+     "id": "Nd8aMQgW",
+     "title": "Love So Perfect",
+     "locked": false,
+     "notes": ""
+    },
+    {
+     "id": "DLwNZfqK",
+     "title": "Night of the Truth",
+     "locked": false,
+     "notes": ""
+    }
+   ],
+   "cells": {
+    "DxpKkLcN:MLOrV0Pq": {
+     "state": "done"
+    },
+    "DxpKkLcN:gp1Tv6Ou": {
+     "state": "done"
+    },
+    "DxpKkLcN:r_dwnWy_": {
+     "state": "na"
+    },
+    "DxpKkLcN:oZPzaW0B": {
+     "state": "done"
+    },
+    "DxpKkLcN:b09Lfsqx": {
+     "state": "na"
+    },
+    "DxpKkLcN:_NP0nTe_": {
+     "state": "done"
+    },
+    "8n3xWRDc:MLOrV0Pq": {
+     "state": "done"
+    },
+    "8n3xWRDc:RHMfiyK5": {
+     "state": "done"
+    },
+    "8n3xWRDc:gp1Tv6Ou": {
+     "state": "done"
+    },
+    "8n3xWRDc:r_dwnWy_": {
+     "state": "done"
+    },
+    "8n3xWRDc:oZPzaW0B": {
+     "state": "done"
+    },
+    "8n3xWRDc:b09Lfsqx": {
+     "state": "done"
+    },
+    "8n3xWRDc:_NP0nTe_": {
+     "state": "done"
+    },
+    "8n3xWRDc:P6nwZ9Zp": {
+     "state": "next"
+    },
+    "Nd8aMQgW:MLOrV0Pq": {
+     "state": "done"
+    },
+    "Nd8aMQgW:RHMfiyK5": {
+     "state": "done"
+    },
+    "Nd8aMQgW:gp1Tv6Ou": {
+     "state": "progress"
+    },
+    "Nd8aMQgW:r_dwnWy_": {
+     "state": "na"
+    },
+    "Nd8aMQgW:b09Lfsqx": {
+     "state": "na"
+    },
+    "Nd8aMQgW:_NP0nTe_": {
+     "state": "next"
+    },
+    "bJVVKv1z:MLOrV0Pq": {
+     "state": "done"
+    },
+    "bJVVKv1z:gp1Tv6Ou": {
+     "state": "done"
+    },
+    "bJVVKv1z:r_dwnWy_": {
+     "state": "done"
+    },
+    "bJVVKv1z:oZPzaW0B": {
+     "state": "done"
+    },
+    "bJVVKv1z:b09Lfsqx": {
+     "state": "done"
+    },
+    "8n3xWRDc:NQ2ZK-Jx": {
+     "state": "done"
+    },
+    "8n3xWRDc:fhU9_YPByh-mix": {
+     "state": "next"
+    },
+    "8n3xWRDc:Tg0WKw6p": {
+     "state": "na"
+    },
+    "DxpKkLcN:Tg0WKw6p": {
+     "state": "na"
+    },
+    "bJVVKv1z:Tg0WKw6p": {
+     "state": "na"
+    },
+    "Nd8aMQgW:Tg0WKw6p": {
+     "state": "na"
+    },
+    "DLwNZfqK:Tg0WKw6p": {
+     "state": "na"
+    }
+   },
+   "events": [
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "MLOrV0Pq",
+     "from": "done",
+     "to": "next",
+     "at": 1796401572412
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "MLOrV0Pq",
+     "from": "next",
+     "to": "progress",
+     "at": 1796401573094
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "MLOrV0Pq",
+     "from": "progress",
+     "to": "done",
+     "at": 1796401573827
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "MLOrV0Pq",
+     "from": "done",
+     "to": "next",
+     "at": 1796401592449
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "MLOrV0Pq",
+     "from": "next",
+     "to": "progress",
+     "at": 1796401592756
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "MLOrV0Pq",
+     "from": "progress",
+     "to": "done",
+     "at": 1796401592907
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "MLOrV0Pq",
+     "from": "done",
+     "to": "progress",
+     "at": 1796401593573
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "Re3_UCsy",
+     "from": "next",
+     "to": "progress",
+     "at": 1796401636405
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "Re3_UCsy",
+     "from": "progress",
+     "to": "done",
+     "at": 1796401636941
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "Re3_UCsy",
+     "from": "done",
+     "to": "next",
+     "at": 1796401637648
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "MLOrV0Pq",
+     "from": "progress",
+     "to": "done",
+     "at": 1796409910420
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "MLOrV0Pq",
+     "from": "done",
+     "to": "progress",
+     "at": 1796409911421
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "MLOrV0Pq",
+     "from": "progress",
+     "to": "done",
+     "at": 1796409911761
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "gp1Tv6Ou",
+     "from": "done",
+     "to": "next",
+     "at": 1796409915813
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "gp1Tv6Ou",
+     "from": "next",
+     "to": "progress",
+     "at": 1796409916546
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "gp1Tv6Ou",
+     "from": "progress",
+     "to": "done",
+     "at": 1796409917833
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "r_dwnWy_",
+     "from": "na",
+     "to": "done",
+     "at": 1796409919434
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "r_dwnWy_",
+     "from": "done",
+     "to": "next",
+     "at": 1796409921211
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "r_dwnWy_",
+     "from": "next",
+     "to": "progress",
+     "at": 1796409923887
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "r_dwnWy_",
+     "from": "progress",
+     "to": "done",
+     "at": 1796409925149
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "r_dwnWy_",
+     "from": "done",
+     "to": "next",
+     "at": 1796409925706
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "P6nwZ9Zp",
+     "from": "progress",
+     "to": "next",
+     "at": 1796410067111
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "H-X3Nqh6",
+     "from": "done",
+     "to": "na",
+     "at": 1796410178610
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "H-X3Nqh6",
+     "from": "na",
+     "to": "next",
+     "at": 1796410180486
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "H-X3Nqh6",
+     "from": "done",
+     "to": "na",
+     "at": 1796410181165
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "H-X3Nqh6",
+     "from": "next",
+     "to": "done",
+     "at": 1796410186360
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "H-X3Nqh6",
+     "from": "done",
+     "to": "na",
+     "at": 1796410187978
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "H-X3Nqh6",
+     "from": "na",
+     "to": "next",
+     "at": 1796410189665
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "H-X3Nqh6",
+     "from": "next",
+     "to": "na",
+     "at": 1796410191019
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "H-X3Nqh6",
+     "from": "na",
+     "to": "next",
+     "at": 1796410191711
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "H-X3Nqh6",
+     "from": "next",
+     "to": "na",
+     "at": 1796410192185
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "H-X3Nqh6",
+     "from": "na",
+     "to": "next",
+     "at": 1796410193314
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "H-X3Nqh6",
+     "from": "next",
+     "to": "na",
+     "at": 1796410193871
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "H-X3Nqh6",
+     "from": "na",
+     "to": "next",
+     "at": 1796410196528
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "H-X3Nqh6",
+     "from": "next",
+     "to": "na",
+     "at": 1796410197165
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "H-X3Nqh6",
+     "from": "na",
+     "to": "next",
+     "at": 1796410197448
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "H-X3Nqh6",
+     "from": "next",
+     "to": "na",
+     "at": 1796410197787
+    },
+    {
+     "songId": "bJVVKv1z",
+     "columnId": "H-X3Nqh6",
+     "from": "na",
+     "to": "next",
+     "at": 1796410200869
+    },
+    {
+     "songId": "bJVVKv1z",
+     "columnId": "H-X3Nqh6",
+     "from": "next",
+     "to": "na",
+     "at": 1796410201862
+    },
+    {
+     "songId": "Nd8aMQgW",
+     "columnId": "_NP0nTe_",
+     "from": "progress",
+     "to": "next",
+     "at": 1796410209780
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "oZPzaW0B",
+     "from": "done",
+     "to": "next",
+     "at": 1796410523666
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "oZPzaW0B",
+     "from": "next",
+     "to": "progress",
+     "at": 1796410524229
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "oZPzaW0B",
+     "from": "progress",
+     "to": "done",
+     "at": 1796410524532
+    },
+    {
+     "songId": "Nd8aMQgW",
+     "columnId": "gp1Tv6Ou",
+     "from": "progress",
+     "to": "next",
+     "at": 1796438627255
+    },
+    {
+     "songId": "Nd8aMQgW",
+     "columnId": "gp1Tv6Ou",
+     "from": "next",
+     "to": "progress",
+     "at": 1796438627697
+    },
+    {
+     "songId": "Nd8aMQgW",
+     "columnId": "gp1Tv6Ou",
+     "from": "progress",
+     "to": "done",
+     "at": 1796438628080
+    },
+    {
+     "songId": "Nd8aMQgW",
+     "columnId": "gp1Tv6Ou",
+     "from": "done",
+     "to": "progress",
+     "at": 1796438628742
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "r_dwnWy_",
+     "from": "next",
+     "to": "na",
+     "at": 1796489389573
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "r_dwnWy_",
+     "from": "na",
+     "to": "next",
+     "at": 1796489391755
+    },
+    {
+     "songId": "DxpKkLcN",
+     "columnId": "r_dwnWy_",
+     "from": "next",
+     "to": "na",
+     "at": 1796489392885
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "NQ2ZK-Jx",
+     "from": "next",
+     "to": "done",
+     "at": 1796489407738
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "P6nwZ9Zp",
+     "from": "next",
+     "to": "done",
+     "at": 1796489414041
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "fhU9_YPByh-mix",
+     "from": "next",
+     "to": "done",
+     "at": 1796489414604
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "fhU9_YPByh-mix",
+     "from": "done",
+     "to": "next",
+     "at": 1796489418305
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "fhU9_YPByh-mix",
+     "from": "next",
+     "to": "done",
+     "at": 1796489420213
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "fhU9_YPByh-mix",
+     "from": "done",
+     "to": "next",
+     "at": 1796489421975
+    },
+    {
+     "songId": "8n3xWRDc",
+     "columnId": "P6nwZ9Zp",
+     "from": "done",
+     "to": "next",
+     "at": 1796489422663
+    },
+    {
+     "songId": "Nd8aMQgW",
+     "columnId": "MLOrV0Pq",
+     "from": "progress",
+     "to": "done",
+     "at": 1796489444134
+    }
+   ],
+   "schema": 2,
+   "artwork": "seed/26185ddc.webp"
+  },
+  {
+   "id": "-WlrWZ-hUD",
+   "title": "IF THE MOUNTAINS",
+   "artist": "If the Mountains",
+   "type": "ep",
+   "accent": "#f87171",
+   "createdAt": 1796414035137,
+   "columns": [
+    {
+     "id": "aoVOdcCF",
+     "name": "Drums",
+     "kind": "part"
+    },
+    {
+     "id": "3mP4-hZK",
+     "name": "Percussion",
+     "kind": "part"
+    },
+    {
+     "id": "LVVvIh4c",
+     "name": "Bass",
+     "kind": "part"
+    },
+    {
+     "id": "9sHJh0d5",
+     "name": "Acoustic",
+     "kind": "part"
+    },
+    {
+     "id": "laCS2ilC",
+     "name": "Electric",
+     "kind": "part"
+    },
+    {
+     "id": "4fH8qfIw",
+     "name": "Piano",
+     "kind": "part"
+    },
+    {
+     "id": "GV7WT6vL",
+     "name": "Synth",
+     "kind": "part"
+    },
+    {
+     "id": "9Ln3fmyC",
+     "name": "Orchestra",
+     "kind": "part"
+    },
+    {
+     "id": "eh1C1t8J",
+     "name": "VOX",
+     "kind": "part"
+    },
+    {
+     "id": "O49PvycL",
+     "name": "BGVs",
+     "kind": "part"
+    },
+    {
+     "id": "6_CdKGV7",
+     "name": "Vox Edit",
+     "kind": "edit"
+    },
+    {
+     "id": "-WlrWZ-hUD-mix",
+     "name": "Mix",
+     "kind": "mix"
+    },
+    {
+     "id": "-WlrWZ-hUD-master",
+     "name": "Master",
+     "kind": "master"
+    }
+   ],
+   "songs": [
+    {
+     "id": "gXRweEdz",
+     "title": "THE HILLS CRY OUT",
+     "locked": false,
+     "notes": ""
+    },
+    {
+     "id": "HfKilr-f",
+     "title": "THE BEAST AND RAVEN",
+     "locked": false,
+     "notes": ""
+    },
+    {
+     "id": "_kagvs3-",
+     "title": "IF THE MOUNTAINS",
+     "locked": false,
+     "notes": ""
+    },
+    {
+     "id": "3q-bQYYa",
+     "title": "BUT GOD",
+     "locked": false,
+     "notes": ""
+    },
+    {
+     "id": "UXvrMP4k",
+     "title": "FAITHFULNESS",
+     "locked": false,
+     "notes": ""
+    },
+    {
+     "id": "WIQ6yyzO",
+     "title": "PEACE FOR TOMORROW",
+     "locked": false,
+     "notes": ""
+    }
+   ],
+   "cells": {
+    "gXRweEdz:LVVvIh4c": {
+     "state": "done"
+    },
+    "HfKilr-f:LVVvIh4c": {
+     "state": "done"
+    },
+    "_kagvs3-:LVVvIh4c": {
+     "state": "done"
+    },
+    "3q-bQYYa:LVVvIh4c": {
+     "state": "done"
+    },
+    "UXvrMP4k:LVVvIh4c": {
+     "state": "done"
+    },
+    "WIQ6yyzO:LVVvIh4c": {
+     "state": "done"
+    },
+    "gXRweEdz:aoVOdcCF": {
+     "state": "done"
+    },
+    "HfKilr-f:aoVOdcCF": {
+     "state": "done"
+    },
+    "_kagvs3-:aoVOdcCF": {
+     "state": "done"
+    },
+    "3q-bQYYa:aoVOdcCF": {
+     "state": "done"
+    },
+    "UXvrMP4k:aoVOdcCF": {
+     "state": "done"
+    },
+    "WIQ6yyzO:aoVOdcCF": {
+     "state": "done"
+    },
+    "gXRweEdz:9sHJh0d5": {
+     "state": "done"
+    },
+    "HfKilr-f:9sHJh0d5": {
+     "state": "done"
+    },
+    "_kagvs3-:9sHJh0d5": {
+     "state": "done"
+    },
+    "3q-bQYYa:9sHJh0d5": {
+     "state": "done"
+    },
+    "UXvrMP4k:9sHJh0d5": {
+     "state": "done"
+    },
+    "WIQ6yyzO:9sHJh0d5": {
+     "state": "done"
+    },
+    "gXRweEdz:4fH8qfIw": {
+     "state": "done"
+    },
+    "HfKilr-f:4fH8qfIw": {
+     "state": "done"
+    },
+    "_kagvs3-:4fH8qfIw": {
+     "state": "done"
+    },
+    "3q-bQYYa:4fH8qfIw": {
+     "state": "done"
+    },
+    "UXvrMP4k:4fH8qfIw": {
+     "state": "done"
+    },
+    "WIQ6yyzO:4fH8qfIw": {
+     "state": "done"
+    },
+    "gXRweEdz:GV7WT6vL": {
+     "state": "done"
+    },
+    "HfKilr-f:GV7WT6vL": {
+     "state": "done"
+    },
+    "_kagvs3-:GV7WT6vL": {
+     "state": "done"
+    },
+    "3q-bQYYa:GV7WT6vL": {
+     "state": "done"
+    },
+    "UXvrMP4k:GV7WT6vL": {
+     "state": "done"
+    },
+    "WIQ6yyzO:GV7WT6vL": {
+     "state": "done"
+    },
+    "gXRweEdz:9Ln3fmyC": {
+     "state": "done"
+    },
+    "HfKilr-f:9Ln3fmyC": {
+     "state": "done"
+    },
+    "_kagvs3-:9Ln3fmyC": {
+     "state": "done"
+    },
+    "3q-bQYYa:9Ln3fmyC": {
+     "state": "done"
+    },
+    "UXvrMP4k:9Ln3fmyC": {
+     "state": "done"
+    },
+    "WIQ6yyzO:9Ln3fmyC": {
+     "state": "done"
+    },
+    "gXRweEdz:laCS2ilC": {
+     "state": "done"
+    },
+    "gXRweEdz:3mP4-hZK": {
+     "state": "next"
+    },
+    "gXRweEdz:eh1C1t8J": {
+     "state": "next"
+    },
+    "gXRweEdz:O49PvycL": {
+     "state": "next"
+    },
+    "gXRweEdz:6_CdKGV7": {
+     "state": "next"
+    },
+    "gXRweEdz:-WlrWZ-hUD-mix": {
+     "state": "next"
+    },
+    "gXRweEdz:-WlrWZ-hUD-master": {
+     "state": "next"
+    }
+   },
+   "events": [
+    {
+     "songId": "gXRweEdz",
+     "columnId": "LVVvIh4c",
+     "from": "next",
+     "to": "done",
+     "at": 1796430484869
+    },
+    {
+     "songId": "HfKilr-f",
+     "columnId": "LVVvIh4c",
+     "from": "next",
+     "to": "done",
+     "at": 1796430485543
+    },
+    {
+     "songId": "_kagvs3-",
+     "columnId": "LVVvIh4c",
+     "from": "next",
+     "to": "done",
+     "at": 1796430486852
+    },
+    {
+     "songId": "3q-bQYYa",
+     "columnId": "LVVvIh4c",
+     "from": "next",
+     "to": "done",
+     "at": 1796430487492
+    },
+    {
+     "songId": "UXvrMP4k",
+     "columnId": "LVVvIh4c",
+     "from": "next",
+     "to": "done",
+     "at": 1796430488125
+    },
+    {
+     "songId": "WIQ6yyzO",
+     "columnId": "LVVvIh4c",
+     "from": "next",
+     "to": "done",
+     "at": 1796430488466
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "aoVOdcCF",
+     "from": "next",
+     "to": "done",
+     "at": 1796430491626
+    },
+    {
+     "songId": "HfKilr-f",
+     "columnId": "aoVOdcCF",
+     "from": "next",
+     "to": "done",
+     "at": 1796430492230
+    },
+    {
+     "songId": "_kagvs3-",
+     "columnId": "aoVOdcCF",
+     "from": "next",
+     "to": "done",
+     "at": 1796430492638
+    },
+    {
+     "songId": "3q-bQYYa",
+     "columnId": "aoVOdcCF",
+     "from": "next",
+     "to": "done",
+     "at": 1796430492997
+    },
+    {
+     "songId": "UXvrMP4k",
+     "columnId": "aoVOdcCF",
+     "from": "next",
+     "to": "done",
+     "at": 1796430493330
+    },
+    {
+     "songId": "WIQ6yyzO",
+     "columnId": "aoVOdcCF",
+     "from": "next",
+     "to": "done",
+     "at": 1796430493642
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "9sHJh0d5",
+     "from": "next",
+     "to": "done",
+     "at": 1796430494889
+    },
+    {
+     "songId": "HfKilr-f",
+     "columnId": "9sHJh0d5",
+     "from": "next",
+     "to": "done",
+     "at": 1796430495257
+    },
+    {
+     "songId": "_kagvs3-",
+     "columnId": "9sHJh0d5",
+     "from": "next",
+     "to": "done",
+     "at": 1796430495582
+    },
+    {
+     "songId": "3q-bQYYa",
+     "columnId": "9sHJh0d5",
+     "from": "next",
+     "to": "done",
+     "at": 1796430495961
+    },
+    {
+     "songId": "UXvrMP4k",
+     "columnId": "9sHJh0d5",
+     "from": "next",
+     "to": "done",
+     "at": 1796430496315
+    },
+    {
+     "songId": "WIQ6yyzO",
+     "columnId": "9sHJh0d5",
+     "from": "next",
+     "to": "done",
+     "at": 1796430496671
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "4fH8qfIw",
+     "from": "next",
+     "to": "done",
+     "at": 1796430504509
+    },
+    {
+     "songId": "HfKilr-f",
+     "columnId": "4fH8qfIw",
+     "from": "next",
+     "to": "done",
+     "at": 1796430504865
+    },
+    {
+     "songId": "_kagvs3-",
+     "columnId": "4fH8qfIw",
+     "from": "next",
+     "to": "done",
+     "at": 1796430505294
+    },
+    {
+     "songId": "3q-bQYYa",
+     "columnId": "4fH8qfIw",
+     "from": "next",
+     "to": "done",
+     "at": 1796430505706
+    },
+    {
+     "songId": "UXvrMP4k",
+     "columnId": "4fH8qfIw",
+     "from": "next",
+     "to": "done",
+     "at": 1796430506079
+    },
+    {
+     "songId": "WIQ6yyzO",
+     "columnId": "4fH8qfIw",
+     "from": "next",
+     "to": "done",
+     "at": 1796430506416
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "GV7WT6vL",
+     "from": "next",
+     "to": "done",
+     "at": 1796430508359
+    },
+    {
+     "songId": "HfKilr-f",
+     "columnId": "GV7WT6vL",
+     "from": "next",
+     "to": "done",
+     "at": 1796430508708
+    },
+    {
+     "songId": "_kagvs3-",
+     "columnId": "GV7WT6vL",
+     "from": "next",
+     "to": "done",
+     "at": 1796430509048
+    },
+    {
+     "songId": "3q-bQYYa",
+     "columnId": "GV7WT6vL",
+     "from": "next",
+     "to": "done",
+     "at": 1796430509425
+    },
+    {
+     "songId": "UXvrMP4k",
+     "columnId": "GV7WT6vL",
+     "from": "next",
+     "to": "done",
+     "at": 1796430509825
+    },
+    {
+     "songId": "WIQ6yyzO",
+     "columnId": "GV7WT6vL",
+     "from": "next",
+     "to": "done",
+     "at": 1796430510206
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "9Ln3fmyC",
+     "from": "next",
+     "to": "done",
+     "at": 1796430514984
+    },
+    {
+     "songId": "HfKilr-f",
+     "columnId": "9Ln3fmyC",
+     "from": "next",
+     "to": "done",
+     "at": 1796430515246
+    },
+    {
+     "songId": "_kagvs3-",
+     "columnId": "9Ln3fmyC",
+     "from": "next",
+     "to": "done",
+     "at": 1796430515515
+    },
+    {
+     "songId": "3q-bQYYa",
+     "columnId": "9Ln3fmyC",
+     "from": "next",
+     "to": "done",
+     "at": 1796430515846
+    },
+    {
+     "songId": "UXvrMP4k",
+     "columnId": "9Ln3fmyC",
+     "from": "next",
+     "to": "done",
+     "at": 1796430516106
+    },
+    {
+     "songId": "WIQ6yyzO",
+     "columnId": "9Ln3fmyC",
+     "from": "next",
+     "to": "done",
+     "at": 1796430516479
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "aoVOdcCF",
+     "from": "done",
+     "to": "next",
+     "at": 1796445954075
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "aoVOdcCF",
+     "from": "next",
+     "to": "progress",
+     "at": 1796445956473
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "aoVOdcCF",
+     "from": "progress",
+     "to": "done",
+     "at": 1796445958291
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "aoVOdcCF",
+     "from": "done",
+     "to": "na",
+     "at": 1796445960382
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "aoVOdcCF",
+     "from": "na",
+     "to": "done",
+     "at": 1796445964627
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "laCS2ilC",
+     "from": "next",
+     "to": "progress",
+     "at": 1796445971102
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "laCS2ilC",
+     "from": "progress",
+     "to": "next",
+     "at": 1796445972168
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "laCS2ilC",
+     "from": "next",
+     "to": "progress",
+     "at": 1796445972568
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "laCS2ilC",
+     "from": "progress",
+     "to": "done",
+     "at": 1796445973668
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "3mP4-hZK",
+     "from": "next",
+     "to": "done",
+     "at": 1796445974343
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "4_STDvng",
+     "from": "next",
+     "to": "done",
+     "at": 1796445974676
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "eh1C1t8J",
+     "from": "next",
+     "to": "done",
+     "at": 1796445975020
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "O49PvycL",
+     "from": "next",
+     "to": "done",
+     "at": 1796445976922
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "6_CdKGV7",
+     "from": "next",
+     "to": "done",
+     "at": 1796445978443
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "-WlrWZ-hUD-mix",
+     "from": "next",
+     "to": "done",
+     "at": 1796445981088
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "-WlrWZ-hUD-master",
+     "from": "next",
+     "to": "done",
+     "at": 1796445982935
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "-WlrWZ-hUD-master",
+     "from": "done",
+     "to": "next",
+     "at": 1796445986993
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "-WlrWZ-hUD-mix",
+     "from": "done",
+     "to": "next",
+     "at": 1796445987438
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "6_CdKGV7",
+     "from": "done",
+     "to": "next",
+     "at": 1796445987818
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "O49PvycL",
+     "from": "done",
+     "to": "next",
+     "at": 1796445988726
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "eh1C1t8J",
+     "from": "done",
+     "to": "next",
+     "at": 1796445989126
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "4_STDvng",
+     "from": "done",
+     "to": "next",
+     "at": 1796445989924
+    },
+    {
+     "songId": "gXRweEdz",
+     "columnId": "3mP4-hZK",
+     "from": "done",
+     "to": "next",
+     "at": 1796445990293
+    }
+   ],
+   "artwork": "seed/a263f042.webp",
+   "schema": 2
+  },
+  {
+   "id": "xO_JgEqy_h",
+   "title": "Only Reason",
+   "artist": "Stellan",
+   "type": "single",
+   "accent": "#e5e7eb",
+   "createdAt": 1796419510997,
+   "columns": [
+    {
+     "id": "gOulhdEN",
+     "name": "Drums",
+     "kind": "part"
+    },
+    {
+     "id": "WHYdryCs",
+     "name": "Percussion",
+     "kind": "part"
+    },
+    {
+     "id": "qPmZDWE1",
+     "name": "Bass",
+     "kind": "part"
+    },
+    {
+     "id": "P0n9PDwx",
+     "name": "Acoustic",
+     "kind": "part"
+    },
+    {
+     "id": "IK8zOj27",
+     "name": "Electric",
+     "kind": "part"
+    },
+    {
+     "id": "IY4Hq-Yv",
+     "name": "Rhythm Gtr",
+     "kind": "part"
+    },
+    {
+     "id": "GfxmNaxy",
+     "name": "Lead Gtr",
+     "kind": "part"
+    },
+    {
+     "id": "3826SPHy",
+     "name": "Piano",
+     "kind": "part"
+    },
+    {
+     "id": "5ssxevnm",
+     "name": "Synth",
+     "kind": "part"
+    },
+    {
+     "id": "IcIDcJCd",
+     "name": "Orchestra",
+     "kind": "part"
+    },
+    {
+     "id": "_dLDZUZm",
+     "name": "VOX",
+     "kind": "part"
+    },
+    {
+     "id": "lCXcElmt",
+     "name": "BGVs",
+     "kind": "part"
+    },
+    {
+     "id": "gamZbYh3",
+     "name": "Edits",
+     "kind": "edit"
+    },
+    {
+     "id": "xO_JgEqy_h-mix",
+     "name": "Mix",
+     "kind": "mix"
+    },
+    {
+     "id": "xO_JgEqy_h-master",
+     "name": "Master",
+     "kind": "master"
+    }
+   ],
+   "songs": [
+    {
+     "id": "BTK6T74M",
+     "title": "Only Reason",
+     "locked": false,
+     "notes": ""
+    }
+   ],
+   "cells": {
+    "BTK6T74M:gOulhdEN": {
+     "state": "done"
+    },
+    "BTK6T74M:qPmZDWE1": {
+     "state": "done"
+    },
+    "BTK6T74M:IY4Hq-Yv": {
+     "state": "done"
+    },
+    "BTK6T74M:GfxmNaxy": {
+     "state": "done"
+    },
+    "BTK6T74M:5ssxevnm": {
+     "state": "done"
+    },
+    "BTK6T74M:_dLDZUZm": {
+     "state": "done"
+    },
+    "BTK6T74M:lCXcElmt": {
+     "state": "done"
+    },
+    "BTK6T74M:WHYdryCs": {
+     "state": "done"
+    },
+    "BTK6T74M:gamZbYh3": {
+     "state": "done"
+    },
+    "BTK6T74M:xO_JgEqy_h-mix": {
+     "state": "progress"
+    },
+    "BTK6T74M:P0n9PDwx": {
+     "state": "na"
+    },
+    "BTK6T74M:IK8zOj27": {
+     "state": "na"
+    },
+    "BTK6T74M:3826SPHy": {
+     "state": "na"
+    },
+    "BTK6T74M:IcIDcJCd": {
+     "state": "na"
+    }
+   },
+   "events": [
+    {
+     "songId": "BTK6T74M",
+     "columnId": "gOulhdEN",
+     "from": "next",
+     "to": "progress",
+     "at": 1796430660125
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "qPmZDWE1",
+     "from": "next",
+     "to": "progress",
+     "at": 1796430661767
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "IY4Hq-Yv",
+     "from": "next",
+     "to": "progress",
+     "at": 1796430664300
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "GfxmNaxy",
+     "from": "next",
+     "to": "progress",
+     "at": 1796430664883
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "5ssxevnm",
+     "from": "next",
+     "to": "progress",
+     "at": 1796430667383
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "_dLDZUZm",
+     "from": "next",
+     "to": "progress",
+     "at": 1796430681067
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "lCXcElmt",
+     "from": "next",
+     "to": "progress",
+     "at": 1796430681800
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "WHYdryCs",
+     "from": "next",
+     "to": "progress",
+     "at": 1796430683100
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "gamZbYh3",
+     "from": "next",
+     "to": "progress",
+     "at": 1796430685142
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "gamZbYh3",
+     "from": "progress",
+     "to": "done",
+     "at": 1796430686087
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "gamZbYh3",
+     "from": "done",
+     "to": "next",
+     "at": 1796430686842
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "gamZbYh3",
+     "from": "next",
+     "to": "progress",
+     "at": 1796430687442
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "kzDCs9_C",
+     "from": "next",
+     "to": "progress",
+     "at": 1796430687925
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "kzDCs9_C",
+     "from": "progress",
+     "to": "done",
+     "at": 1796430688700
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "kzDCs9_C",
+     "from": "done",
+     "to": "next",
+     "at": 1796430690033
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "gOulhdEN",
+     "from": "progress",
+     "to": "done",
+     "at": 1796430736742
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "qPmZDWE1",
+     "from": "progress",
+     "to": "done",
+     "at": 1796430737455
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "IY4Hq-Yv",
+     "from": "progress",
+     "to": "done",
+     "at": 1796430738129
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "GfxmNaxy",
+     "from": "progress",
+     "to": "done",
+     "at": 1796430738805
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "5ssxevnm",
+     "from": "progress",
+     "to": "done",
+     "at": 1796430740791
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "WHYdryCs",
+     "from": "progress",
+     "to": "done",
+     "at": 1796430766626
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "_dLDZUZm",
+     "from": "progress",
+     "to": "done",
+     "at": 1796430768121
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "lCXcElmt",
+     "from": "progress",
+     "to": "done",
+     "at": 1796430769080
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "gamZbYh3",
+     "from": "progress",
+     "to": "next",
+     "at": 1796430770221
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "gamZbYh3",
+     "from": "next",
+     "to": "progress",
+     "at": 1796430770742
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "gamZbYh3",
+     "from": "progress",
+     "to": "done",
+     "at": 1796442014712
+    },
+    {
+     "songId": "BTK6T74M",
+     "columnId": "xO_JgEqy_h-mix",
+     "from": "next",
+     "to": "progress",
+     "at": 1796442015453
+    }
+   ],
+   "artwork": "seed/68864d87.webp",
+   "schema": 2
+  },
+  {
+   "id": "FpQwSjMScG",
+   "title": "Found in a Manger",
+   "artist": "Patty Spencer",
+   "type": "ep",
+   "accent": "#f472b6",
+   "createdAt": 1796427443414,
+   "columns": [
+    {
+     "id": "XAAakCj2",
+     "name": "Drums",
+     "kind": "part"
+    },
+    {
+     "id": "ljIr1LjQ",
+     "name": "Percussion",
+     "kind": "part"
+    },
+    {
+     "id": "WXUwVSM_",
+     "name": "Bass",
+     "kind": "part"
+    },
+    {
+     "id": "zG6XDb9U",
+     "name": "Acoustic",
+     "kind": "part"
+    },
+    {
+     "id": "OrL0_OAB",
+     "name": "Dulcimer",
+     "kind": "part"
+    },
+    {
+     "id": "6vKtatud",
+     "name": "Electric",
+     "kind": "part"
+    },
+    {
+     "id": "m9jNAOl7",
+     "name": "Piano",
+     "kind": "part"
+    },
+    {
+     "id": "LQhgrq1q",
+     "name": "Synth",
+     "kind": "part"
+    },
+    {
+     "id": "0BX4uTy1",
+     "name": "Orchestra",
+     "kind": "part"
+    },
+    {
+     "id": "pacyZyZV",
+     "name": "VOX",
+     "kind": "part"
+    },
+    {
+     "id": "DouJGGEf",
+     "name": "BGVs",
+     "kind": "part"
+    },
+    {
+     "id": "hZCpPO-s",
+     "name": "Vox Edit",
+     "kind": "edit"
+    },
+    {
+     "id": "FpQwSjMScG-mix",
+     "name": "Mix",
+     "kind": "mix"
+    },
+    {
+     "id": "FpQwSjMScG-master",
+     "name": "Master",
+     "kind": "master"
+    }
+   ],
+   "songs": [
+    {
+     "id": "eGjEfjG2",
+     "title": "Found in a Manger",
+     "locked": false,
+     "notes": ""
+    },
+    {
+     "id": "obqM7ECQ",
+     "title": "Found in a Manger - Kids Version",
+     "locked": false,
+     "notes": ""
+    }
+   ],
+   "cells": {
+    "eGjEfjG2:XAAakCj2": {
+     "state": "done"
+    },
+    "obqM7ECQ:XAAakCj2": {
+     "state": "done"
+    },
+    "obqM7ECQ:WXUwVSM_": {
+     "state": "done"
+    },
+    "eGjEfjG2:WXUwVSM_": {
+     "state": "done"
+    },
+    "eGjEfjG2:m9jNAOl7": {
+     "state": "done"
+    },
+    "obqM7ECQ:m9jNAOl7": {
+     "state": "done"
+    },
+    "eGjEfjG2:zG6XDb9U": {
+     "state": "done"
+    },
+    "obqM7ECQ:zG6XDb9U": {
+     "state": "done"
+    },
+    "eGjEfjG2:2MgWgzKH": {
+     "state": "na"
+    },
+    "obqM7ECQ:2MgWgzKH": {
+     "state": "na"
+    },
+    "eGjEfjG2:-wkprMPd": {
+     "state": "done"
+    },
+    "obqM7ECQ:-wkprMPd": {
+     "state": "done"
+    },
+    "eGjEfjG2:0BX4uTy1": {
+     "state": "done"
+    },
+    "obqM7ECQ:0BX4uTy1": {
+     "state": "done"
+    },
+    "eGjEfjG2:ljIr1LjQ": {
+     "state": "done"
+    },
+    "obqM7ECQ:ljIr1LjQ": {
+     "state": "done"
+    },
+    "eGjEfjG2:pacyZyZV": {
+     "state": "done"
+    },
+    "obqM7ECQ:pacyZyZV": {
+     "state": "done"
+    },
+    "eGjEfjG2:DouJGGEf": {
+     "state": "done"
+    },
+    "obqM7ECQ:DouJGGEf": {
+     "state": "done"
+    },
+    "eGjEfjG2:hZCpPO-s": {
+     "state": "done"
+    },
+    "obqM7ECQ:hZCpPO-s": {
+     "state": "done"
+    },
+    "eGjEfjG2:OrL0_OAB": {
+     "state": "done"
+    },
+    "obqM7ECQ:OrL0_OAB": {
+     "state": "done"
+    },
+    "eGjEfjG2:LQhgrq1q": {
+     "state": "done"
+    },
+    "obqM7ECQ:LQhgrq1q": {
+     "state": "done"
+    },
+    "eGjEfjG2:FpQwSjMScG-mix": {
+     "state": "done"
+    },
+    "obqM7ECQ:FpQwSjMScG-mix": {
+     "state": "done"
+    },
+    "eGjEfjG2:FpQwSjMScG-master": {
+     "state": "done"
+    },
+    "obqM7ECQ:FpQwSjMScG-master": {
+     "state": "done"
+    },
+    "eGjEfjG2:6vKtatud": {
+     "state": "na"
+    },
+    "obqM7ECQ:6vKtatud": {
+     "state": "na"
+    }
+   },
+   "events": [
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "XAAakCj2",
+     "from": "next",
+     "to": "done",
+     "at": 1796428155560
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "XAAakCj2",
+     "from": "next",
+     "to": "done",
+     "at": 1796428156183
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "WXUwVSM_",
+     "from": "next",
+     "to": "done",
+     "at": 1796428156440
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "WXUwVSM_",
+     "from": "next",
+     "to": "done",
+     "at": 1796428156712
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "m9jNAOl7",
+     "from": "next",
+     "to": "done",
+     "at": 1796428157006
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "m9jNAOl7",
+     "from": "next",
+     "to": "done",
+     "at": 1796428157354
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "zG6XDb9U",
+     "from": "next",
+     "to": "done",
+     "at": 1796428157857
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "zG6XDb9U",
+     "from": "next",
+     "to": "done",
+     "at": 1796428158229
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "2MgWgzKH",
+     "from": "next",
+     "to": "na",
+     "at": 1796428160121
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "2MgWgzKH",
+     "from": "next",
+     "to": "na",
+     "at": 1796428160937
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "2MgWgzKH",
+     "from": "na",
+     "to": "next",
+     "at": 1796428160954
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "2MgWgzKH",
+     "from": "next",
+     "to": "na",
+     "at": 1796428162708
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "-wkprMPd",
+     "from": "next",
+     "to": "done",
+     "at": 1796428164646
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "-wkprMPd",
+     "from": "next",
+     "to": "done",
+     "at": 1796428165070
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "0BX4uTy1",
+     "from": "next",
+     "to": "done",
+     "at": 1796428165563
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "0BX4uTy1",
+     "from": "next",
+     "to": "done",
+     "at": 1796428165904
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "ljIr1LjQ",
+     "from": "next",
+     "to": "done",
+     "at": 1796428166418
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "ljIr1LjQ",
+     "from": "next",
+     "to": "done",
+     "at": 1796428166745
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "3zKQlSGe",
+     "from": "next",
+     "to": "done",
+     "at": 1796428167245
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "3zKQlSGe",
+     "from": "next",
+     "to": "done",
+     "at": 1796428167598
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "pacyZyZV",
+     "from": "next",
+     "to": "done",
+     "at": 1796428168116
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "pacyZyZV",
+     "from": "next",
+     "to": "done",
+     "at": 1796428168448
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "DouJGGEf",
+     "from": "next",
+     "to": "done",
+     "at": 1796428168904
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "DouJGGEf",
+     "from": "next",
+     "to": "done",
+     "at": 1796428169234
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "hZCpPO-s",
+     "from": "next",
+     "to": "done",
+     "at": 1796428174471
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "hZCpPO-s",
+     "from": "next",
+     "to": "done",
+     "at": 1796428175648
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "VqnYbSQW",
+     "from": "next",
+     "to": "done",
+     "at": 1796428177187
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "VqnYbSQW",
+     "from": "next",
+     "to": "done",
+     "at": 1796428177629
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "OrL0_OAB",
+     "from": "next",
+     "to": "done",
+     "at": 1796428263409
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "OrL0_OAB",
+     "from": "next",
+     "to": "done",
+     "at": 1796428263798
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "LQhgrq1q",
+     "from": "next",
+     "to": "done",
+     "at": 1796428318067
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "LQhgrq1q",
+     "from": "next",
+     "to": "done",
+     "at": 1796428318496
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "hZCpPO-s",
+     "from": "done",
+     "to": "next",
+     "at": 1796440550081
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "hZCpPO-s",
+     "from": "done",
+     "to": "next",
+     "at": 1796440551055
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "hZCpPO-s",
+     "from": "next",
+     "to": "progress",
+     "at": 1796440553705
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "hZCpPO-s",
+     "from": "next",
+     "to": "progress",
+     "at": 1796440555197
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "hZCpPO-s",
+     "from": "progress",
+     "to": "done",
+     "at": 1796440555989
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "hZCpPO-s",
+     "from": "progress",
+     "to": "done",
+     "at": 1796440558288
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "FpQwSjMScG-mix",
+     "from": "next",
+     "to": "progress",
+     "at": 1796440564975
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "FpQwSjMScG-mix",
+     "from": "progress",
+     "to": "done",
+     "at": 1796440566505
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "FpQwSjMScG-mix",
+     "from": "next",
+     "to": "progress",
+     "at": 1796440567196
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "FpQwSjMScG-mix",
+     "from": "progress",
+     "to": "done",
+     "at": 1796440569889
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "FpQwSjMScG-master",
+     "from": "next",
+     "to": "progress",
+     "at": 1796440571280
+    },
+    {
+     "songId": "eGjEfjG2",
+     "columnId": "FpQwSjMScG-master",
+     "from": "progress",
+     "to": "done",
+     "at": 1796440572457
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "FpQwSjMScG-master",
+     "from": "next",
+     "to": "progress",
+     "at": 1796440574180
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "FpQwSjMScG-master",
+     "from": "progress",
+     "to": "done",
+     "at": 1796440574630
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "FpQwSjMScG-master",
+     "from": "done",
+     "to": "next",
+     "at": 1796440580038
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "FpQwSjMScG-master",
+     "from": "next",
+     "to": "progress",
+     "at": 1796440581038
+    },
+    {
+     "songId": "obqM7ECQ",
+     "columnId": "FpQwSjMScG-master",
+     "from": "progress",
+     "to": "done",
+     "at": 1796440582047
+    }
+   ],
+   "artwork": "seed/f6823015.webp",
+   "schema": 2
+  },
+  {
+   "id": "t_w57QAipk",
+   "title": "Christmas Coming Soon",
+   "artist": "Breach & Bellow",
+   "type": "single",
+   "accent": "#f472b6",
+   "year": 2025,
+   "createdAt": 1796439670215,
+   "columns": [
+    {
+     "id": "ptFeV3WN",
+     "name": "Drums",
+     "kind": "part"
+    },
+    {
+     "id": "PaPlHcb3",
+     "name": "Percussion",
+     "kind": "part"
+    },
+    {
+     "id": "XrdaPL3v",
+     "name": "Bass",
+     "kind": "part"
+    },
+    {
+     "id": "PbX-bWZx",
+     "name": "Acoustic",
+     "kind": "part"
+    },
+    {
+     "id": "DPRtuGEn",
+     "name": "Electric",
+     "kind": "part"
+    },
+    {
+     "id": "uXQCt6wD",
+     "name": "Piano",
+     "kind": "part"
+    },
+    {
+     "id": "gxqzuzA0",
+     "name": "Synth",
+     "kind": "part"
+    },
+    {
+     "id": "i71orVLC",
+     "name": "Orchestra",
+     "kind": "part"
+    },
+    {
+     "id": "acABcbQA",
+     "name": "VOX",
+     "kind": "part"
+    },
+    {
+     "id": "dvGF_s1H",
+     "name": "BGVs",
+     "kind": "part"
+    },
+    {
+     "id": "0DApHFgP",
+     "name": "Vox Edit",
+     "kind": "edit"
+    },
+    {
+     "id": "t_w57QAipk-mix",
+     "name": "Mix",
+     "kind": "mix"
+    },
+    {
+     "id": "t_w57QAipk-master",
+     "name": "Master",
+     "kind": "master"
+    }
+   ],
+   "songs": [
+    {
+     "id": "PMvBruH5",
+     "title": "Christmas Coming Soon",
+     "locked": true,
+     "notes": ""
+    }
+   ],
+   "cells": {
+    "PMvBruH5:ptFeV3WN": {
+     "state": "done"
+    },
+    "PMvBruH5:XrdaPL3v": {
+     "state": "done"
+    },
+    "PMvBruH5:uXQCt6wD": {
+     "state": "done"
+    },
+    "PMvBruH5:PbX-bWZx": {
+     "state": "done"
+    },
+    "PMvBruH5:DPRtuGEn": {
+     "state": "done"
+    },
+    "PMvBruH5:gxqzuzA0": {
+     "state": "done"
+    },
+    "PMvBruH5:i71orVLC": {
+     "state": "done"
+    },
+    "PMvBruH5:PaPlHcb3": {
+     "state": "done"
+    },
+    "PMvBruH5:acABcbQA": {
+     "state": "done"
+    },
+    "PMvBruH5:dvGF_s1H": {
+     "state": "done"
+    },
+    "PMvBruH5:0DApHFgP": {
+     "state": "done"
+    },
+    "PMvBruH5:t_w57QAipk-mix": {
+     "state": "done"
+    },
+    "PMvBruH5:t_w57QAipk-master": {
+     "state": "done"
+    }
+   },
+   "events": [
+    {
+     "songId": "PMvBruH5",
+     "columnId": "ptFeV3WN",
+     "from": "next",
+     "to": "done",
+     "at": 1796439676623
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "XrdaPL3v",
+     "from": "next",
+     "to": "done",
+     "at": 1796439676623
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "uXQCt6wD",
+     "from": "next",
+     "to": "done",
+     "at": 1796439676623
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "PbX-bWZx",
+     "from": "next",
+     "to": "done",
+     "at": 1796439676623
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "DPRtuGEn",
+     "from": "next",
+     "to": "done",
+     "at": 1796439676623
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "gxqzuzA0",
+     "from": "next",
+     "to": "done",
+     "at": 1796439676623
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "i71orVLC",
+     "from": "next",
+     "to": "done",
+     "at": 1796439676623
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "PaPlHcb3",
+     "from": "next",
+     "to": "done",
+     "at": 1796439676623
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "UGMmO6ac",
+     "from": "next",
+     "to": "done",
+     "at": 1796439676623
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "acABcbQA",
+     "from": "next",
+     "to": "done",
+     "at": 1796439676623
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "dvGF_s1H",
+     "from": "next",
+     "to": "done",
+     "at": 1796439676623
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "0DApHFgP",
+     "from": "next",
+     "to": "done",
+     "at": 1796439676623
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "VYjaTwc_",
+     "from": "next",
+     "to": "done",
+     "at": 1796439676623
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "t_w57QAipk-mix",
+     "from": "next",
+     "to": "progress",
+     "at": 1796441866584
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "t_w57QAipk-mix",
+     "from": "progress",
+     "to": "done",
+     "at": 1796441867726
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "t_w57QAipk-master",
+     "from": "next",
+     "to": "progress",
+     "at": 1796441868526
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "t_w57QAipk-master",
+     "from": "progress",
+     "to": "done",
+     "at": 1796441871294
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "t_w57QAipk-master",
+     "from": "done",
+     "to": "next",
+     "at": 1796441930459
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "t_w57QAipk-master",
+     "from": "next",
+     "to": "progress",
+     "at": 1796441931875
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "t_w57QAipk-master",
+     "from": "progress",
+     "to": "done",
+     "at": 1796441932742
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "i71orVLC",
+     "from": "done",
+     "to": "next",
+     "at": 1796490468233
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "i71orVLC",
+     "from": "next",
+     "to": "progress",
+     "at": 1796490468724
+    },
+    {
+     "songId": "PMvBruH5",
+     "columnId": "i71orVLC",
+     "from": "progress",
+     "to": "done",
+     "at": 1796490469182
+    }
+   ],
+   "schema": 2,
+   "releaseUrl": "https://open.spotify.com/album/1k4S2XNMVNXKXHxjZi99B6?si=9P1wtdO0S-yId32621pQIg",
+   "artwork": "seed/b27f3627.jpg"
+  }
+ ],
+ "inProgressWeight": 0.5
+}

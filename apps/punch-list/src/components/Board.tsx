@@ -14,6 +14,7 @@ import { Meter } from './ProgressBar'
 import { SongDrawer } from './SongDrawer'
 import { ThemeToggle } from './ThemeToggle'
 import { SyncStatus } from './SyncStatus'
+import { LocalChip } from './LocalNotice'
 import { ProjectSettingsDialog } from './ProjectSettingsDialog'
 import { Cover } from './Cover'
 import { navigate } from '../App'
@@ -378,6 +379,7 @@ export function Board({ project }: { project: Project }) {
           <button onClick={() => navigate('/')} className="label hover:text-[var(--text)]">‹ All projects</button>
           <div className="flex items-center gap-2">
             <SyncStatus />
+            <LocalChip />
             {/* one toolbar: every control is the same 32px-tall bordered chip */}
             <div className="flex h-8 rounded-md bg-[var(--bg)] border border-[var(--line)] p-0.5">
               {(['clean', 'whiteboard'] as const).map((st) => (
