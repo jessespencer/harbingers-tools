@@ -1,4 +1,3 @@
-import { Wordmark } from './Wordmark';
 
 const MODES = [
   ['normalled', 'N', 'Normalled'],
@@ -7,8 +6,8 @@ const MODES = [
 ];
 
 /**
- * Punch List's board footer: the legend on the left, keys and the Harbingers
- * sign-off on the right. While a patch is half-made it says what it's waiting for.
+ * Punch List's board footer: the legend on the left, keys and the site link
+ * on the right. While a patch is half-made it says what it's waiting for.
  */
 export function LegendStrip({ pending, isRearView }) {
   return (
@@ -54,8 +53,6 @@ export function LegendStrip({ pending, isRearView }) {
         >
           weareharbingers.com
         </a>
-        {/* the plugins' quiet sign-off */}
-        <Wordmark className="h-6 text-[var(--logo)]" />
       </div>
     </footer>
   );
