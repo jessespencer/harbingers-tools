@@ -10,5 +10,7 @@
     "not_found_handling": "404-page"
   },
   "workers_dev": true,
+  // Workers Builds runs `npx wrangler preview` for non-main branches; it needs this block (may stay empty)
+  "previews": {},
   "routes": [{ "pattern": "tools.weareharbingers.com", "custom_domain": true }]
 }
