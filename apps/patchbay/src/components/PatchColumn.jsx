@@ -1,7 +1,7 @@
 import { Jack } from './Jack';
 import { ModeBadge } from './ModeBadge';
 import { NotesPopover } from './NotesPopover';
-import { jackId as makeJackId, jackName, labelKey, pairKey, pairSide } from '../rack';
+import { jackId as makeJackId, jackName, labelKey, PAIR_TAGS, pairKey, pairSide } from '../rack';
 
 export function PatchColumn({
   unitId,
@@ -39,7 +39,7 @@ export function PatchColumn({
       const key = isRearView ? 'rearLabel' : 'label';
       return (
         <div className={`pair-label pair-${pos}`}>
-          <span className="pair-tag" aria-hidden>{pair.tags[0]}</span>
+          <span className="pair-tag" aria-hidden>{PAIR_TAGS[0]}</span>
           <input
             className="label-input"
             value={pair[key]}
@@ -49,7 +49,7 @@ export function PatchColumn({
             data-tip-overflow
             spellCheck={false}
           />
-          <span className="pair-tag" aria-hidden>{pair.tags[1]}</span>
+          <span className="pair-tag" aria-hidden>{PAIR_TAGS[1]}</span>
         </div>
       );
     }
