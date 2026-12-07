@@ -6,7 +6,7 @@
 
 .hb-switcher-trigger {
   display: inline-flex; align-items: center; gap: 6px;
-  height: 36px; margin-left: -8px; padding: 0 8px; border-radius: 6px;
+  height: 44px; margin-left: -8px; padding: 0 8px; border-radius: 6px;
   border: 1px solid transparent; background: transparent;
   color: var(--muted); cursor: pointer;
   transition: color 120ms, background-color 120ms, border-color 120ms;
@@ -16,9 +16,9 @@
 }
 
 .hb-switcher-mark {
-  display: inline-block; flex-shrink: 0; height: 30px; aspect-ratio: 104 / 32; background: currentColor;
+  display: inline-block; flex-shrink: 0; height: 36px; aspect-ratio: 104 / 32; background: currentColor;
 }
-@media (min-width: 640px) { .hb-switcher-mark { height: 34px; } }
+@media (min-width: 640px) { .hb-switcher-trigger { height: 50px; } .hb-switcher-mark { height: 42px; } }
 .hb-switcher-chevron { flex-shrink: 0; }
 
 .hb-switcher-panel {
