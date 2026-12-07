@@ -47,12 +47,12 @@ export function LegendStrip({ pending, isRearView }) {
           <span className="h-3 w-px bg-[var(--line-2)]" aria-hidden />
         </div>
         <a
-          href="https://jessespencer.dev"
+          href="https://weareharbingers.com"
           target="_blank"
           rel="noopener noreferrer"
           className="hover:text-[var(--text)] underline decoration-[var(--line-2)] underline-offset-4"
         >
-          jessespencer.dev
+          weareharbingers.com
         </a>
         {/* the plugins' quiet sign-off */}
         <Wordmark className="h-6 text-[var(--logo)]" />
