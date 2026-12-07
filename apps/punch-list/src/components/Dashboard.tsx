@@ -310,8 +310,8 @@ export function Dashboard() {
       <footer className="mt-20 pt-6 border-t border-[var(--line)] flex justify-center">
         <span className="label !normal-case !tracking-normal !text-[12px] !text-[var(--muted)]">
           Built by{' '}
-          <a href="https://jessespencer.dev" target="_blank" rel="noopener noreferrer"
-            className="text-[var(--muted)] hover:text-[var(--text)] underline decoration-[var(--line-2)] underline-offset-4">jessespencer.dev</a>
+          <a href="https://weareharbingers.com" target="_blank" rel="noopener noreferrer"
+            className="text-[var(--muted)] hover:text-[var(--text)] underline decoration-[var(--line-2)] underline-offset-4">weareharbingers.com</a>
         </span>
       </footer>
       {creating && <NewProjectDialog onClose={() => setCreating(false)} />}
