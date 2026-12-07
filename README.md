@@ -29,7 +29,7 @@ Each tool's own README covers it in more detail.
 | Where | [tools.weareharbingers.com](https://tools.weareharbingers.com/punch-list/) (Cloudflare Workers static assets) | Your own server, e.g. a Raspberry Pi (pm2) |
 | Saves | In the browser only, with JSON export / import | In the browser, and syncs between devices through the server |
 | Paths | `/punch-list/`, `/patchbay/`; `/` redirects to weareharbingers.com/tools | Punch List at `/`, Patchbay at `/patchbay/` |
-| Command | `npm run deploy:public` | `npm run deploy` (or `/deploy-remote` from a dev machine) |
+| Deploy | Automatic on push to `main` (Workers Builds), or `npm run deploy:public` | `npm run deploy` (or `/deploy-remote` from a dev machine) |
 
 The public build is the same apps built with `VITE_SYNC=off` (no `/api` calls, no sync chip; Punch List keeps artwork inline and skips "cover from release link") and `VITE_PUNCH_LIST_BASE=/punch-list/`.
 
@@ -38,6 +38,8 @@ npm run build:public     # both tools into dist-public/
 npm run preview:public   # build, then serve it locally with wrangler dev (:8787)
 npm run deploy:public    # build, then wrangler deploy (needs `npx wrangler login`)
 ```
+
+Cloudflare Workers Builds is connected to this repo: every push to `main` runs `npm run build:public`, then `npx wrangler deploy`, and other branches and PRs get a preview version. Pushing never touches the Pi; that still deploys only through `npm run deploy` / `/deploy-remote`.
 
 `wrangler.jsonc` sets the Worker (`harbingers-tools`), the `workers.dev` address and the `tools.weareharbingers.com` custom domain. `build:public` writes over `apps/*/dist`, so run `npm run build` again before serving the private build from the same checkout.
 
