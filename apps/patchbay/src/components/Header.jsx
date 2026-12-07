@@ -1,9 +1,11 @@
-import { Cable, Download, Ellipsis, LayoutTemplate, Plus, RotateCcw, Upload } from 'lucide-react';
+import { Cable, CircleHelp, Download, Ellipsis, LayoutTemplate, Plus, RotateCcw, Upload } from 'lucide-react';
 import { Menu, MenuDivider, MenuItem } from './Menu';
 import { ThemeMenu } from './ThemeMenu';
 import { ToolSwitcher } from '@harbingers/ui';
 import { Meter } from './Meter';
 import { SyncStatus } from './SyncStatus';
+import { LocalChip } from './LocalNotice';
+import { LOCAL_ONLY, openWelcome } from '../welcome';
 
 /** Front / rear: a two-way segmented control, styled like Punch List's. */
 function ViewToggle({ isRearView, setIsRearView }) {
@@ -56,6 +58,7 @@ export function Header({ sync, stats, isRearView, setIsRearView, onExport, onImp
         <ToolSwitcher current="patchbay" />
         <div className="flex items-center gap-2">
           <SyncStatus {...sync} />
+          <LocalChip />
           <ViewToggle isRearView={isRearView} setIsRearView={setIsRearView} />
           <ThemeMenu />
           <Menu label="More actions" icon={<Ellipsis size={16} strokeWidth={1.75} aria-hidden />}>
@@ -74,6 +77,11 @@ export function Header({ sync, stats, isRearView, setIsRearView, onExport, onImp
                 <MenuItem onClick={() => { close(); onLoadStudio(); }}>
                   <LayoutTemplate size={14} strokeWidth={1.75} aria-hidden />Load studio layout
                 </MenuItem>
+                {LOCAL_ONLY && (
+                  <MenuItem onClick={() => { close(); openWelcome(); }}>
+                    <CircleHelp size={14} strokeWidth={1.75} aria-hidden />How Patchbay works
+                  </MenuItem>
+                )}
                 <MenuDivider />
                 <MenuItem danger disabled={!onClearCables} onClick={() => { close(); onClearCables?.(); }} className="disabled:opacity-50 disabled:hover:bg-transparent">
                   <Cable size={14} strokeWidth={1.75} aria-hidden />{onClearCables ? 'Clear all cables…' : 'No cables to clear'}
