@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { Check, ChevronsUpDown } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronsUpDown } from 'lucide-react'
 import logo from './harbingers-logo.svg'
 import { TOOLS, toolHref } from './tools'
 import './tool-switcher.css'
 
 const ITEMS = '[role="menuitem"]'
+const WEBSITE = 'https://weareharbingers.com'
 
 /**
  * The Harbingers wordmark as a menu of every web tool. Sits where each tool's
@@ -70,6 +71,14 @@ export function ToolSwitcher({ current, className = '' }: { current: string; cla
       </button>
       {open && (
         <div ref={panel} role="menu" aria-label="Harbingers tools" className="hb-switcher-panel" onKeyDown={onKeyDown}>
+          <a role="menuitem" href={WEBSITE} className="hb-switcher-item">
+            <span className="hb-switcher-text">
+              <span className="hb-switcher-name">Website</span>
+              <span className="hb-switcher-blurb">weareharbingers.com</span>
+            </span>
+            <ArrowUpRight className="hb-switcher-trail" size={14} strokeWidth={1.75} aria-hidden />
+          </a>
+          <div role="separator" className="hb-switcher-sep" />
           <div className="hb-switcher-heading">Harbingers tools</div>
           {TOOLS.map((t) => {
             const isHere = t.id === current
