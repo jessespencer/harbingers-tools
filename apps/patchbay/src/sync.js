@@ -27,8 +27,12 @@ async function call(method, path, body) {
   return { status: r.status, json: await r.json() };
 }
 
+/** Browser-only build (`VITE_SYNC=off`): never calls /api; the chip hides on 'local'. */
+const LOCAL = { status: 'local', lastSyncedAt: null };
+function useLocalOnly() { return LOCAL; }
+
 /** doc: what to store; apply(data): take a server copy. Returns { status, lastSyncedAt }. */
-export function useServerSync(doc, apply) {
+function useSyncedRack(doc, apply) {
   const [status, setStatus] = useState('connecting');
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
   const s = useRef({ version: Number(localStorage.getItem(KNOWN_KEY)) || 0, sent: null, ready: false, timer: 0, busy: false, adopting: false });
@@ -138,3 +142,6 @@ export function useServerSync(doc, apply) {
 
   return { status, lastSyncedAt };
 }
+
+// a build-time constant, so every render calls the same hooks
+export const useServerSync = import.meta.env.VITE_SYNC === 'off' ? useLocalOnly : useSyncedRack;

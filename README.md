@@ -22,6 +22,25 @@ npm test
 
 Each tool's own README covers it in more detail.
 
+## Two ways it's deployed
+
+| | Public | Private |
+|---|---|---|
+| Where | [tools.weareharbingers.com](https://tools.weareharbingers.com/punch-list/) (Cloudflare Workers static assets) | Your own server, e.g. a Raspberry Pi (pm2) |
+| Saves | In the browser only, with JSON export / import | In the browser, and syncs between devices through the server |
+| Paths | `/punch-list/`, `/patchbay/`; `/` redirects to weareharbingers.com/tools | Punch List at `/`, Patchbay at `/patchbay/` |
+| Command | `npm run deploy:public` | `npm run deploy` (or `/deploy-remote` from a dev machine) |
+
+The public build is the same apps built with `VITE_SYNC=off` (no `/api` calls, no sync chip; Punch List keeps artwork inline and skips "cover from release link") and `VITE_PUNCH_LIST_BASE=/punch-list/`.
+
+```bash
+npm run build:public     # both tools into dist-public/
+npm run preview:public   # build, then serve it locally with wrangler dev (:8787)
+npm run deploy:public    # build, then wrangler deploy (needs `npx wrangler login`)
+```
+
+`wrangler.jsonc` sets the Worker (`harbingers-tools`), the `workers.dev` address and the `tools.weareharbingers.com` custom domain. `build:public` writes over `apps/*/dist`, so run `npm run build` again before serving the private build from the same checkout.
+
 ## Run it on your own server
 
 One small Node server runs every tool on one port: Punch List at `/` (with its sync API), Patchbay at `/patchbay/`. The wordmark in each tool's header switches between them.

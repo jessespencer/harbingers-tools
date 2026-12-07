@@ -17,7 +17,10 @@ import { migrateProjects } from './migrate'
  * than silently overwriting one of them.
  */
 
-export type SyncStatus = 'connecting' | 'synced' | 'saving' | 'offline' | 'conflict'
+export type SyncStatus = 'connecting' | 'synced' | 'saving' | 'offline' | 'conflict' | 'local'
+
+/** False in the public browser-only build (`VITE_SYNC=off`): no server, localStorage only. */
+export const SYNC_ON = import.meta.env.VITE_SYNC !== 'off'
 
 interface Conflict {
   serverVersion: number
@@ -190,6 +193,7 @@ let started = false
 export function startSync() {
   if (started) return
   started = true
+  if (!SYNC_ON) { useSync.setState({ status: 'local' }); return }
   useSync.setState({ dirty: meta.dirty, lastSyncedAt: meta.lastSyncedAt })
 
   // local edits: mark unsynced and push shortly

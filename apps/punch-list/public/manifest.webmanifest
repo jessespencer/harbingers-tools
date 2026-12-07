@@ -2,13 +2,13 @@
   "name": "Punch List",
   "short_name": "Punch List",
   "description": "What's left to track, on every record. Part of Harbingers.",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#131110",
   "theme_color": "#131110",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }

@@ -15,6 +15,9 @@
     "test": "npm run test --workspaces --if-present && npm run test:server --workspaces --if-present",
     "start": "npm start -w punch-list",
     "deploy": "npm run build && (pm2 restart harbingers-tools || pm2 start npm --name harbingers-tools -- start)",
+    "build:public": "bash bin/build-public.sh",
+    "preview:public": "npm run build:public && npx wrangler dev",
+    "deploy:public": "npm run build:public && npx wrangler deploy",
     "backup": "npm run backup -w punch-list"
   }
 }

@@ -8,7 +8,10 @@ Public monorepo of Harbingers **web tools**: browser apps for the studio. Audio 
 - `packages/ui` (`@harbingers/ui`): the tool list (`TOOLS`) and the wordmark tool switcher, styled with plain CSS from the apps' shared theme tokens. More shared UI moves here over time; until then the apps copy each other's look, so keep token names matching Punch List's.
 - Production: Punch List's server (`apps/punch-list/server`) is the one server. It serves its own app at `/` and every other built app at `/<tool>/`. A new tool needs an entry in `packages/ui/src/tools.ts`, Vite `base: '/<tool>/'` and its own dev port. A tool that syncs stores one JSON document at `/api/docs/<tool>` (versioned PUTs, see Patchbay's `src/sync.js`).
 - npm workspaces, one lockfile at the root. Run a tool's script with `npm run <script> -w <tool>`.
-- Deploy: `/deploy-remote` (root `.claude/skills`), configured by `TOOLS_REMOTE_*` in the root `.env.local`. On the Pi it's one pm2 process, `harbingers-tools`.
+- Two deploy targets:
+  - **Pi (private, synced):** `/deploy-remote` (root `.claude/skills`), configured by `TOOLS_REMOTE_*` in the root `.env.local`. On the Pi it's one pm2 process, `harbingers-tools`. Default build: sync on, Punch List at `/`.
+  - **Cloudflare (public, browser-only):** `npm run deploy:public` → `bin/build-public.sh` builds with `VITE_SYNC=off` and `VITE_PUNCH_LIST_BASE=/punch-list/` into `dist-public/<tool>/`, then `npx wrangler deploy` (`wrangler.jsonc`, custom domain `tools.weareharbingers.com`). `/` redirects to weareharbingers.com/tools; each tool's `404.html` is its `index.html` (hash routing). `npm run preview:public` serves it with `wrangler dev`.
+- Any new server feature needs a `VITE_SYNC=off` path (hide it or keep it local); the public build must never call `/api`. A new tool also gets a line in `bin/build-public.sh`.
 
 ## Conventions
 
