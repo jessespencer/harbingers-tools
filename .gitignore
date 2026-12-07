@@ -10,3 +10,7 @@ dist
 .claude/settings.local.json
 .claude/worktrees/
 .claude/launch.json
+
+# public Cloudflare build (npm run build:public) and wrangler state
+dist-public
+.wrangler

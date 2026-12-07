@@ -3,11 +3,15 @@
  * the sync server, which stores it in the same SQLite file as everything else.
  * Returns the URL to save on the project.
  */
+import { SYNC_ON } from './sync'
+
 const MAX_SIDE = 800
 
 export async function uploadArtwork(file: File): Promise<string> {
   if (!/^image\/(jpeg|png|webp|gif|avif|heic|heif)$/.test(file.type)) throw new Error('Pick a JPEG, PNG or WebP image.')
   const blob = await shrink(file)
+  // browser-only build: keep the shrunk image inline, in localStorage with the rest
+  if (!SYNC_ON) return dataUrl(blob)
   let res: Response
   try {
     res = await fetch('/api/images', { method: 'POST', headers: { 'content-type': blob.type }, body: blob })
@@ -17,6 +21,15 @@ export async function uploadArtwork(file: File): Promise<string> {
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(body.error ?? `Upload failed (${res.status})`)
   return body.url as string
+}
+
+function dataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader()
+    r.onload = () => resolve(r.result as string)
+    r.onerror = () => reject(new Error("That image couldn't be read."))
+    r.readAsDataURL(blob)
+  })
 }
 
 async function shrink(file: File): Promise<Blob> {
@@ -38,6 +51,7 @@ async function shrink(file: File): Promise<Blob> {
 
 /** Links the server can find a cover for (mirrors server/covers.mjs). */
 export function isReleaseLink(link: string): boolean {
+  if (!SYNC_ON) return false // needs the server to fetch the cover
   try {
     const u = new URL(releaseHref(link))
     return /^(open\.spotify\.com|([a-z0-9-]+\.)?bandcamp\.com|music\.apple\.com)$/.test(u.hostname) && u.pathname.length > 1

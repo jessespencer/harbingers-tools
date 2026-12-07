@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Public, browser-only build of the tools (npm run build:public), on Workers static assets.
+  // The Pi (npm run deploy) is a separate, private, synced instance.
+  "name": "harbingers-tools",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist-public",
+    // each tool ships its own 404.html (a copy of its index.html), so stray paths under it still open it
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "routes": [{ "pattern": "tools.weareharbingers.com", "custom_domain": true }]
+}

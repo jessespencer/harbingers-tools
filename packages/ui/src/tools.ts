@@ -1,6 +1,7 @@
 /**
  * Every Harbingers web tool, in switcher order. In production they share one
- * server: Punch List at /, the others at /<id>/. Adding a tool: add it here,
+ * server: Punch List at / (or VITE_PUNCH_LIST_BASE, /punch-list/ in the public
+ * build), the others at /<id>/. Adding a tool: add it here,
  * give its Vite config `base: '/<id>/'` and its own dev port.
  */
 export type Tool = {
@@ -15,7 +16,7 @@ export type Tool = {
 }
 
 export const TOOLS: Tool[] = [
-  { id: 'punch-list', name: 'Punch List', blurb: 'Track every song, part by part', path: '/', devPort: 5173 },
+  { id: 'punch-list', name: 'Punch List', blurb: 'Track every song, part by part', path: import.meta.env.VITE_PUNCH_LIST_BASE || '/', devPort: 5173 },
   { id: 'patchbay', name: 'Patchbay', blurb: 'Label, normal and patch your rack', path: '/patchbay/', devPort: 5174 },
 ]
 

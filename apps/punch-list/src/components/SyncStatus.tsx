@@ -3,7 +3,7 @@ import { useSync, takeServerCopy, keepThisDevice, type SyncStatus as Status } fr
 import { useStore, selectData } from '../store'
 import { downloadBackup } from '../data'
 
-const LOOK: Record<Status, { label: string; dot: string }> = {
+const LOOK: Record<Exclude<Status, 'local'>, { label: string; dot: string }> = {
   connecting: { label: 'Connecting', dot: 'bg-[var(--faint)]' },
   synced: { label: 'Synced', dot: 'bg-[var(--led-green)] shadow-[0_0_6px_var(--led-green)]' },
   saving: { label: 'Saving', dot: 'bg-[var(--led-amber)] shadow-[0_0_6px_var(--led-amber)] animate-pulse' },
@@ -24,6 +24,8 @@ export function SyncStatus() {
   const { status, lastSyncedAt, dirty } = useSync()
   const [, tick] = useState(0)
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 30_000); return () => clearInterval(t) }, [])
+  // browser-only build: nothing to sync, so no chip
+  if (status === 'local') return null
   const look = LOOK[status]
   const title =
     status === 'offline'
