@@ -31,7 +31,7 @@ Each tool's own README covers it in more detail.
 | Paths | `/punch-list/`, `/patchbay/`; `/` redirects to weareharbingers.com/tools | Punch List at `/`, Patchbay at `/patchbay/` |
 | Deploy | Automatic on push to `main` (Workers Builds), or `npm run deploy:public` | `npm run deploy` (or `/deploy-remote` from a dev machine) |
 
-The public build is the same apps built with `VITE_SYNC=off` (no `/api` calls, no sync chip; Punch List keeps artwork inline and skips "cover from release link") and `VITE_PUNCH_LIST_BASE=/punch-list/`.
+The public build is the same apps built with `VITE_SYNC=off` (no `/api` calls, no sync chip; Punch List keeps artwork inline, skips "cover from release link", and shows a first-visit welcome plus a "This browser only" chip that explain changes stay in the browser until exported) and `VITE_PUNCH_LIST_BASE=/punch-list/`.
 
 ```bash
 npm run build:public     # both tools into dist-public/

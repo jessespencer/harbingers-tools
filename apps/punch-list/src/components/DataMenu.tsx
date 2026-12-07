@@ -4,6 +4,10 @@ import { useRef } from 'react'
 import { useStore, selectData } from '../store'
 import { downloadBackup, readBackupFile } from '../data'
 import { ask, tell } from './Dialog'
+import { MenuDivider } from './Menu'
+import { SYNC_ON } from '../sync'
+import { seedProjects } from '../seed'
+import { openWelcome } from './LocalNotice'
 
 /** "···" menu on the dashboard: export and import a JSON backup. */
 export function DataMenu() {
@@ -32,12 +36,30 @@ export function DataMenu() {
     if (ok) replaceData(res.data)
   }
 
+  const restoreExamples = async () => {
+    const { projects, settings } = useStore.getState()
+    if (projects.length) {
+      const ok = await ask({
+        title: `Replace your ${projects.length} project${projects.length === 1 ? '' : 's'} with the examples?`,
+        body: 'Everything currently in Punch List will be overwritten, so export first if you want to keep it.',
+        confirmLabel: 'Replace', danger: true,
+      })
+      if (!ok) return
+    }
+    replaceData({ projects: seedProjects(), inProgressWeight: settings.inProgressWeight })
+  }
+
   return (
     <div className="relative">
       <Menu label="Backup" icon={<Ellipsis size={16} strokeWidth={1.75} />} width="w-56">
         {(close) => <>
           <MenuItem onClick={() => { close(); exportNow() }}>Export backup (.json)</MenuItem>
           <MenuItem onClick={() => { close(); fileRef.current?.click() }}>Import backup…</MenuItem>
+          {!SYNC_ON && <>
+            <MenuDivider />
+            <MenuItem onClick={() => { close(); openWelcome() }}>How Punch List works</MenuItem>
+            <MenuItem onClick={() => { close(); restoreExamples() }}>Load the example projects…</MenuItem>
+          </>}
         </>}
       </Menu>
       <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={onFile} />

@@ -12,6 +12,7 @@ import type { DashboardGroup, DashboardSort, Project } from '../types'
 import { ThemeToggle } from './ThemeToggle'
 import { DataMenu } from './DataMenu'
 import { SyncStatus } from './SyncStatus'
+import { LocalChip } from './LocalNotice'
 import { Cover } from './Cover'
 
 const SORTS: { v: DashboardSort; label: string; short: string }[] = [
@@ -245,6 +246,7 @@ export function Dashboard() {
         <ToolSwitcher current="punch-list" />
         <div className="flex items-center gap-2">
           <SyncStatus />
+          <LocalChip />
           <ThemeToggle />
           <DataMenu />
         </div>
