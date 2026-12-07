@@ -8,7 +8,7 @@ Every point labelled, every path traced. A virtual studio patchbay rack, part of
 - Set each channel to normalled, half-normalled or thru
 - Patch cables between jacks and hover to trace signal flow
 - Per-channel notes
-- Three named presets, plus JSON export / import
+- Three preset slots (A, B, C): the light is green while the rack matches the slot, amber once you change it. Plus JSON export / import
 - Light, dark and System themes
 
 Everything is saved in the browser (`localStorage`). Served from the tools server (`npm start` at the root, or the Pi), the rack and presets also sync there, so every browser sees the same bay; the header chip shows the state. The theme stays per browser. Reset, import, preset loads and unplugging can be undone from the toast.
