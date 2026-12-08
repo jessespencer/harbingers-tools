@@ -14,6 +14,7 @@ import type { CellState } from '../types'
 // point them at Export. Shown once per browser, and again from the toolbar chip.
 
 const SEEN_KEY = 'punch-list-welcomed'
+const SELF_HOST_URL = 'https://github.com/jessespencer/harbingers-tools#run-it-on-your-own-server'
 
 function seen() {
   try { return localStorage.getItem(SEEN_KEY) !== null } catch { return true }
@@ -110,6 +111,13 @@ function Welcome({ onClose }: { onClose: () => void }) {
               won’t have them. To keep a copy, open the <Ellipsis size={14} strokeWidth={2} className="inline align-[-2px] text-[var(--text)]" aria-label="···" /> menu
               and pick <b className="font-medium text-[var(--text)]">Export backup</b>,
               and Import it to pick up where you left off.
+            </span>
+            <span className="text-[var(--muted)]">
+              Want it synced across your devices? Run your own copy on a computer or home server:{' '}
+              <a href={SELF_HOST_URL} target="_blank" rel="noreferrer"
+                className="font-medium text-[var(--text)] underline underline-offset-2 decoration-[var(--line-2)] hover:decoration-[var(--text)] rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
+                setup guide on GitHub
+              </a>.
             </span>
           </div>
         </div>
