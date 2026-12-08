@@ -59,7 +59,8 @@ export function Header({ sync, stats, isRearView, setIsRearView, onExport, onImp
         <div className="flex items-center gap-2">
           <SyncStatus {...sync} />
           <LocalChip />
-          <ViewToggle isRearView={isRearView} setIsRearView={setIsRearView} />
+          {/* on phones it moves down beside the title, so the app bar fits */}
+          <div className="hidden sm:block"><ViewToggle isRearView={isRearView} setIsRearView={setIsRearView} /></div>
           <ThemeMenu />
           <Menu label="More actions" icon={<Ellipsis size={16} strokeWidth={1.75} aria-hidden />}>
             {(close) => (
@@ -98,7 +99,10 @@ export function Header({ sync, stats, isRearView, setIsRearView, onExport, onImp
       {/* hero */}
       <div className="enter mt-6 md:mt-7 flex flex-col md:flex-row md:items-end justify-between gap-6 md:gap-10">
         <div className="min-w-0">
-          <h1 className="text-[clamp(2rem,1.2rem+3vw,2.75rem)] leading-[1.05] font-semibold tracking-tight">Patchbay</h1>
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-[clamp(2rem,1.2rem+3vw,2.75rem)] leading-[1.05] font-semibold tracking-tight">Patchbay</h1>
+            <div className="sm:hidden"><ViewToggle isRearView={isRearView} setIsRearView={setIsRearView} /></div>
+          </div>
           <p className="mt-3 font-mono text-[12px] text-[var(--muted)] tabular-nums">
             {stats.bays} {stats.bays === 1 ? 'bay' : 'bays'} · {stats.channels} channels · {stats.points} points · {stats.labelled} labelled · {stats.cables} {stats.cables === 1 ? 'cable' : 'cables'}
           </p>
