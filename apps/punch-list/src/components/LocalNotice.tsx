@@ -113,7 +113,7 @@ function Welcome({ onClose }: { onClose: () => void }) {
         <ol className="flex flex-col gap-3 text-sm leading-relaxed">
           <Step n={1}>Open a project: songs run down the side, parts and stages across the top.</Step>
           <Step n={2}>
-            Click a cell to move it along. Alt-click marks it N/A; right-click adds a note.
+            Click a cell to move it along. Alt-click marks it N/A; right-click (or press and hold) adds a note.
             <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
               {LEGEND.map(([state, name]) => (
                 <span key={state} className="flex items-center gap-1.5 text-[12px] text-[var(--muted)]">
