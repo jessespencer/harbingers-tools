@@ -2,6 +2,8 @@
 
 ## Punch List has no login — read this before exposing it
 
+The public browser-only version at tools.weareharbingers.com has no server at all, so this section applies only to self-hosting.
+
 Punch List is a single-user, self-hosted app with **no authentication**. Anyone who can reach the server over the network can read and change every board on it. That's deliberate: the network is the security boundary, the same as [Zero](https://github.com/jessespencer/zero-budget).
 
 - Run it on your own machine, your home network, or a private network like Tailscale.
@@ -9,7 +11,7 @@ Punch List is a single-user, self-hosted app with **no authentication**. Anyone 
 
 ## Your data stays out of this repo
 
-Your boards live in a SQLite file outside the code (`PUNCH_DB_PATH`, e.g. `~/.local/share/punch-list/punch-list.db`) and in each browser's own storage. `.env.local`, `data/` and `backups/` are git-ignored. The projects that ship in `src/seed.ts` are made up.
+Your boards live in a SQLite file outside the code (`PUNCH_DB_PATH`, e.g. `~/.local/share/punch-list/punch-list.db`) and in each browser's own storage. `.env.local`, `data/` and `backups/` are git-ignored. The sample boards that ship in `src/seed.json` are Harbingers’ own records, included as an example; they contain no private data.
 
 ## Reporting a vulnerability
 

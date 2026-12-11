@@ -1,6 +1,10 @@
 # Punch List
 
-**The studio progress board, without the spreadsheet.** Songs down the side, parts across the top (drums, bass, guitars, vocals, mix ready…), and a light in every cell: next up, in progress, done, or not needed. Self-hosted and free, like [Zero](https://github.com/jessespencer/zero-budget).
+**The studio progress board, without the spreadsheet.** Songs down the side, parts across the top (drums, bass, guitars, vocals, mix ready…), and a light in every cell: next up, in progress, done, or not needed. Free, and self-hostable like [Zero](https://github.com/jessespencer/zero-budget).
+
+**[Try it in your browser](https://tools.weareharbingers.com/punch-list/)**. It runs entirely in your browser: no account, nothing to install. Self-host it if you want your boards to sync between devices.
+
+![The Punch List board](docs/screenshot.png)
 
 ## What's inside
 
@@ -13,7 +17,9 @@
 - **Syncs between your devices** — laptop and iPad at the console share one board through a small server you run; it keeps working offline and never silently overwrites.
 - **Your data in one file** — a single SQLite database on your own machine, with timestamped backups and JSON export/import.
 
-## Quick start
+## Quick start (self-host)
+
+The hosted version above needs nothing installed. To run your own copy, with sync between your devices:
 
 ```bash
 git clone https://github.com/jessespencer/harbingers-tools.git
@@ -26,6 +32,14 @@ npm start
 Then open `http://localhost:4050`. Running it on a Raspberry Pi, keeping it always on, backups and updates: see the **[install guide](docs/INSTALL.md)**.
 
 > **Punch List has no login, by design.** Keep it on your own machine or a private network, never on the open internet — see [SECURITY.md](SECURITY.md).
+
+## Privacy
+
+No account, no analytics, no cookies. In the browser version your boards never leave your browser; only you can export them. The self-hosted version stores them on your own server. Fonts are currently loaded from Google Fonts, so your browser contacts Google to fetch them. The self-hosted server fetches cover art from Spotify, Bandcamp or Apple Music only when you paste a release link (see the [install guide](docs/INSTALL.md)).
+
+## Feedback
+
+Bugs and ideas: [GitHub issues](https://github.com/jessespencer/harbingers-tools/issues). Security problems: report them privately, see [SECURITY.md](SECURITY.md).
 
 ## Developing
 
