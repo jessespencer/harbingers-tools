@@ -55,3 +55,5 @@ npm run test:server  # server tests
 ## License
 
 [AGPL-3.0](../../LICENSE). Use it, change it and self-host it freely; if you run a modified version as a service for other people, share your source with them.
+
+Bundled fonts: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
