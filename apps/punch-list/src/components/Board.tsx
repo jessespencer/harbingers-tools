@@ -18,6 +18,8 @@ import { LocalChip } from './LocalNotice'
 import { ProjectSettingsDialog } from './ProjectSettingsDialog'
 import { Cover } from './Cover'
 import { navigate } from '../App'
+import { shouldIgnoreBoardKey } from '../boardKeys'
+import { createLongPress, newPress, pressMove, TOUCH_HOLD_MS, type Press } from '../pointerPress'
 
 interface Pos { r: number; c: number }
 
@@ -139,8 +141,7 @@ export function Board({ project }: { project: Project }) {
   // keyboard
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement
-      if (el.closest('input, textarea, select, [contenteditable]') || noteFor || adding || addingColumn || settingsOpen) return
+      if (shouldIgnoreBoardKey(e, document) || noteFor || adding || addingColumn || settingsOpen) return
       if (e.metaKey || e.ctrlKey) return
       if (cellMenu) {
         // while the menu is open its own shortcuts apply
@@ -207,8 +208,19 @@ export function Board({ project }: { project: Project }) {
     window.addEventListener('mouseup', up)
     return () => window.removeEventListener('mouseup', up)
   }, [])
+  // touch: a long-press on a cell opens the cell menu (iOS has no contextmenu on long-press)
+  const [cellHold] = useState(() => createLongPress())
+  // the compatibility mouse events and click a browser sends after a touch, swallowed after a hold
+  const swallowTapUntil = useRef(0)
+  const swallowTap = () => { swallowTapUntil.current = Date.now() + 400 }
+  const openCellMenu = (r: number, ci: number, x: number, y: number) => {
+    // inside a selection the menu acts on the whole selection
+    if (!(anchor && inRange(r, ci))) { setCursor({ r, c: ci }); setAnchor(null) }
+    setCellMenu({ x, y, songId: songs[r].id, columnId: cols[ci].id })
+  }
   const onCellDown = (e: React.MouseEvent, r: number, c: number) => {
     if (e.button !== 0) return // right-click opens the cell menu
+    if (Date.now() < swallowTapUntil.current) { e.preventDefault(); return }
     e.preventDefault()
     setKbd(false)
     if (e.shiftKey) { setAnchor((a) => a ?? lastClick.current ?? cursor); setCursor({ r, c }); return }
@@ -236,6 +248,7 @@ export function Board({ project }: { project: Project }) {
   }
   const onCellUp = (e: React.MouseEvent) => {
     if (e.button !== 0) return
+    if (Date.now() < swallowTapUntil.current) { dragging.current = null; return }
     const d = dragging.current
     if (d && !d.moved && unlockedOnly([{ songId: songs[d.start.r].id, columnId: cols[d.start.c].id }]).length) cycleCell(project.id, songs[d.start.r].id, cols[d.start.c].id)
     dragging.current = null
@@ -246,8 +259,15 @@ export function Board({ project }: { project: Project }) {
   // (pointer-based so it works with mouse, trackpad and touch)
   const [dragSongId, setDragSongId] = useState<string | null>(null)
   const [dropAt, setDropAt] = useState<{ id: string; after: boolean } | null>(null)
-  const songPress = useRef<{ id: string; y: number; moved: boolean } | null>(null)
+  // on touch a press only arms after a still hold (TOUCH_HOLD_MS), so a swipe on a row header still scrolls
+  const songPress = useRef<(Press & { id: string }) | null>(null)
   const suppressClick = useRef(false)
+  const pressSong = (e: React.PointerEvent, id: string) => {
+    if (e.button !== 0) return
+    const p = { ...newPress(e), id }
+    songPress.current = p
+    if (p.touch) setTimeout(() => { if (songPress.current === p) { p.armed = true; setDragSongId(id) } }, TOUCH_HOLD_MS)
+  }
   const dropRef = useRef<{ id: string; after: boolean } | null>(null)
   const dropTarget = (y: number) => {
     const rows = [...document.querySelectorAll<HTMLElement>('[data-song-row]')]
@@ -259,40 +279,77 @@ export function Board({ project }: { project: Project }) {
     return last ? { id: last.dataset.songRow!, after: true } : null
   }
   useEffect(() => {
+    const reset = () => {
+      songPress.current = null
+      dropRef.current = null
+      setDropAt(null)
+      setDragSongId(null)
+    }
     const move = (e: PointerEvent) => {
       const p = songPress.current
       if (!p) return
-      if (!p.moved && Math.abs(e.clientY - p.y) < 6) return
+      const step = pressMove(p, e, 'y')
+      if (step === 'cancel') return reset()
+      if (step === 'wait') return
       p.moved = true
       setDragSongId(p.id)
       dropRef.current = dropTarget(e.clientY)
       setDropAt(dropRef.current)
     }
-    const up = () => {
+    const up = (e: PointerEvent) => {
       const p = songPress.current
-      songPress.current = null
+      if (p && e.pointerId !== p.pointerId) return
       if (p?.moved) {
         const d = dropRef.current
         if (d) placeSong(project.id, p.id, d.id, d.after)
+      }
+      if (p?.moved || (p?.touch && p.armed)) {
         // swallow the click that follows this pointerup, but only that one
         suppressClick.current = true
         setTimeout(() => { suppressClick.current = false }, 0)
+        if (p.touch) swallowTap()
       }
-      dropRef.current = null
-      setDropAt(null)
-      setDragSongId(null)
+      reset()
     }
+    // the browser took the gesture (a scroll): drop the press, place nothing
+    const cancel = (e: PointerEvent) => { if (songPress.current?.pointerId === e.pointerId) reset() }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
-    return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
+    window.addEventListener('pointercancel', cancel)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', cancel)
+    }
   }, [project.id, placeSong])
   // drag a column by its name to reorder, within its own phase
   const tableRef = useRef<HTMLDivElement>(null)
   const [dragColId, setDragColId] = useState<string | null>(null)
   const [colDrop, setColDrop] = useState<{ id: string; after: boolean; x: number } | null>(null)
-  const colPress = useRef<{ id: string; x: number; moved: boolean } | null>(null)
+  const colPress = useRef<(Press & { id: string }) | null>(null)
   const colDropRef = useRef<{ id: string; after: boolean; x: number } | null>(null)
   const suppressColClick = useRef(false)
+  const pressColumn = (e: React.PointerEvent, id: string) => {
+    const p = { ...newPress(e), id }
+    colPress.current = p
+    if (p.touch) setTimeout(() => { if (colPress.current === p) { p.armed = true; setDragColId(id) } }, TOUCH_HOLD_MS)
+  }
+  // touch: once a hold has armed a drag, the finger moves the song or column, not the page;
+  // after a hold, the browser's own click (and mouse events) on lift are swallowed
+  useEffect(() => {
+    const el = tableRef.current
+    if (!el) return
+    const onMove = (e: TouchEvent) => {
+      const p = songPress.current ?? colPress.current
+      if (p?.touch && p.armed && e.cancelable) e.preventDefault()
+    }
+    const onEnd = (e: TouchEvent) => {
+      if (Date.now() < swallowTapUntil.current && e.cancelable) e.preventDefault()
+    }
+    el.addEventListener('touchmove', onMove, { passive: false })
+    el.addEventListener('touchend', onEnd, { passive: false })
+    return () => { el.removeEventListener('touchmove', onMove); el.removeEventListener('touchend', onEnd) }
+  }, [])
   useEffect(() => {
     const target = (x: number, kind: string) => {
       const heads = [...document.querySelectorAll<HTMLElement>(`[data-col-head][data-col-kind="${kind}"]`)]
@@ -308,32 +365,47 @@ export function Board({ project }: { project: Project }) {
       }
       return at(heads[heads.length - 1], true)
     }
+    const reset = () => {
+      colPress.current = null
+      colDropRef.current = null
+      setColDrop(null)
+      setDragColId(null)
+    }
     const move = (e: PointerEvent) => {
       const p = colPress.current
       if (!p) return
-      if (!p.moved && Math.abs(e.clientX - p.x) < 6) return
+      const step = pressMove(p, e, 'x')
+      if (step === 'cancel') return reset()
+      if (step === 'wait') return
       p.moved = true
       setDragColId(p.id)
       const kind = document.querySelector<HTMLElement>(`[data-col-head="${p.id}"]`)?.dataset.colKind ?? 'part'
       colDropRef.current = target(e.clientX, kind)
       setColDrop(colDropRef.current)
     }
-    const up = () => {
+    const up = (e: PointerEvent) => {
       const p = colPress.current
-      colPress.current = null
+      if (p && e.pointerId !== p.pointerId) return
       if (p?.moved) {
         const d = colDropRef.current
         if (d) placeColumn(project.id, p.id, d.id, d.after)
+      }
+      if (p?.moved || (p?.touch && p.armed)) {
         suppressColClick.current = true
         setTimeout(() => { suppressColClick.current = false }, 0)
+        if (p.touch) swallowTap()
       }
-      colDropRef.current = null
-      setColDrop(null)
-      setDragColId(null)
+      reset()
     }
+    const cancel = (e: PointerEvent) => { if (colPress.current?.pointerId === e.pointerId) reset() }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
-    return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
+    window.addEventListener('pointercancel', cancel)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', cancel)
+    }
   }, [project.id, placeColumn])
 
   const narrow = useNarrow()
@@ -526,8 +598,8 @@ export function Board({ project }: { project: Project }) {
             <div style={{ gridColumn: '1 / span 2' }} className={whiteboard ? 'font-marker text-[var(--wb-ink)]/65 px-3 flex items-end pb-2' : 'sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)]'}>{whiteboard ? 'SONG' : ''}</div>
             {cols.map((c, i) => (
               <div key={c.id} style={{ gridColumn: gc(i) }} data-col-head={c.id} data-col-kind={c.kind}
-                className={`${rule(i)} ${dragColId === c.id ? 'opacity-40' : ''}`}
-                onPointerDown={(e) => { if (e.button === 0 && renaming !== c.id && !(e.target as HTMLElement).closest('[data-col-tools]')) colPress.current = { id: c.id, x: e.clientX, moved: false } }}>
+                className={`no-callout ${rule(i)} ${dragColId === c.id ? 'opacity-40' : ''}`}
+                onPointerDown={(e) => { if (e.button === 0 && renaming !== c.id && !(e.target as HTMLElement).closest('[data-col-tools]')) pressColumn(e, c.id) }}>
                 <ColumnHeader col={c} whiteboard={whiteboard} active={filterCol === c.id} hot={showHot && cursor.c === i}
                   renaming={renaming === c.id}
                   canLeft={cols[i - 1]?.kind === c.kind} canRight={cols[i + 1]?.kind === c.kind}
@@ -569,9 +641,9 @@ export function Board({ project }: { project: Project }) {
                     if (suppressClick.current) { suppressClick.current = false; return }
                     setDrawerSong((cur) => (cur === s.id ? null : s.id))
                   }}
-                  onPointerDown={(e) => { if (e.button === 0) songPress.current = { id: s.id, y: e.clientY, moved: false } }}
+                  onPointerDown={(e) => pressSong(e, s.id)}
                   data-tip="Click: open song · Drag: reorder · ⌥↑/↓: move"
-                  className={`group/rh relative grid items-center text-left min-w-0 select-none transition-colors ${whiteboard ? 'font-marker text-[19px] uppercase tracking-wide' : `sticky left-0 z-[5] border-r border-[var(--line)] ${open ? 'bg-[var(--rail-hi)]' : 'bg-[var(--rail)] hover:bg-[var(--rail-hi)]'}`}`}
+                  className={`no-callout group/rh relative grid items-center text-left min-w-0 select-none transition-colors ${whiteboard ? 'font-marker text-[19px] uppercase tracking-wide' : `sticky left-0 z-[5] border-r border-[var(--line)] ${open ? 'bg-[var(--rail-hi)]' : 'bg-[var(--rail)] hover:bg-[var(--rail-hi)]'}`}`}
                   style={{ gridColumn: '1 / span 2', gridTemplateColumns: whiteboard ? '1fr 132px' : `1fr ${progW}px` }}>
                   {!whiteboard && open && <span className="absolute left-0 inset-y-2 w-[3px] rounded-r" style={{ background: project.accent || 'var(--text)', boxShadow: project.accent ? `0 0 8px ${project.accent}` : undefined }} />}
                   <span className="px-3 md:px-5 flex items-center gap-2 md:gap-3 min-w-0">
@@ -604,13 +676,21 @@ export function Board({ project }: { project: Project }) {
                   const waiting = phaseIndex(project, c.kind) > stage && (cell?.state ?? 'next') === 'next'
                   return (
                     <div key={c.id} style={{ gridColumn: gc(ci) }}
-                      className={`${s.locked ? 'cursor-not-allowed' : 'cursor-pointer'} ${whiteboard ? (startsGroup(ci) ? 'border-l-2 wb-line' : 'border-l wb-line') : `${rule(ci)} ${hotCol ? 'bg-[var(--hover)]' : ''}`} ${dragColId === c.id ? 'opacity-40' : waiting ? '[&>*]:opacity-35' : ''}`}
+                      className={`no-callout ${s.locked ? 'cursor-not-allowed' : 'cursor-pointer'} ${whiteboard ? (startsGroup(ci) ? 'border-l-2 wb-line' : 'border-l wb-line') : `${rule(ci)} ${hotCol ? 'bg-[var(--hover)]' : ''}`} ${dragColId === c.id ? 'opacity-40' : waiting ? '[&>*]:opacity-35' : ''}`}
                       onMouseDown={(e) => onCellDown(e, r, ci)} onMouseEnter={(e) => onCellEnter(e, r, ci)} onMouseUp={onCellUp}
+                      onPointerDown={(e) => {
+                        if (e.pointerType !== 'touch') return
+                        const { clientX: x, clientY: y } = e
+                        cellHold.start(x, y, () => openCellMenu(r, ci, x, y))
+                      }}
+                      onPointerMove={(e) => cellHold.move(e.clientX, e.clientY)}
+                      onPointerUp={() => { if (cellHold.end()) swallowTap() }}
+                      onPointerCancel={() => cellHold.end()}
                       onContextMenu={(e) => {
                         e.preventDefault()
-                        // right-click inside a selection acts on the whole selection
-                        if (!(anchor && inRange(r, ci))) { setCursor({ r, c: ci }); setAnchor(null) }
-                        setCellMenu({ x: e.clientX, y: e.clientY, songId: s.id, columnId: c.id })
+                        // Android sends contextmenu on a long-press too: one menu, and no tap after it
+                        if (cellHold.pending) { cellHold.end(); swallowTap() }
+                        openCellMenu(r, ci, e.clientX, e.clientY)
                       }}>
                       <CellView state={cell?.state ?? 'next'} note={cell?.note} whiteboard={whiteboard}
                         cursor={kbd && cursor.r === r && cursor.c === ci} selected={!!anchor && inRange(r, ci)} />
@@ -804,7 +884,7 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
     ['Click', 'Cycle Next → In progress → Done'],
     ['Drag / Shift-click', 'Select a range'],
     ['Alt-click', 'Toggle N/A'],
-    ['Right-click', 'Cell menu: state, N/A, note'],
+    ['Right-click / hold', 'Cell menu: state, N/A, note'],
     ['Drag song name', 'Reorder songs'],
     ['Drag column name', 'Reorder columns'],
   ]
@@ -825,7 +905,7 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
   return (
     <>
       <div className="fixed inset-0 z-30" onMouseDown={onClose} />
-      <div ref={trap} role="dialog" aria-label="Keyboard shortcuts"
+      <div ref={trap} role="dialog" aria-label="Keyboard shortcuts" data-board-keys
         className="absolute right-4 md:right-8 bottom-full mb-2 z-40 w-[400px] max-h-[70vh] overflow-auto rounded-xl bg-[var(--panel-2)] border border-[var(--line-2)] shadow-[var(--shadow-pop)] p-5">
         <div className="flex items-center justify-between mb-4">
           <span className="text-sm font-semibold">Shortcuts</span>
@@ -879,8 +959,12 @@ function CellMenu({ x, y, count, current, hasNote, onSet, onNote, onClose }: {
   const ref = useRef<HTMLDivElement>(null)
   const onKeyDown = useMenuKeys(ref, onClose)
   return (
-    <div className="fixed inset-0 z-50" onMouseDown={onClose} onContextMenu={(e) => { e.preventDefault(); onClose() }}>
-      <div ref={ref} role="menu" aria-label="Cell" onKeyDown={onKeyDown} onMouseDown={(e) => e.stopPropagation()}
+    <div className="fixed inset-0 z-50" onMouseDown={onClose} onContextMenu={(e) => {
+      e.preventDefault()
+      // a touch long-press that opened this menu can send its own contextmenu here: keep the menu
+      if ((e.nativeEvent as PointerEvent).pointerType !== 'touch') onClose()
+    }}>
+      <div ref={ref} role="menu" aria-label="Cell" data-board-keys onKeyDown={onKeyDown} onMouseDown={(e) => e.stopPropagation()}
         className="absolute rounded-lg bg-[var(--panel-2)] border border-[var(--line-2)] shadow-[var(--shadow-pop)] p-1.5"
         style={{ left, top, width: W }}>
         {count > 1 && <div className="label !text-[9.5px] px-2.5 pt-1 pb-1.5">{count} cells</div>}
