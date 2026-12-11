@@ -35,7 +35,7 @@ export function SongDrawer({ project, songId, onClose }: { project: Project; son
         </div>
         <button
           onClick={() => updateSong(project.id, song.id, { locked: !song.locked })}
-          className={`rounded-md border px-3 py-2 text-sm text-left ${song.locked ? 'border-[var(--ok)]/40 bg-[var(--ok)]/10 text-[var(--ok)]' : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--text)]'}`}
+          className={`rounded-md border px-3 py-2 text-sm text-left ${song.locked ? 'border-[var(--ok)]/40 bg-[var(--ok)]/10 text-[var(--ok-text)]' : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--text)]'}`}
         >
           <span className="flex items-center gap-2">{song.locked ? <><Lock size={14} strokeWidth={2} />Locked: you’re happy with this one</> : <><LockOpen size={14} strokeWidth={2} />Not locked yet</>}<kbd className="ml-auto">L</kbd></span>
         </button>

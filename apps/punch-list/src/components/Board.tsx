@@ -20,6 +20,7 @@ import { Cover } from './Cover'
 import { navigate } from '../App'
 import { shouldIgnoreBoardKey } from '../boardKeys'
 import { createLongPress, newPress, pressMove, TOUCH_HOLD_MS, type Press } from '../pointerPress'
+import { cellChangeAnnouncement, cellLabel } from '../a11y'
 
 interface Pos { r: number; c: number }
 
@@ -48,6 +49,11 @@ export function Board({ project }: { project: Project }) {
   const [kbd, setKbd] = useState(false)
   const [hovering, setHovering] = useState(false)
   const lastClick = useRef<Pos | null>(null)
+  // set by the arrow keys: move DOM focus to the new cursor cell so a screen reader reads it
+  const focusCursor = useRef(false)
+  // the board's live region: what just changed, from the keyboard or the cell menu (never remote sync)
+  const [said, setSaid] = useState({ text: '', n: 0 })
+  const announce = (text: string) => { if (text) setSaid((p) => ({ text, n: p.n + 1 })) }
   const dragging = useRef<{ start: Pos; x: number; y: number; moved: boolean } | null>(null)
 
   const cols = project.columns
@@ -121,16 +127,25 @@ export function Board({ project }: { project: Project }) {
     }
     return open
   }
+  /** Say what was set; when every cell was locked the Unlock toast already says why. */
+  const announceSet = (all: { songId: string; columnId: string }[], open: { songId: string; columnId: string }[], state: CellState) => {
+    if (!open.length) return
+    const named = open.map((x) => ({ song: project.songs.find((s) => s.id === x.songId)?.title ?? '', column: cols.find((c) => c.id === x.columnId)?.name ?? '' }))
+    announce(cellChangeAnnouncement(named, state, all.length - open.length))
+  }
   const applyToSelection = (state: CellState) => {
-    const t = unlockedOnly(targets())
+    const all = targets()
+    const t = unlockedOnly(all)
     if (!t.length) return
     if (state === 'na' && t.every((x) => stateOf(project, x.songId, x.columnId) === 'na')) state = 'next'
     setCells(project.id, t, state)
+    announceSet(all, t, state)
   }
 
   const menuSet = (state: CellState) => {
-    const t = unlockedOnly(targets())
-    if (t.length) setCells(project.id, t, state)
+    const all = targets()
+    const t = unlockedOnly(all)
+    if (t.length) { setCells(project.id, t, state); announceSet(all, t, state) }
     setCellMenu(null)
   }
   const menuNote = () => {
@@ -163,6 +178,7 @@ export function Board({ project }: { project: Project }) {
         const song = songs[cursor.r], other = songs[cursor.r + (up ? -1 : 1)]
         if (song && other) {
           placeSong(project.id, song.id, other.id, !up)
+          focusCursor.current = true
           setKbd(true); setAnchor(null)
           setCursor((p) => ({ ...p, r: p.r + (up ? -1 : 1) }))
         }
@@ -171,6 +187,7 @@ export function Board({ project }: { project: Project }) {
       if (moves[e.key]) {
         e.preventDefault()
         setKbd(true)
+        focusCursor.current = true
         const [dr, dc] = moves[e.key]
         if (e.shiftKey) setAnchor((a) => a ?? cursor)
         else setAnchor(null)
@@ -182,9 +199,17 @@ export function Board({ project }: { project: Project }) {
       if (KEY_STATE[e.key]) { e.preventDefault(); applyToSelection(KEY_STATE[e.key]); return }
       switch (e.key) {
         case '0': e.preventDefault(); applyToSelection('na'); break
-        case ' ': if (song && col) { e.preventDefault(); if (unlockedOnly([{ songId: song.id, columnId: col.id }]).length) cycleCell(project.id, song.id, col.id) } break
+        case ' ': if (song && col) {
+          e.preventDefault()
+          const one = [{ songId: song.id, columnId: col.id }]
+          if (unlockedOnly(one).length) {
+            cycleCell(project.id, song.id, col.id)
+            const now = useStore.getState().projects.find((p) => p.id === project.id)
+            if (now) announceSet(one, one, stateOf(now, song.id, col.id))
+          }
+        } break
         case 'n': if (song && col) { e.preventDefault(); setNoteFor({ songId: song.id, columnId: col.id }) } break
-        case 'L': if (song) updateSong(project.id, song.id, { locked: !song.locked }); break
+        case 'L': if (song) { updateSong(project.id, song.id, { locked: !song.locked }); announce(`${song.title} ${song.locked ? 'unlocked' : 'locked'}`) } break
         case 'Enter': if (song) { e.preventDefault(); setDrawerSong(song.id) } break
         case 'w': updateSettings({ boardStyle: whiteboard ? 'clean' : 'whiteboard' }); break
         case '/': e.preventDefault(); if (col) { setFilterCol((f) => (f === col.id ? null : col.id)); setCursor((p) => ({ ...p, r: 0 })); setAnchor(null) } break
@@ -201,6 +226,12 @@ export function Board({ project }: { project: Project }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+  // roving focus: only a cursor move from the keyboard takes focus, never page load or the mouse
+  useEffect(() => {
+    if (!focusCursor.current) return
+    focusCursor.current = false
+    tableRef.current?.querySelector<HTMLElement>(`[data-cell="${cursor.r}:${cursor.c}"]`)?.focus()
+  }, [cursor])
 
   // mouse: click = cycle, drag = select range, shift-click = extend, alt-click = N/A
   useEffect(() => {
@@ -593,11 +624,15 @@ export function Board({ project }: { project: Project }) {
             </div>
           )}
 
+          {/* the board for assistive tech: an ARIA grid. Each row is already its own CSS grid, so
+              role="row" sits on it directly and its cells stay direct children (no wrappers).
+              The section labels above and the add-song row below stay outside it. */}
+          <div role="grid" aria-label={project.title || 'Untitled project'} aria-multiselectable="true">
           {/* column headers */}
-          <div className="grid" style={{ gridTemplateColumns: gridTemplate }}>
-            <div style={{ gridColumn: '1 / span 2' }} className={whiteboard ? 'font-marker text-[var(--wb-ink)]/65 px-3 flex items-end pb-2' : 'sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)]'}>{whiteboard ? 'SONG' : ''}</div>
+          <div role="row" className="grid" style={{ gridTemplateColumns: gridTemplate }}>
+            <div role="columnheader" style={{ gridColumn: '1 / span 2' }} className={whiteboard ? 'font-marker text-[var(--wb-ink)]/65 px-3 flex items-end pb-2' : 'sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)]'}>{whiteboard ? 'SONG' : <span className="sr-only">Song</span>}</div>
             {cols.map((c, i) => (
-              <div key={c.id} style={{ gridColumn: gc(i) }} data-col-head={c.id} data-col-kind={c.kind}
+              <div key={c.id} role="columnheader" aria-label={c.name} style={{ gridColumn: gc(i) }} data-col-head={c.id} data-col-kind={c.kind}
                 className={`no-callout ${rule(i)} ${dragColId === c.id ? 'opacity-40' : ''}`}
                 onPointerDown={(e) => { if (e.button === 0 && renaming !== c.id && !(e.target as HTMLElement).closest('[data-col-tools]')) pressColumn(e, c.id) }}>
                 <ColumnHeader col={c} whiteboard={whiteboard} active={filterCol === c.id} hot={showHot && cursor.c === i}
@@ -616,7 +651,7 @@ export function Board({ project }: { project: Project }) {
                   }, () => deleteColumn(project.id, c.id))} />
               </div>
             ))}
-            {whiteboard && <div style={{ gridColumn: gc(cols.length - 1) + 1, gridRow: 1 }} className="flex items-start justify-center pt-1">{addColumnButton}</div>}
+            {whiteboard && <div role="columnheader" style={{ gridColumn: gc(cols.length - 1) + 1, gridRow: 1 }} className="flex items-start justify-center pt-1">{addColumnButton}</div>}
           </div>
 
           {/* rows */}
@@ -628,23 +663,27 @@ export function Board({ project }: { project: Project }) {
             const open = drawerSong === s.id
             const hotRow = (showHot && cursor.r === r) || open
             return (
-              <div key={s.id}
+              <div key={s.id} role="row" aria-label={s.title}
                 className={`grid relative ${dragSongId === s.id ? 'opacity-40' : ''} ${lineCls} ${glow.has(s.id) ? 'row-glow' : ''} ${!whiteboard && hotRow ? 'bg-[var(--hover)]' : ''}`}
                 style={{ gridTemplateColumns: gridTemplate, height: whiteboard ? 52 : 58 }}
                 data-song-row={s.id}>
                 {dropAt?.id === s.id && dragSongId !== s.id && (
-                  <span className={`absolute inset-x-0 h-[2px] z-[6] pointer-events-none ${dropAt.after ? '-bottom-px' : '-top-px'}`}
+                  <span aria-hidden className={`absolute inset-x-0 h-[2px] z-[6] pointer-events-none ${dropAt.after ? '-bottom-px' : '-top-px'}`}
                     style={{ background: whiteboard ? 'var(--wb-blue)' : project.accent || 'var(--text)', boxShadow: whiteboard || !project.accent ? undefined : `0 0 8px ${project.accent}` }} />
                 )}
-                {/* row header: number, title, progress. Click to open the song panel */}
+                {/* row header: number, title, progress. Click to open the song panel.
+                    The rowheader wrapper takes the grid placement and the sticky rail; the button fills it */}
+                <div role="rowheader" style={{ gridColumn: '1 / span 2' }} className={`grid grid-cols-[minmax(0,1fr)] min-w-0 ${whiteboard ? '' : 'sticky left-0 z-[5]'}`}>
                 <button onClick={() => {
                     if (suppressClick.current) { suppressClick.current = false; return }
                     setDrawerSong((cur) => (cur === s.id ? null : s.id))
                   }}
                   onPointerDown={(e) => pressSong(e, s.id)}
                   data-tip="Click: open song · Drag: reorder · ⌥↑/↓: move"
-                  className={`no-callout group/rh relative grid items-center text-left min-w-0 select-none transition-colors ${whiteboard ? 'font-marker text-[19px] uppercase tracking-wide' : `sticky left-0 z-[5] border-r border-[var(--line)] ${open ? 'bg-[var(--rail-hi)]' : 'bg-[var(--rail)] hover:bg-[var(--rail-hi)]'}`}`}
-                  style={{ gridColumn: '1 / span 2', gridTemplateColumns: whiteboard ? '1fr 132px' : `1fr ${progW}px` }}>
+                  aria-label={`${s.title}${finished ? ', done' : ready ? ', ready to mix' : ''}, ${pct(t.percent)}${s.locked ? ', locked' : ''}`}
+                  aria-expanded={open}
+                  className={`no-callout group/rh relative grid items-center text-left min-w-0 select-none transition-colors ${whiteboard ? 'font-marker text-[19px] uppercase tracking-wide' : `border-r border-[var(--line)] ${open ? 'bg-[var(--rail-hi)]' : 'bg-[var(--rail)] hover:bg-[var(--rail-hi)]'}`}`}
+                  style={{ gridTemplateColumns: whiteboard ? '1fr 132px' : `1fr ${progW}px` }}>
                   {!whiteboard && open && <span className="absolute left-0 inset-y-2 w-[3px] rounded-r" style={{ background: project.accent || 'var(--text)', boxShadow: project.accent ? `0 0 8px ${project.accent}` : undefined }} />}
                   <span className="px-3 md:px-5 flex items-center gap-2 md:gap-3 min-w-0">
                     {!whiteboard && (
@@ -669,13 +708,19 @@ export function Board({ project }: { project: Project }) {
                     )}
                   </span>
                 </button>
+                </div>
                 {cols.map((c, ci) => {
                   const cell = project.cells[cellKey(s.id, c.id)]
                   const hotCol = showHot && cursor.c === ci
                   // a later phase waits, dimmed, until the one before is done (still clickable)
                   const waiting = phaseIndex(project, c.kind) > stage && (cell?.state ?? 'next') === 'next'
+                  const isCursor = cursor.r === r && cursor.c === ci
                   return (
                     <div key={c.id} style={{ gridColumn: gc(ci) }}
+                      role="gridcell" data-cell={`${r}:${ci}`} tabIndex={isCursor ? 0 : -1}
+                      aria-label={cellLabel(s, c, cell, { waiting })} aria-selected={!!anchor && inRange(r, ci)}
+                      // Tab into the board lands here: show the cursor box, which is the focus ring for cells
+                      onFocus={() => { setKbd(true); if (!isCursor) setCursor({ r, c: ci }) }}
                       className={`no-callout ${s.locked ? 'cursor-not-allowed' : 'cursor-pointer'} ${whiteboard ? (startsGroup(ci) ? 'border-l-2 wb-line' : 'border-l wb-line') : `${rule(ci)} ${hotCol ? 'bg-[var(--hover)]' : ''}`} ${dragColId === c.id ? 'opacity-40' : waiting ? '[&>*]:opacity-35' : ''}`}
                       onMouseDown={(e) => onCellDown(e, r, ci)} onMouseEnter={(e) => onCellEnter(e, r, ci)} onMouseUp={onCellUp}
                       onPointerDown={(e) => {
@@ -693,18 +738,19 @@ export function Board({ project }: { project: Project }) {
                         openCellMenu(r, ci, e.clientX, e.clientY)
                       }}>
                       <CellView state={cell?.state ?? 'next'} note={cell?.note} whiteboard={whiteboard}
-                        cursor={kbd && cursor.r === r && cursor.c === ci} selected={!!anchor && inRange(r, ci)} />
+                        cursor={kbd && isCursor} selected={!!anchor && inRange(r, ci)} />
                     </div>
                   )
                 })}
                 {(ready || finished) && !whiteboard && (
-                  <div style={{ gridColumn: gc(cols.length - 1) + 1 }} className="grid place-items-center" data-tip={finished ? 'Mixed and mastered' : 'Tracked and edited: ready to mix'}>
+                  <div aria-hidden style={{ gridColumn: gc(cols.length - 1) + 1 }} className="grid place-items-center" data-tip={finished ? 'Mixed and mastered' : 'Tracked and edited: ready to mix'}>
                     <span className={`font-mono text-[9px] tracking-wider ${finished ? 'font-semibold text-[var(--ok-text)]' : 'text-[var(--ok-text)]'}`}>{finished ? 'DONE' : 'RDY'}</span>
                   </div>
                 )}
               </div>
             )
           })}
+          </div>
 
           {/* add song */}
           {/* empty states: nothing left for this filter, or no songs yet */}
@@ -788,6 +834,9 @@ export function Board({ project }: { project: Project }) {
       )}
 
       {drawerSong && <SongDrawer project={project} songId={drawerSong} onClose={() => setDrawerSong(null)} />}
+
+      {/* changes made from the keyboard or the cell menu; the alternating space makes a repeat read again */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">{said.text}{said.n % 2 ? '\u00a0' : ''}</div>
 
     </div>
   )
