@@ -1,8 +1,9 @@
 import { Ellipsis } from 'lucide-react'
 import { Menu, MenuItem } from './Menu'
 import { useRef } from 'react'
-import { useStore, selectData } from '../store'
-import { downloadBackup, readBackupFile } from '../data'
+import { useStore } from '../store'
+import { readBackupFile } from '../data'
+import { exportBackup } from '../backup'
 import { ask, tell } from './Dialog'
 import { MenuDivider } from './Menu'
 import { SYNC_ON } from '../sync'
@@ -15,7 +16,7 @@ export function DataMenu() {
   const replaceData = useStore((s) => s.replaceData)
 
   const exportNow = () => {
-    downloadBackup(selectData(useStore.getState()))
+    exportBackup()
   }
 
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {

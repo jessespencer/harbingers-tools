@@ -1,12 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { create } from 'zustand'
 import { Ellipsis, HardDrive } from 'lucide-react'
 import { SYNC_ON } from '../sync'
-import { useStore, selectData, hadSavedData } from '../store'
-import { downloadBackup } from '../data'
+import { useStore, hadSavedData } from '../store'
+import { exportBackup, exportReminderText, firstSeenAt, lastExportedAt, reminderSnoozedUntil, shouldRemindExport, snoozeReminder } from '../backup'
 import { useFocusTrap } from '../useFocusTrap'
 import { Led } from './CellView'
 import { ask } from './Dialog'
+import { toast } from './Toasts'
 import type { CellState } from '../types'
 
 // Browser-only (public) build: nothing is synced, so tell people up front that
@@ -40,8 +41,33 @@ export function LocalChip() {
   )
 }
 
+/**
+ * Once per page load in the browser-only build: ask the browser to keep our
+ * storage (Safari otherwise clears it after a week without a visit), and if
+ * there's work here that hasn't been exported in a week, say so quietly.
+ */
+let checkedStorage = false
+function checkStorage() {
+  if (checkedStorage || SYNC_ON) return
+  checkedStorage = true
+  // only once there's saved work: Firefox asks the user, which is a lot for a first visit
+  if (hadSavedData) navigator.storage?.persist?.().catch(() => {})
+  const now = Date.now()
+  const lastExport = lastExportedAt()
+  const hasData = hadSavedData && useStore.getState().projects.length > 0
+  if (!hasData) return
+  const firstSeen = firstSeenAt(now)
+  if (!shouldRemindExport({ lastExport, firstSeen, now, hasData, dismissedUntil: reminderSnoozedUntil() })) return
+  toast(exportReminderText(lastExport, now), {
+    key: 'export-reminder', sticky: true, onClose: () => snoozeReminder(),
+    action: { label: 'Export backup', run: exportBackup },
+  })
+}
+
 export function WelcomeHost() {
   const open = useWelcome((s) => s.open)
+  // not while the welcome is up: it says the same thing
+  useEffect(() => { if (!open) checkStorage() }, [open])
   if (!open || SYNC_ON) return null
   return <Welcome onClose={() => { markSeen(); useWelcome.setState({ open: false }) }} />
 }
@@ -130,7 +156,7 @@ function Welcome({ onClose }: { onClose: () => void }) {
             </button>
           )}
           {hasProjects && (
-            <button onClick={() => downloadBackup(selectData(useStore.getState()))}
+            <button onClick={exportBackup}
               className={`${btn} border border-[var(--line)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--line-2)]`}>
               Export backup
             </button>
