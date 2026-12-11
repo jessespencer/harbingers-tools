@@ -530,6 +530,7 @@ export function Board({ project }: { project: Project }) {
                 onPointerDown={(e) => { if (e.button === 0 && renaming !== c.id && !(e.target as HTMLElement).closest('[data-col-tools]')) colPress.current = { id: c.id, x: e.clientX, moved: false } }}>
                 <ColumnHeader col={c} whiteboard={whiteboard} active={filterCol === c.id} hot={showHot && cursor.c === i}
                   renaming={renaming === c.id}
+                  canLeft={cols[i - 1]?.kind === c.kind} canRight={cols[i + 1]?.kind === c.kind}
                   onFilter={() => {
                     if (suppressColClick.current) { suppressColClick.current = false; return }
                     setFilterCol((f) => (f === c.id ? null : c.id)); setAnchor(null)
@@ -730,8 +731,10 @@ function LegendItem({ state, label }: { state: CellState; label: string }) {
   return <span className="flex items-center gap-2 label !text-[10px] whitespace-nowrap"><span className="w-3 grid place-items-center"><Led state={state} animate={false} /></span>{label}</span>
 }
 
-function ColumnHeader({ col, whiteboard, active, hot, renaming, onFilter, onRename, onStartRename, onMove, onDelete }: {
+function ColumnHeader({ col, whiteboard, active, hot, renaming, canLeft, canRight, onFilter, onRename, onStartRename, onMove, onDelete }: {
   col: Column; whiteboard: boolean; active: boolean; hot: boolean; renaming: boolean
+  /** Whether the column has a neighbour in its own section on that side (columns only move within their section). */
+  canLeft: boolean; canRight: boolean
   onFilter: () => void; onRename: (n: string) => void; onStartRename: () => void; onMove: (d: number) => void; onDelete: () => void
 }) {
   if (renaming) {
@@ -750,10 +753,10 @@ function ColumnHeader({ col, whiteboard, active, hot, renaming, onFilter, onRena
         )}
       </button>
       <div data-col-tools className={`absolute top-0.5 inset-x-0 hidden group-hover:flex justify-center gap-1 text-[9px] ${whiteboard ? 'text-[var(--wb-ink)]/60' : 'text-[var(--muted)]'}`}>
-        <button className="p-0.5 rounded hover:text-[var(--text)]" data-tip="Move left" aria-label="Move column left" onClick={() => onMove(-1)}><ChevronLeft size={12} strokeWidth={2} /></button>
+        {canLeft && <button className="p-0.5 rounded hover:text-[var(--text)]" data-tip="Move left" aria-label="Move column left" onClick={() => onMove(-1)}><ChevronLeft size={12} strokeWidth={2} /></button>}
         <button className="p-0.5 rounded hover:text-[var(--text)]" data-tip="Rename" aria-label={`Rename ${col.name}`} onClick={onStartRename}><Pencil size={11} strokeWidth={2} /></button>
         <button className="p-0.5 rounded hover:text-[var(--danger-text)]" data-tip="Delete column" aria-label="Delete column" onClick={onDelete}><X size={12} strokeWidth={2} /></button>
-        <button className="p-0.5 rounded hover:text-[var(--text)]" data-tip="Move right" aria-label="Move column right" onClick={() => onMove(1)}><ChevronRight size={12} strokeWidth={2} /></button>
+        {canRight && <button className="p-0.5 rounded hover:text-[var(--text)]" data-tip="Move right" aria-label="Move column right" onClick={() => onMove(1)}><ChevronRight size={12} strokeWidth={2} /></button>}
       </div>
     </div>
   )
