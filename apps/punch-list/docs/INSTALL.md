@@ -61,8 +61,11 @@ Zero's: it checks everything is committed and pushed to GitHub, shows what's
 changing, asks, then pulls, installs, builds and restarts pm2 on the server.
 Set `TOOLS_REMOTE_HOST` in the repo root's `.env.local` first (see the root `.env.example`).
 
-The Pi runs Node 20, which is why `better-sqlite3` is pinned to 12.x (13 needs
-Node 22), the same as Zero.
+Use Node 22 on the server. `better-sqlite3` 12.x only publishes ready-made
+binaries for Node 22 and newer, so on Node 20 every `npm ci` compiles SQLite from
+source (about two minutes on a Pi). The Pi moved to Node 22 in December 2026;
+Zero shares it, so rebuild Zero's `better-sqlite3` (`npm rebuild better-sqlite3`
+in `~/zero`) after any Node upgrade.
 
 ## Reaching it away from home
 
