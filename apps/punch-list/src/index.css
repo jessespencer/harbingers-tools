@@ -1,9 +1,12 @@
 @import "tailwindcss";
+@import "@fontsource-variable/space-grotesk/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "@fontsource/permanent-marker/latin-400.css";
 
 @theme {
   /* Harbingers type: Space Grotesk (the site), JetBrains Mono (plugin labels) */
-  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   --font-marker: "Permanent Marker", "Marker Felt", cursive;
 }
 
