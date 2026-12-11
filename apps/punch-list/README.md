@@ -5,7 +5,7 @@
 ## What's inside
 
 - **The board** — click a cell to step it through next up → in progress → done; drag to select a range; right-click for N/A or a note; drag a song or column name to reorder it. Keyboard-first: arrows, `1 2 3 0`, `/` to filter "everything still needing BGVs". Deleting a song, column or project asks first, and Undo brings it back.
-- **Phases** — every song goes Tracking → Edit → Mix → Master. A phase waits, dimmed, until the one before it is done; the board shows how far each phase has got, and each record's card says which phase it's in. The **+** after the last tracking column adds columns to any phase, or a new section of your own (Vinyl, Video…) placed after any phase; it works like a phase and counts 10.
+- **Phases** — every song goes Tracking → Edit → Mix → Master. A phase waits, dimmed, until the one before it is done; the board shows how far each phase has got, and each record's card says which phase it's in. The **+** at the end of the board adds columns to any phase, or a new section of your own (Vinyl, Video…) placed after any phase; it works like a phase and counts 10.
 - **Honest progress** — phases are weighted (tracking 60, edit 10, mix 20, master 10), so a tracked-but-unmixed record reads 60%, not 90%. N/A cells leave the math entirely; in-progress counts for partial credit.
 - **Moments** — a row lights up when a song is ready to mix, ready to master, or done. When every song is mastered, the stats and meter give way to a single Done mark, with a Listen button once you add its Spotify, Bandcamp or Apple Music link. Paste that link and the cover art fills itself in.
 - **Console or whiteboard** — LED hardware look, or hand-drawn ✕ / ○ marks; light, dark, or follow your system.

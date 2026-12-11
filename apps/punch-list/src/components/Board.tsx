@@ -346,10 +346,7 @@ export function Board({ project }: { project: Project }) {
   const status = projectStatus(project)
   const summary = phaseSummary(project, w)
 
-  // grid: [song][meter][tracking...][add][gap][edit...][gap][mix...][gap][master...][marker]
-  // the add-column button sits after the last tracking column (or after everything, with no tracking columns)
-  const lastPart = cols.reduce((at, c, i) => (c.kind === 'part' ? i : at), -1)
-  const addAfter = lastPart >= 0 ? lastPart : cols.length - 1
+  // grid: [song][meter][tracking...][gap][edit...][gap][mix...][gap][master...][add]
   // each column is at least as wide as the longest word in its label (mono 11.5px ≈ 7.9px/char + padding)
   const cellW = (c: Column) => {
     if (whiteboard) return 'minmax(58px, 1fr)'
@@ -357,19 +354,12 @@ export function Board({ project }: { project: Project }) {
     return `minmax(${Math.max(58, Math.ceil(longest * 7.9 + 14))}px, 1fr)`
   }
   const progW = compactRail ? 60 : 168
-  const addW = whiteboard ? 40 : 44
-  const colTracks = [
-    ...(addAfter < 0 ? [`${addW}px`] : []),
-    ...cols.map((c, i) => [startsGroup(i) ? `${whiteboard ? 14 : 20}px ${cellW(c)}` : cellW(c), ...(i === addAfter ? [`${addW}px`] : [])].join(' ')),
-  ].join(' ')
+  const colTracks = cols.map((c, i) => (startsGroup(i) ? `${whiteboard ? 14 : 20}px ${cellW(c)}` : cellW(c))).join(' ')
   const gridTemplate = whiteboard
-    ? `${narrow ? 'minmax(150px, 190px)' : 'minmax(220px, 320px)'} 132px ${colTracks} 32px`
+    ? `${narrow ? 'minmax(150px, 190px)' : 'minmax(220px, 320px)'} 132px ${colTracks} 40px`
     : `${narrow ? 'minmax(150px, 190px)' : 'minmax(220px, 320px)'} ${progW}px ${colTracks} 48px`
   // grid column (1-based) for column index i
-  const gc = (i: number) => 3 + i + groups.filter((g, gi) => gi > 0 && g.start <= i).length + (i > addAfter ? 1 : 0)
-  // the add button's grid column, and the last one (the RDY / DONE marker)
-  const addCol = addAfter < 0 ? 3 : gc(addAfter) + 1
-  const endCol = (cols.length ? gc(cols.length - 1) : 2) + 1 + (addAfter === cols.length - 1 ? 1 : 0)
+  const gc = (i: number) => 3 + i + groups.filter((g, gi) => gi > 0 && g.start <= i).length
 
   const lineCls = whiteboard ? 'border-t-2 wb-line' : 'border-t border-[var(--line)]'
 
@@ -545,7 +535,7 @@ export function Board({ project }: { project: Project }) {
                   }, () => deleteColumn(project.id, c.id))} />
               </div>
             ))}
-            <div style={{ gridColumn: addCol }} className="flex items-end justify-center pb-2">
+            <div style={{ gridColumn: gc(cols.length - 1) + 1 }} className="flex items-end justify-center pb-2">
               <button data-tip="Add column" aria-label="Add column" onClick={() => setAddingColumn(true)}
                 className={`size-6 rounded font-mono ${whiteboard ? 'text-[var(--wb-ink)]/65 hover:bg-[var(--wb-ink)]/10' : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--hover-2)]'} grid place-items-center`}><Plus size={14} strokeWidth={1.75} /></button>
             </div>
@@ -622,7 +612,7 @@ export function Board({ project }: { project: Project }) {
                   )
                 })}
                 {(ready || finished) && !whiteboard && (
-                  <div style={{ gridColumn: endCol }} className="grid place-items-center" data-tip={finished ? 'Mixed and mastered' : 'Tracked and edited: ready to mix'}>
+                  <div style={{ gridColumn: gc(cols.length - 1) + 1 }} className="grid place-items-center" data-tip={finished ? 'Mixed and mastered' : 'Tracked and edited: ready to mix'}>
                     <span className={`font-mono text-[9px] tracking-wider ${finished ? 'font-semibold text-[var(--ok-text)]' : 'text-[var(--ok-text)]'}`}>{finished ? 'DONE' : 'RDY'}</span>
                   </div>
                 )}
