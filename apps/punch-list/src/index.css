@@ -144,6 +144,8 @@ body {
 /* one keyboard focus ring for the whole app (beats per-component outline-none) */
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offset: 0; }
+/* board cells: the cursor box drawn inside the cell (CellView) is their focus ring */
+[role="gridcell"]:focus-visible { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

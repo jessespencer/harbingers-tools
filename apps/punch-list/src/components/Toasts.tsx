@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { create } from 'zustand'
 import { IconButton } from './IconButton'
 import { useStore } from '../store'
@@ -7,6 +7,7 @@ import { useStorageProblem, type StorageProblem } from '../storage'
 import { exportBackup } from '../backup'
 import { SYNC_ON } from '../sync'
 import { ask } from './Dialog'
+import { createPausableTimer, type PausableTimer } from '../pausableTimer'
 
 interface Toast {
   id: number
@@ -65,21 +66,30 @@ export function ToastHost() {
     showStorageProblem(useStorageProblem.getState().problem)
     return useStorageProblem.subscribe((s, prev) => { if (s.problem !== prev.problem) showStorageProblem(s.problem) })
   }, [])
+  // the one live region for toasts: each toast is read once, when it's added
   return (
-    <div aria-live="polite" className="fixed bottom-16 left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-2 pointer-events-none w-[min(440px,calc(100vw-2rem))]">
+    <div aria-live="polite" aria-relevant="additions" className="fixed bottom-16 left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-2 pointer-events-none w-[min(440px,calc(100vw-2rem))]">
       {list.map((t) => <ToastItem key={t.id} t={t} />)}
     </div>
   )
 }
 
 function ToastItem({ t }: { t: Toast }) {
+  // the timer pauses while the pointer is over the toast or focus is inside it, so there's time to reach Undo
+  const timer = useRef<PausableTimer | null>(null)
   useEffect(() => {
     if (t.sticky) return
-    const timer = setTimeout(() => dismiss(t.id), t.ms)
-    return () => clearTimeout(timer)
+    const pt = createPausableTimer(() => dismiss(t.id), t.ms)
+    timer.current = pt
+    return () => { pt.cancel(); timer.current = null }
   }, [t.id, t.ms, t.sticky])
   return (
-    <div role="status" className="toast-rise pointer-events-auto panel !bg-[var(--panel-2)] rounded-lg pl-4 pr-1.5 py-1.5 flex items-center gap-3 shadow-[var(--shadow-pop)] max-w-full">
+    <div
+      onPointerEnter={() => timer.current?.hold('pointer')}
+      onPointerLeave={() => timer.current?.release('pointer')}
+      onFocus={() => timer.current?.hold('focus')}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) timer.current?.release('focus') }}
+      className="toast-rise pointer-events-auto panel !bg-[var(--panel-2)] rounded-lg pl-4 pr-1.5 py-1.5 flex items-center gap-3 shadow-[var(--shadow-pop)] max-w-full">
       {t.good && <span className="led led-done shrink-0" />}
       <span className="text-sm py-1.5 min-w-0">{t.text}</span>
       {t.action && (
