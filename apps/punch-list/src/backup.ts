@@ -11,6 +11,7 @@ import { readItem, writeItem } from './storage'
 export const DAY = 24 * 60 * 60 * 1000
 const EXPORTED_KEY = 'punch-list-exported-at'
 const SNOOZE_KEY = 'punch-list-export-reminder-until'
+const FIRST_SEEN_KEY = 'punch-list-first-seen'
 
 const readTime = (key: string) => {
   const n = Number(readItem(key))
@@ -19,6 +20,13 @@ const readTime = (key: string) => {
 
 export const lastExportedAt = () => readTime(EXPORTED_KEY)
 export const reminderSnoozedUntil = () => readTime(SNOOZE_KEY)
+/** When this browser first had saved work, recorded on the first check that finds some. */
+export function firstSeenAt(now = Date.now()) {
+  const seen = readTime(FIRST_SEEN_KEY)
+  if (seen !== null) return seen
+  writeItem(FIRST_SEEN_KEY, String(now))
+  return now
+}
 export const markExported = (now = Date.now()) => { writeItem(EXPORTED_KEY, String(now)) }
 export const snoozeReminder = (now = Date.now()) => { writeItem(SNOOZE_KEY, String(now + 7 * DAY)) }
 
@@ -28,11 +36,14 @@ export function exportBackup() {
   markExported()
 }
 
-/** Remind when there's data and it was never exported, or not for over a week, unless snoozed. */
-export function shouldRemindExport(o: { lastExport: number | null; now: number; hasData: boolean; dismissedUntil: number | null }) {
+/**
+ * Remind when there's data that hasn't been exported for over a week (or, never
+ * exported, a week after the work started here), unless snoozed.
+ */
+export function shouldRemindExport(o: { lastExport: number | null; firstSeen: number; now: number; hasData: boolean; dismissedUntil: number | null }) {
   if (!o.hasData) return false
   if (o.dismissedUntil !== null && o.now < o.dismissedUntil) return false
-  return o.lastExport === null || o.now - o.lastExport > 7 * DAY
+  return o.now - (o.lastExport ?? o.firstSeen) > 7 * DAY
 }
 
 export function exportReminderText(lastExport: number | null, now: number) {

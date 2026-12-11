@@ -3,7 +3,7 @@ import { create } from 'zustand'
 import { Ellipsis, HardDrive } from 'lucide-react'
 import { SYNC_ON } from '../sync'
 import { useStore, hadSavedData } from '../store'
-import { exportBackup, exportReminderText, lastExportedAt, reminderSnoozedUntil, shouldRemindExport, snoozeReminder } from '../backup'
+import { exportBackup, exportReminderText, firstSeenAt, lastExportedAt, reminderSnoozedUntil, shouldRemindExport, snoozeReminder } from '../backup'
 import { useFocusTrap } from '../useFocusTrap'
 import { Led } from './CellView'
 import { ask } from './Dialog'
@@ -55,7 +55,9 @@ function checkStorage() {
   const now = Date.now()
   const lastExport = lastExportedAt()
   const hasData = hadSavedData && useStore.getState().projects.length > 0
-  if (!shouldRemindExport({ lastExport, now, hasData, dismissedUntil: reminderSnoozedUntil() })) return
+  if (!hasData) return
+  const firstSeen = firstSeenAt(now)
+  if (!shouldRemindExport({ lastExport, firstSeen, now, hasData, dismissedUntil: reminderSnoozedUntil() })) return
   toast(exportReminderText(lastExport, now), {
     key: 'export-reminder', sticky: true, onClose: () => snoozeReminder(),
     action: { label: 'Export backup', run: exportBackup },

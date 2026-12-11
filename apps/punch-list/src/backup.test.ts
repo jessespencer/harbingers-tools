@@ -3,11 +3,16 @@ import { DAY, exportReminderText, shouldRemindExport } from './backup'
 
 const now = 100 * DAY
 const remind = (o: Partial<Parameters<typeof shouldRemindExport>[0]>) =>
-  shouldRemindExport({ lastExport: null, now, hasData: true, dismissedUntil: null, ...o })
+  shouldRemindExport({ lastExport: null, firstSeen: now - 30 * DAY, now, hasData: true, dismissedUntil: null, ...o })
 
 describe('export reminder', () => {
-  it('shows when there is data that was never exported', () => {
+  it('shows when there is data that was never exported, a week after it started', () => {
     expect(remind({})).toBe(true)
+  })
+  it('stays quiet in the first week of never-exported work', () => {
+    expect(remind({ firstSeen: now })).toBe(false)
+    expect(remind({ firstSeen: now - 6 * DAY })).toBe(false)
+    expect(remind({ firstSeen: now - 8 * DAY })).toBe(true)
   })
   it('stays quiet with no data', () => {
     expect(remind({ hasData: false })).toBe(false)
