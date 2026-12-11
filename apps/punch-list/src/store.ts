@@ -45,6 +45,8 @@ interface State {
   /** Drop a song just before (or after) another song. */
   placeSong: (projectId: string, songId: string, targetId: string, after: boolean) => void
   addColumn: (projectId: string, name: string, kind: ColumnKind) => void
+  /** A new section of the project's own, placed after `after`, with its first columns. */
+  addSection: (projectId: string, name: string, after: ColumnKind, columns: string[]) => void
   renameColumn: (projectId: string, columnId: string, name: string) => void
   deleteColumn: (projectId: string, columnId: string) => void
   moveColumn: (projectId: string, columnId: string, delta: number) => void
@@ -178,10 +180,24 @@ export const useStore = create<State>()(
             const col = { id: nanoid(8), name, kind }
             // at the end of its own phase, so phases stay in order
             let after = -1
-            p.columns.forEach((c, i) => { if (phaseIndex(c.kind) <= phaseIndex(kind)) after = i })
+            p.columns.forEach((c, i) => { if (phaseIndex(p, c.kind) <= phaseIndex(p, kind)) after = i })
             const columns = p.columns.slice()
             columns.splice(after + 1, 0, col)
             return { ...p, columns }
+          }),
+        })),
+      addSection: (projectId, name, after, names) =>
+        set((s) => ({
+          projects: mapProject(s.projects, projectId, (p) => {
+            const section = { id: `sec-${nanoid(8)}`, name, after }
+            const withSection = { ...p, sections: [...(p.sections ?? []), section] }
+            // its columns go after every column of the sections before it
+            const at = phaseIndex(withSection, section.id)
+            let last = -1
+            p.columns.forEach((c, i) => { if (phaseIndex(withSection, c.kind) < at) last = i })
+            const columns = p.columns.slice()
+            columns.splice(last + 1, 0, ...names.map((n) => ({ id: nanoid(8), name: n, kind: section.id })))
+            return { ...withSection, columns }
           }),
         })),
       renameColumn: (projectId, columnId, name) =>
@@ -192,7 +208,14 @@ export const useStore = create<State>()(
         })),
       deleteColumn: (projectId, columnId) =>
         set((s) => ({
-          projects: mapProject(s.projects, projectId, (p) => ({ ...p, columns: p.columns.filter((c) => c.id !== columnId) })),
+          projects: mapProject(s.projects, projectId, (p) => {
+            const columns = p.columns.filter((c) => c.id !== columnId)
+            // a section of the project's own goes when its last column does; the ones after it close up
+            const gone = (p.sections ?? []).find((sec) => !columns.some((c) => c.kind === sec.id))
+            if (!gone) return { ...p, columns }
+            const sections = p.sections!.filter((sec) => sec !== gone).map((sec) => (sec.after === gone.id ? { ...sec, after: gone.after } : sec))
+            return { ...p, columns, sections }
+          }),
         })),
       moveColumn: (projectId, columnId, delta) =>
         set((s) => ({

@@ -12,10 +12,12 @@ import type { Column, ColumnKind, Project } from './types'
  */
 export const SCHEMA = 2
 
-const KINDS = new Set<string>(PHASES.map((p) => p.kind))
+const BUILTIN = new Set<string>(PHASES.map((p) => p.kind))
 
 export function migrateProject(p: Project): Project {
   const old = (p.schema ?? 1) < SCHEMA
+  // the built-in phases plus the project's own sections
+  const KINDS = new Set<string>([...BUILTIN, ...(p.sections ?? []).map((s) => s.id)])
   const raw = p.columns as (Omit<Column, 'kind'> & { kind: string })[]
   const dropped = new Set<string>()
   let columns: Column[] = []
@@ -28,8 +30,8 @@ export function migrateProject(p: Project): Project {
     if (!columns.some((c) => c.kind === 'mix')) columns.push({ id: `${p.id}-mix`, name: 'Mix', kind: 'mix' })
     if (!columns.some((c) => c.kind === 'master')) columns.push({ id: `${p.id}-master`, name: 'Master', kind: 'master' })
   }
-  // phases stay in order: tracking, edit, mix, master (stable within each)
-  const sorted = columns.map((c, i) => [c, i] as const).sort((a, b) => phaseIndex(a[0].kind) - phaseIndex(b[0].kind) || a[1] - b[1]).map(([c]) => c)
+  // sections stay in order: tracking, edit, mix, master and the project's own (stable within each)
+  const sorted = columns.map((c, i) => [c, i] as const).sort((a, b) => phaseIndex(p, a[0].kind) - phaseIndex(p, b[0].kind) || a[1] - b[1]).map(([c]) => c)
   const reordered = sorted.some((c, i) => c !== columns[i])
   columns = sorted
 

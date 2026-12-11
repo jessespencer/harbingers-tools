@@ -1,14 +1,14 @@
 import { Wordmark } from './Wordmark'
 import { confirmDelete, toast } from './Toasts'
 import { useFocusTrap } from '../useFocusTrap'
-import { Select } from './Select'
 import { Menu, MenuDivider, MenuItem, useMenuKeys } from './Menu'
 import { IconButton } from './IconButton'
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Ellipsis, Pencil, Lock, Plus, Presentation, SlidersVertical, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
-import { PHASES, phaseIndex, phaseSummary, pct, projectDone, projectStatus, projectTally, readyToMix, songDone, songStage, songTally, stateOf } from '../progress'
-import { cellKey, type CellState, type Column, type ColumnKind, type Project } from '../types'
+import { phaseIndex, phasesOf, phaseSummary, pct, projectDone, projectStatus, projectTally, readyToMix, songDone, songStage, songTally, stateOf } from '../progress'
+import { cellKey, type CellState, type Column, type Project } from '../types'
+import { AddColumnDialog } from './AddColumnDialog'
 import { CellView, Led } from './CellView'
 import { Meter } from './ProgressBar'
 import { SongDrawer } from './SongDrawer'
@@ -25,7 +25,7 @@ const KEY_STATE: Record<string, CellState> = { '1': 'next', '2': 'progress', '3'
 
 export function Board({ project }: { project: Project }) {
   const settings = useStore((s) => s.settings)
-  const { setCells, cycleCell, setNote, updateSong, placeSong, addSong, addColumn, renameColumn, deleteColumn, moveColumn, placeColumn, updateSettings, updateProject, deleteProject } = useStore()
+  const { setCells, cycleCell, setNote, updateSong, placeSong, addSong, renameColumn, deleteColumn, moveColumn, placeColumn, updateSettings, updateProject, deleteProject } = useStore()
   const whiteboard = settings.boardStyle === 'whiteboard'
   const w = settings.inProgressWeight
 
@@ -38,7 +38,8 @@ export function Board({ project }: { project: Project }) {
   const [cellMenu, setCellMenu] = useState<{ x: number; y: number; songId: string; columnId: string } | null>(null)
   const [drawerSong, setDrawerSong] = useState<string | null>(null)
   const [renaming, setRenaming] = useState<string | null>(null)
-  const [adding, setAdding] = useState<'song' | ColumnKind | null>(null)
+  const [adding, setAdding] = useState<'song' | null>(null)
+  const [addingColumn, setAddingColumn] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
   const [glow, setGlow] = useState<Set<string>>(new Set())
   // keyboard mode shows the cursor box; in mouse mode the highlight just follows the pointer
@@ -64,7 +65,7 @@ export function Board({ project }: { project: Project }) {
   const [celebrate, setCelebrate] = useState(false)
   const prevStages = useRef<{ stages: Map<string, number>; done: boolean } | null>(null)
   useEffect(() => {
-    const N = PHASES.length
+    const N = phasesOf(project).length
     // songs with nothing to do sit at -1, so they never "finish"
     const stageOf = (sid: string) => {
       const s = project.songs.find((x) => x.id === sid)!
@@ -87,7 +88,7 @@ export function Board({ project }: { project: Project }) {
           if (these.length) toast(`${these.map((s) => s.title).join(', ')} ${these.length > 1 ? 'are' : 'is'} ${what}`, { good: true })
           return these
         }
-        const shown = [...say(phaseIndex('mix'), 'ready to mix'), ...say(phaseIndex('master'), 'ready to master'), ...say(N, 'done')]
+        const shown = [...say(phaseIndex(project, 'mix'), 'ready to mix'), ...say(phaseIndex(project, 'master'), 'ready to master'), ...say(N, 'done')]
         if (shown.length) lit(shown.map((s) => s.id))
       }
     }
@@ -139,7 +140,7 @@ export function Board({ project }: { project: Project }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement
-      if (el.closest('input, textarea, select, [contenteditable]') || noteFor || adding || settingsOpen) return
+      if (el.closest('input, textarea, select, [contenteditable]') || noteFor || adding || addingColumn || settingsOpen) return
       if (e.metaKey || e.ctrlKey) return
       if (cellMenu) {
         // while the menu is open its own shortcuts apply
@@ -338,14 +339,14 @@ export function Board({ project }: { project: Project }) {
   const narrow = useNarrow()
   // compact rail: just the % (no meter) when the panel is open or the screen is narrow
   const compactRail = !!drawerSong || narrow
-  // columns are kept in phase order; each phase with columns is one section
-  const groups = PHASES.map((ph) => ({ ph, start: cols.findIndex((c) => c.kind === ph.kind), count: cols.filter((c) => c.kind === ph.kind).length })).filter((g) => g.count)
+  // columns are kept in section order; each section with columns gets a label
+  const groups = phasesOf(project).map((ph) => ({ ph, start: cols.findIndex((c) => c.kind === ph.kind), count: cols.filter((c) => c.kind === ph.kind).length })).filter((g) => g.count)
   const startsGroup = (i: number) => groups.some((g, gi) => gi > 0 && g.start === i)
   const filterName = cols.find((c) => c.id === filterCol)?.name
   const status = projectStatus(project)
   const summary = phaseSummary(project, w)
 
-  // grid: [song][meter][tracking...][gap][edit...][gap][mix...][gap][master...][add]
+  // grid: [song][meter][tracking...][edit...][mix...][master...][add]; a rule starts each section after the first
   // each column is at least as wide as the longest word in its label (mono 11.5px ≈ 7.9px/char + padding)
   const cellW = (c: Column) => {
     if (whiteboard) return 'minmax(58px, 1fr)'
@@ -353,14 +354,21 @@ export function Board({ project }: { project: Project }) {
     return `minmax(${Math.max(58, Math.ceil(longest * 7.9 + 14))}px, 1fr)`
   }
   const progW = compactRail ? 60 : 168
-  const colTracks = cols.map((c, i) => (startsGroup(i) ? `${whiteboard ? 14 : 20}px ${cellW(c)}` : cellW(c))).join(' ')
+  const colTracks = cols.map(cellW).join(' ')
   const gridTemplate = whiteboard
     ? `${narrow ? 'minmax(150px, 190px)' : 'minmax(220px, 320px)'} 132px ${colTracks} 40px`
     : `${narrow ? 'minmax(150px, 190px)' : 'minmax(220px, 320px)'} ${progW}px ${colTracks} 48px`
   // grid column (1-based) for column index i
-  const gc = (i: number) => 3 + i + groups.filter((g, gi) => gi > 0 && g.start <= i).length
+  const gc = (i: number) => 3 + i
 
   const lineCls = whiteboard ? 'border-t-2 wb-line' : 'border-t border-[var(--line)]'
+  // one + for every section: top right of the header
+  const addColumnButton = (
+    <button data-tip="Add column or section" aria-label="Add column" onClick={() => setAddingColumn(true)}
+      className={`size-6 rounded font-mono ${whiteboard ? 'text-[var(--wb-ink)]/65 hover:bg-[var(--wb-ink)]/10' : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--hover-2)]'} grid place-items-center`}><Plus size={14} strokeWidth={1.75} /></button>
+  )
+  // the line down the left of each section after the first, so sections read as blocks
+  const rule = (i: number) => (startsGroup(i) ? (whiteboard ? 'border-l-2 wb-line' : 'border-l border-[var(--line)]') : '')
 
   return (
     <div className="h-full flex">
@@ -500,13 +508,14 @@ export function Board({ project }: { project: Project }) {
           {/* section labels */}
           {!whiteboard && (
             <div className="grid border-b border-[var(--line)]" style={{ gridTemplateColumns: gridTemplate }}>
-              <div className="sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)] rounded-tl-xl grid pt-4" style={{ gridColumn: '1 / span 2', gridTemplateColumns: `1fr ${progW}px` }}>
-                <div className="label px-3 md:px-5 pb-2">Song</div>
-                <div className="label pl-1 pb-2">{compactRail ? '%' : 'Progress'}</div>
+              <div className="sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)] rounded-tl-xl grid items-center py-3" style={{ gridColumn: '1 / span 2', gridTemplateColumns: `1fr ${progW}px` }}>
+                <div className="label px-3 md:px-5">Song</div>
+                <div className="label pl-1">{compactRail ? '%' : 'Progress'}</div>
               </div>
+              <div style={{ gridColumn: gc(cols.length - 1) + 1, gridRow: 1 }} className="flex items-center justify-center py-3"><span className="-my-2 flex">{addColumnButton}</span></div>
               {groups.map((g) => (
-                <div key={g.ph.kind} className="pt-4 px-2" style={{ gridColumn: `${gc(g.start)} / span ${g.count}` }}>
-                  <div className="label !text-[9.5px] pb-2 text-center whitespace-nowrap">{g.ph.name}</div>
+                <div key={g.ph.kind} className={`py-3 px-2 flex items-center justify-center ${rule(g.start)}`} style={{ gridColumn: `${gc(g.start)} / span ${g.count}`, gridRow: 1 }}>
+                  <div className="label !text-[9.5px] text-center whitespace-nowrap">{g.ph.name}</div>
                 </div>
               ))}
             </div>
@@ -517,10 +526,11 @@ export function Board({ project }: { project: Project }) {
             <div style={{ gridColumn: '1 / span 2' }} className={whiteboard ? 'font-marker text-[var(--wb-ink)]/65 px-3 flex items-end pb-2' : 'sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)]'}>{whiteboard ? 'SONG' : ''}</div>
             {cols.map((c, i) => (
               <div key={c.id} style={{ gridColumn: gc(i) }} data-col-head={c.id} data-col-kind={c.kind}
-                className={dragColId === c.id ? 'opacity-40' : ''}
+                className={`${rule(i)} ${dragColId === c.id ? 'opacity-40' : ''}`}
                 onPointerDown={(e) => { if (e.button === 0 && renaming !== c.id && !(e.target as HTMLElement).closest('[data-col-tools]')) colPress.current = { id: c.id, x: e.clientX, moved: false } }}>
                 <ColumnHeader col={c} whiteboard={whiteboard} active={filterCol === c.id} hot={showHot && cursor.c === i}
                   renaming={renaming === c.id}
+                  canLeft={cols[i - 1]?.kind === c.kind} canRight={cols[i + 1]?.kind === c.kind}
                   onFilter={() => {
                     if (suppressColClick.current) { suppressColClick.current = false; return }
                     setFilterCol((f) => (f === c.id ? null : c.id)); setAnchor(null)
@@ -534,10 +544,7 @@ export function Board({ project }: { project: Project }) {
                   }, () => deleteColumn(project.id, c.id))} />
               </div>
             ))}
-            <div style={{ gridColumn: gc(cols.length - 1) + 1 }} className="flex items-end justify-center pb-2">
-              <button data-tip="Add column" aria-label="Add column" onClick={() => setAdding('part')}
-                className={`size-6 rounded font-mono ${whiteboard ? 'text-[var(--wb-ink)]/65 hover:bg-[var(--wb-ink)]/10' : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--hover-2)]'} grid place-items-center`}><Plus size={14} strokeWidth={1.75} /></button>
-            </div>
+            {whiteboard && <div style={{ gridColumn: gc(cols.length - 1) + 1, gridRow: 1 }} className="flex items-start justify-center pt-1">{addColumnButton}</div>}
           </div>
 
           {/* rows */}
@@ -594,10 +601,10 @@ export function Board({ project }: { project: Project }) {
                   const cell = project.cells[cellKey(s.id, c.id)]
                   const hotCol = showHot && cursor.c === ci
                   // a later phase waits, dimmed, until the one before is done (still clickable)
-                  const waiting = phaseIndex(c.kind) > stage && (cell?.state ?? 'next') === 'next'
+                  const waiting = phaseIndex(project, c.kind) > stage && (cell?.state ?? 'next') === 'next'
                   return (
                     <div key={c.id} style={{ gridColumn: gc(ci) }}
-                      className={`${s.locked ? 'cursor-not-allowed' : 'cursor-pointer'} ${whiteboard ? 'border-l wb-line' : hotCol ? 'bg-[var(--hover)]' : ''} ${dragColId === c.id ? 'opacity-40' : waiting ? '[&>*]:opacity-35' : ''}`}
+                      className={`${s.locked ? 'cursor-not-allowed' : 'cursor-pointer'} ${whiteboard ? (startsGroup(ci) ? 'border-l-2 wb-line' : 'border-l wb-line') : `${rule(ci)} ${hotCol ? 'bg-[var(--hover)]' : ''}`} ${dragColId === c.id ? 'opacity-40' : waiting ? '[&>*]:opacity-35' : ''}`}
                       onMouseDown={(e) => onCellDown(e, r, ci)} onMouseEnter={(e) => onCellEnter(e, r, ci)} onMouseUp={onCellUp}
                       onContextMenu={(e) => {
                         e.preventDefault()
@@ -643,15 +650,6 @@ export function Board({ project }: { project: Project }) {
           )}
         </div>
 
-        {adding && adding !== 'song' && (
-          <div className="mt-4 flex items-center gap-2 max-w-md">
-            <Select aria-label="Phase" value={adding} onChange={(e) => setAdding(e.target.value as ColumnKind)} wrapperClassName="shrink-0 w-32"
-              className="field">
-              {PHASES.map((ph) => <option key={ph.kind} value={ph.kind}>{ph.name}</option>)}
-            </Select>
-            <InlineInput key={adding} placeholder={`Column name, e.g. ${EXAMPLE[adding]}`} onSubmit={(v) => { if (v) addColumn(project.id, v, adding); setAdding(null) }} onCancel={() => setAdding(null)} />
-          </div>
-        )}
       </div>
 
       {/* ---------- legend strip ---------- */}
@@ -688,6 +686,8 @@ export function Board({ project }: { project: Project }) {
 
     </div>
 
+      {addingColumn && <AddColumnDialog project={project} onClose={() => setAddingColumn(false)} />}
+
       {settingsOpen && <ProjectSettingsDialog project={project} focus={settingsOpen === 'release' ? 'release' : undefined} onClose={() => setSettingsOpen(false)} />}
 
       {cellMenu && (
@@ -715,7 +715,6 @@ export function Board({ project }: { project: Project }) {
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n))
 
-const EXAMPLE: Record<ColumnKind, string> = { part: 'Banjo', edit: 'Tune', mix: 'Stems', master: 'Vinyl master' }
 
 function Stat({ label, value, color, tip }: { label: string; value: number | string; color?: string; tip?: string }) {
   return (
@@ -732,8 +731,10 @@ function LegendItem({ state, label }: { state: CellState; label: string }) {
   return <span className="flex items-center gap-2 label !text-[10px] whitespace-nowrap"><span className="w-3 grid place-items-center"><Led state={state} animate={false} /></span>{label}</span>
 }
 
-function ColumnHeader({ col, whiteboard, active, hot, renaming, onFilter, onRename, onStartRename, onMove, onDelete }: {
+function ColumnHeader({ col, whiteboard, active, hot, renaming, canLeft, canRight, onFilter, onRename, onStartRename, onMove, onDelete }: {
   col: Column; whiteboard: boolean; active: boolean; hot: boolean; renaming: boolean
+  /** Whether the column has a neighbour in its own section on that side (columns only move within their section). */
+  canLeft: boolean; canRight: boolean
   onFilter: () => void; onRename: (n: string) => void; onStartRename: () => void; onMove: (d: number) => void; onDelete: () => void
 }) {
   if (renaming) {
@@ -752,10 +753,10 @@ function ColumnHeader({ col, whiteboard, active, hot, renaming, onFilter, onRena
         )}
       </button>
       <div data-col-tools className={`absolute top-0.5 inset-x-0 hidden group-hover:flex justify-center gap-1 text-[9px] ${whiteboard ? 'text-[var(--wb-ink)]/60' : 'text-[var(--muted)]'}`}>
-        <button className="p-0.5 rounded hover:text-[var(--text)]" data-tip="Move left" aria-label="Move column left" onClick={() => onMove(-1)}><ChevronLeft size={12} strokeWidth={2} /></button>
+        {canLeft && <button className="p-0.5 rounded hover:text-[var(--text)]" data-tip="Move left" aria-label="Move column left" onClick={() => onMove(-1)}><ChevronLeft size={12} strokeWidth={2} /></button>}
         <button className="p-0.5 rounded hover:text-[var(--text)]" data-tip="Rename" aria-label={`Rename ${col.name}`} onClick={onStartRename}><Pencil size={11} strokeWidth={2} /></button>
         <button className="p-0.5 rounded hover:text-[var(--danger-text)]" data-tip="Delete column" aria-label="Delete column" onClick={onDelete}><X size={12} strokeWidth={2} /></button>
-        <button className="p-0.5 rounded hover:text-[var(--text)]" data-tip="Move right" aria-label="Move column right" onClick={() => onMove(1)}><ChevronRight size={12} strokeWidth={2} /></button>
+        {canRight && <button className="p-0.5 rounded hover:text-[var(--text)]" data-tip="Move right" aria-label="Move column right" onClick={() => onMove(1)}><ChevronRight size={12} strokeWidth={2} /></button>}
       </div>
     </div>
   )

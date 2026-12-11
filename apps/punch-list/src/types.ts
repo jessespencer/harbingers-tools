@@ -1,6 +1,15 @@
 export type CellState = 'next' | 'progress' | 'done' | 'na'
-/** Which phase a column belongs to: tracking (parts), edit, mix or master. */
-export type ColumnKind = 'part' | 'edit' | 'mix' | 'master'
+/** The four built-in phases: tracking (parts), edit, mix and master. */
+export type BuiltinKind = 'part' | 'edit' | 'mix' | 'master'
+/** Which section a column belongs to: a built-in phase, or the id of one of the project's own sections. */
+export type ColumnKind = string
+
+/** A section the user added (Vinyl, Video…). It sits right after the section named by `after`. */
+export interface Section {
+  id: string
+  name: string
+  after: ColumnKind
+}
 export type ProjectType = 'single' | 'ep' | 'album'
 
 export interface Column {
@@ -45,6 +54,8 @@ export interface Project {
   artwork?: string
   createdAt: number
   columns: Column[]
+  /** The project's own sections, on top of the four built-in phases. */
+  sections?: Section[]
   songs: Song[]
   /** keyed by `${songId}:${columnId}`; missing = 'next' */
   cells: Record<string, Cell>
