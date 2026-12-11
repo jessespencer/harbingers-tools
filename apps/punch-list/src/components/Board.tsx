@@ -362,6 +362,12 @@ export function Board({ project }: { project: Project }) {
   const gc = (i: number) => 3 + i + groups.filter((g, gi) => gi > 0 && g.start <= i).length
 
   const lineCls = whiteboard ? 'border-t-2 wb-line' : 'border-t border-[var(--line)]'
+  // a rule down the gap before each section after the first, so sections read as blocks
+  const sectionRules = groups.slice(1).map((g) => (
+    <div key={`rule-${g.ph.kind}`} aria-hidden style={{ gridColumn: gc(g.start) - 1, gridRow: 1 }} className="flex justify-center pointer-events-none">
+      <span className={whiteboard ? 'w-[2px] h-full rounded-full bg-[var(--wb-line)]' : 'w-px h-full bg-[var(--line)]'} />
+    </div>
+  ))
 
   return (
     <div className="h-full flex">
@@ -505,6 +511,7 @@ export function Board({ project }: { project: Project }) {
                 <div className="label px-3 md:px-5 pb-2">Song</div>
                 <div className="label pl-1 pb-2">{compactRail ? '%' : 'Progress'}</div>
               </div>
+              {sectionRules}
               {groups.map((g) => (
                 <div key={g.ph.kind} className="pt-4 px-2" style={{ gridColumn: `${gc(g.start)} / span ${g.count}` }}>
                   <div className="label !text-[9.5px] pb-2 text-center whitespace-nowrap">{g.ph.name}</div>
@@ -515,6 +522,7 @@ export function Board({ project }: { project: Project }) {
 
           {/* column headers */}
           <div className="grid" style={{ gridTemplateColumns: gridTemplate }}>
+            {sectionRules}
             <div style={{ gridColumn: '1 / span 2' }} className={whiteboard ? 'font-marker text-[var(--wb-ink)]/65 px-3 flex items-end pb-2' : 'sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)]'}>{whiteboard ? 'SONG' : ''}</div>
             {cols.map((c, i) => (
               <div key={c.id} style={{ gridColumn: gc(i) }} data-col-head={c.id} data-col-kind={c.kind}
@@ -591,6 +599,7 @@ export function Board({ project }: { project: Project }) {
                     )}
                   </span>
                 </button>
+                {sectionRules}
                 {cols.map((c, ci) => {
                   const cell = project.cells[cellKey(s.id, c.id)]
                   const hotCol = showHot && cursor.c === ci
