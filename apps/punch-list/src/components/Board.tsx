@@ -8,9 +8,10 @@ import { useCellEdits } from '../hooks/useCellEdits'
 import { useCellPointer } from '../hooks/useCellPointer'
 import { useColumnDrag } from '../hooks/useColumnDrag'
 import { useMoments } from '../hooks/useMoments'
-import { useNarrow } from '../hooks/useNarrow'
+import { useNarrow, usePhone } from '../hooks/useNarrow'
 import { useSongDrag } from '../hooks/useSongDrag'
 import { useSwallowTap, useTouchDragGuard } from '../hooks/useSwallowTap'
+import { readPhoneView, writePhoneView, type PhoneView } from '../phoneBoard'
 import { phaseIndex, phasesOf, pct, readyToMix, songDone, songStage, songTally, stateOf } from '../progress'
 import { useStore } from '../store'
 import { cellKey, type CellState, type Column, type Project } from '../types'
@@ -21,6 +22,9 @@ import { CellMenu } from './board/CellMenu'
 import { ColumnHeader } from './board/ColumnHeader'
 import { InlineInput } from './board/InlineInput'
 import { NoteEditor } from './board/NoteEditor'
+import { PhoneBoard, PhoneShell } from './board/PhoneBoard'
+import { PhoneHeader } from './board/PhoneHeader'
+import { PhoneViewBar } from './board/PhoneViewBar'
 import { CellView } from './CellView'
 import { Meter } from './ProgressBar'
 import { ProjectSettingsDialog } from './ProjectSettingsDialog'
@@ -29,13 +33,29 @@ import { confirmDelete } from './Toasts'
 
 // memo: the app re-renders on every store change (theme, other projects); the board only needs its own project
 export const Board = memo(function Board({ project }: { project: Project }) {
+  // the grid's "songs still needing" filter lives here, so it carries across the phone's views
+  const [filterCol, setFilterCol] = useState<string | null>(null)
+  // below 640px the board is lists (By song / By part), or the grid if that was picked
+  const phone = usePhone()
+  const [view, setView] = useState<PhoneView>(readPhoneView)
+  const pick = (v: PhoneView) => { setView(v); writePhoneView(v) }
+  if (phone && view !== 'grid') return <PhoneBoard project={project} view={view} onView={pick} filterCol={filterCol} onClearFilter={() => setFilterCol(null)} />
+  return <GridBoard project={project} filterCol={filterCol} setFilterCol={setFilterCol} phone={phone ? { view, onView: pick } : null} />
+})
+
+/** The board as a grid: songs down the side, parts across the top. On a phone it sits under the phone header and view switch. */
+function GridBoard({ project, filterCol, setFilterCol, phone }: {
+  project: Project
+  filterCol: string | null
+  setFilterCol: React.Dispatch<React.SetStateAction<string | null>>
+  phone: { view: PhoneView; onView: (v: PhoneView) => void } | null
+}) {
   const whiteboard = useStore((s) => s.settings.boardStyle === 'whiteboard')
   const w = useStore((s) => s.settings.inProgressWeight)
   const { setNote, addSong, renameColumn, deleteColumn, moveColumn } = useStore(useShallow((s) => ({
     setNote: s.setNote, addSong: s.addSong, renameColumn: s.renameColumn, deleteColumn: s.deleteColumn, moveColumn: s.moveColumn,
   })))
 
-  const [filterCol, setFilterCol] = useState<string | null>(null)
   const [noteFor, setNoteFor] = useState<{ songId: string; columnId: string } | null>(null)
   const [settingsOpen, setSettingsOpen] = useState<boolean | 'release'>(false)
   // right-click menu on a cell: set state (incl. N/A) or add a note
@@ -115,12 +135,9 @@ export const Board = memo(function Board({ project }: { project: Project }) {
   // the line down the left of each section after the first, so sections read as blocks
   const rule = (i: number) => (startsGroup(i) ? (whiteboard ? 'border-l-2 wb-line' : 'border-l border-[var(--line)]') : '')
 
-  return (
-    <div className="h-full flex">
-    <div className="flex-1 min-w-0 flex flex-col">
-      {/* ---------- top bar ---------- */}
-      <BoardHeader project={project} done={done} celebrate={celebrate} onOpenSettings={setSettingsOpen} />
-
+  const footer = <BoardFooter showHelp={showHelp} onToggleHelp={() => setShowHelp((v) => !v)} onCloseHelp={() => setShowHelp(false)} />
+  const content = (
+    <>
       {filterName && (
         <div className="px-4 md:px-8 py-2.5 bg-[var(--led-amber)]/8 border-b border-[var(--led-amber)]/20 flex items-center gap-3 text-sm">
           <span className="led led-progress !size-2" />
@@ -131,7 +148,7 @@ export const Board = memo(function Board({ project }: { project: Project }) {
       )}
 
       {/* ---------- board ---------- */}
-      <div id="main" role="main" tabIndex={-1} className="outline-none flex-1 min-h-0 overflow-auto px-3 md:px-8 py-4 md:py-6">
+      <div id="main" role="main" tabIndex={-1} className={phone ? 'outline-none shrink-0 overflow-x-auto overflow-y-hidden px-3 py-4' : 'outline-none flex-1 min-h-0 overflow-auto px-3 md:px-8 py-4 md:py-6'}>
         <div ref={tableRef} onMouseLeave={() => setHovering(false)} className={`relative inline-block min-w-fit ${whiteboard ? 'whiteboard block w-full rounded-lg p-5 shadow-[var(--wb-shadow)] border-[10px] border-[var(--wb-frame)]' : 'panel rounded-xl block w-full ![background:var(--panel)]'}`}>
           {/* where a dragged column will land: a line down the whole table */}
           {colDrop && (
@@ -296,9 +313,26 @@ export const Board = memo(function Board({ project }: { project: Project }) {
       </div>
 
       {/* ---------- legend strip ---------- */}
-      <BoardFooter showHelp={showHelp} onToggleHelp={() => setShowHelp((v) => !v)} onCloseHelp={() => setShowHelp(false)} />
+      {phone ? <div className="mt-auto">{footer}</div> : footer}
+    </>
+  )
 
+  return (
+    <div className="h-full flex">
+    {phone ? (
+      <PhoneShell className="flex-1 min-w-0"
+        header={<PhoneHeader project={project} done={done} celebrate={celebrate} onOpenSettings={setSettingsOpen} />}
+        bar={(scrolled) => <PhoneViewBar view="grid" onView={phone.onView} scrolled={scrolled} />}>
+        {content}
+      </PhoneShell>
+    ) : (
+    <div className="flex-1 min-w-0 flex flex-col">
+      {/* ---------- top bar ---------- */}
+      <BoardHeader project={project} done={done} celebrate={celebrate} onOpenSettings={setSettingsOpen} />
+
+      {content}
     </div>
+    )}
 
       {addingColumn && <AddColumnDialog project={project} onClose={() => setAddingColumn(false)} />}
 
@@ -328,4 +362,4 @@ export const Board = memo(function Board({ project }: { project: Project }) {
 
     </div>
   )
-})
+}

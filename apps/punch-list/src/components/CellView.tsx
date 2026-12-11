@@ -1,8 +1,10 @@
 import type { CellState } from '../types'
 
-export function Led({ state, animate = true }: { state: CellState; animate?: boolean }) {
-  if (state === 'na') return <span className="led led-na" />
-  return <span key={state} className={`led ${state === 'done' ? `led-done ${animate ? 'led-pop' : ''}` : state === 'progress' ? 'led-progress' : ''}`} />
+/** One LED. `size`: the phone board's small strip LEDs (`xs`, 9px) or its part rows (`lg`, 22px); 15px otherwise. */
+export function Led({ state, animate = true, size }: { state: CellState; animate?: boolean; size?: 'xs' | 'lg' }) {
+  const sz = size ? ` led-${size}` : ''
+  if (state === 'na') return <span className={`led led-na${sz}`} />
+  return <span key={state} className={`led ${state === 'done' ? `led-done ${animate ? 'led-pop' : ''}` : state === 'progress' ? 'led-progress' : ''}${sz}`} />
 }
 
 export function CellView({
