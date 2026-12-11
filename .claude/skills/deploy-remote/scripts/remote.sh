@@ -31,7 +31,26 @@ case "${1:-}" in
   deploy)
     # npm ci (not install): installs exactly the lockfile, so the server's
     # checkout never picks up a modified package-lock.json that blocks the next pull.
-    ssh -o ConnectTimeout=10 "$HOST" "bash -lc \"cd '$DIR' && git pull --ff-only && npm ci --no-audit --no-fund && npm run build && pm2 restart '$NAME'\""
+    #
+    # The steps run in the background on the server, writing to a log that
+    # `tail --pid` streams back. ssh waits until every process holding its
+    # output has closed it, so a stray process left by a step used to keep
+    # the deploy open for hours after pm2 had restarted. Strays now hold the
+    # log file instead, and the session ends when the steps' shell exits.
+    # `timeout` fails a hung step (exit 124) instead of waiting forever, and
+    # the keepalives end the session if the connection drops.
+    steps="git pull --ff-only && npm ci --no-audit --no-fund && npm run build && pm2 restart $(printf %q "$NAME")"
+    script="cd $(printf %q "$DIR") || exit 1
+log=\$(mktemp /tmp/tools-deploy.XXXXXX) || exit 1
+timeout --kill-after=30s 20m bash -lc $(printf %q "$steps") </dev/null >\"\$log\" 2>&1 &
+pid=\$!
+tail -n +1 -f --pid=\"\$pid\" \"\$log\"
+wait \"\$pid\"; rc=\$?
+rm -f \"\$log\"
+[ \"\$rc\" -eq 124 ] && echo 'deploy: timed out after 20 minutes' >&2
+exit \"\$rc\""
+    ssh -n -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
+      "$HOST" "bash -c $(printf %q "$script")"
     ;;
   status)
     ssh -o ConnectTimeout=10 "$HOST" "bash -lc 'pm2 jlist'" | NAME="$NAME" python3 -c "

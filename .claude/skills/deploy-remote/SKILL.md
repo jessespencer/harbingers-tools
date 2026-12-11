@@ -69,7 +69,7 @@ After confirmation, run the deploy — one SSH command chaining `git pull --ff-o
 bash .claude/skills/deploy-remote/scripts/remote.sh deploy
 ```
 
-The `&&` chain ensures pm2 is only restarted on a successful build. If any step fails, surface the failing step clearly. Do not try to "fix" server state — report and stop.
+The `&&` chain ensures pm2 is only restarted on a successful build. If any step fails, surface the failing step clearly. The chain is capped at 20 minutes: exit 124 means a step hung and was killed, so pm2 was not restarted. Do not try to "fix" server state — report and stop.
 
 ### 4. Verify the process is healthy
 
