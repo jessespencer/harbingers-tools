@@ -2,6 +2,9 @@
 # Point-in-time backup of the Punch List database (same approach as Zero).
 # Writes backups/punch-list-YYYYMMDD-HHMMSS.db next to the database, or to
 # PUNCH_BACKUP_DIR. Safe to run while the server is up.
+# Optional: PUNCH_BACKUP_KEEP=N (a positive integer) keeps only the newest N
+# punch-list-*.db files in the backup dir after a successful backup. Unset
+# keeps everything.
 set -euo pipefail
 
 # Load PUNCH_DB_PATH / PUNCH_BACKUP_DIR from .env.local, resolved relative to
@@ -13,7 +16,7 @@ if [ -f "$ENV_FILE" ]; then
   while IFS= read -r line || [ -n "$line" ]; do
     case "$line" in ''|'#'*) continue ;; esac
     key="${line%%=*}"
-    case "$key" in PUNCH_DB_PATH|PUNCH_BACKUP_DIR) ;; *) continue ;; esac
+    case "$key" in PUNCH_DB_PATH|PUNCH_BACKUP_DIR|PUNCH_BACKUP_KEEP) ;; *) continue ;; esac
     [ -n "${!key:-}" ] && continue
     value="${line#*=}"
     value="${value%\"}"; value="${value#\"}"
@@ -42,5 +45,17 @@ BACKUP_DIR="${BACKUP_DIR/#\~/$HOME}"
 mkdir -p "$BACKUP_DIR"
 
 BACKUP_PATH="$BACKUP_DIR/punch-list-$(date +%Y%m%d-%H%M%S).db"
-sqlite3 "$DB_PATH" "VACUUM INTO '$BACKUP_PATH'"
+# Double any single quote so the path is a safe SQL string literal.
+SQ="'"
+SQL_PATH="${BACKUP_PATH//$SQ/$SQ$SQ}"
+sqlite3 "$DB_PATH" "VACUUM INTO '$SQL_PATH'"
 echo "Backup created: $BACKUP_PATH"
+
+KEEP="${PUNCH_BACKUP_KEEP:-}"
+if [[ "$KEEP" =~ ^[1-9][0-9]*$ ]]; then
+  # Names sort by timestamp; skip the newest $KEEP, delete the rest.
+  # Only our own timestamped names match, so parsing ls is safe here.
+  (cd "$BACKUP_DIR" && ls -1 punch-list-*.db 2>/dev/null | sort -r | tail -n +"$((KEEP + 1))" | while IFS= read -r old; do rm -f -- "$old"; done)
+elif [ -n "$KEEP" ]; then
+  echo "Ignoring PUNCH_BACKUP_KEEP=$KEEP (not a positive integer); keeping all backups." >&2
+fi

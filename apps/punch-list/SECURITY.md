@@ -9,6 +9,8 @@ Punch List is a single-user, self-hosted app with **no authentication**. Anyone 
 - Run it on your own machine, your home network, or a private network like Tailscale.
 - **Never port-forward it to the public internet.** If you need access from outside your network, put an authentication layer in front of it: Tailscale, Cloudflare Access, or a reverse proxy with authentication.
 
+The server does add some protection against a malicious website reaching a LAN instance from a browser on your network: it only answers to known Host names (against DNS rebinding), and refuses writes whose Origin is another site. That narrows the cross-site risk. It is not a login, so it doesn't replace the network boundary above.
+
 ## Your data stays out of this repo
 
 Your boards live in a SQLite file outside the code (`PUNCH_DB_PATH`, e.g. `~/.local/share/punch-list/punch-list.db`) and in each browser's own storage. `.env.local`, `data/` and `backups/` are git-ignored. The sample boards that ship in `src/seed.json` are Harbingers’ own records, included as an example; they contain no private data.

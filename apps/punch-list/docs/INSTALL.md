@@ -3,7 +3,7 @@
 Punch List works on its own in the browser: everything is saved on the device
 you're using. Run the small server (`server/index.mjs`) to keep a copy in one
 SQLite file and sync between devices, such as the laptop and an iPad at the
-console. It's set up the same way as Zero: Node 20+, better-sqlite3, pm2, and a
+console. It's set up the same way as Zero: Node 20.19+, better-sqlite3, pm2, and a
 cron backup. The same server also hosts the other Harbingers tools in this
 repo: Patchbay is at `/patchbay/` on the same port.
 
@@ -25,6 +25,20 @@ repo: Patchbay is at `/patchbay/` on the same port.
    # then set, for example:
    # PUNCH_DB_PATH=~/.local/share/punch-list/punch-list.db
    ```
+   The other settings are in `.env.example`. Two you might hit:
+   - `PUNCH_ALLOWED_HOSTS`: the server only answers to names it recognises, to
+     block DNS-rebinding attacks from other websites. IP addresses, `localhost`,
+     short names like `pi`, `.local` names and Tailscale `.ts.net` names work
+     as they are. If you reach it by a domain name (say behind a reverse proxy),
+     list it, comma-separated: `PUNCH_ALLOWED_HOSTS=punch.example.com`. A
+     leading dot allows everything under it (`.home.example.org`). A
+     `421 Misdirected Request` means the name you typed isn't allowed.
+   - `PUNCH_MAX_BODY_MB` (default 2) is the largest board the server accepts;
+     raise it if saves fail with "Too large". `PUNCH_HISTORY_MAX_MB` (default
+     50) caps the space the kept past versions use, oldest first.
+
+   Cover images no project uses any more are deleted automatically after 24
+   hours.
 3. From the repo root, build and start it with pm2, and have pm2 start it after a reboot:
    ```bash
    npm install -g pm2      # if Zero's already on this Pi, you have it
@@ -35,6 +49,11 @@ repo: Patchbay is at `/patchbay/` on the same port.
 4. Open `http://<pi-address>:4050` on each device (Patchbay is at
    `http://<pi-address>:4050/patchbay/`, or use the switcher on the wordmark).
    Zero uses 4040, so the two run side by side.
+
+Behind a reverse proxy, pass the original Host through (nginx:
+`proxy_set_header Host $host;`) and list that name in `PUNCH_ALLOWED_HOSTS`,
+otherwise saves fail with 421 or 403. The server also refuses writes that come
+from a different website's origin, so the proxy must not rewrite `Origin`.
 
 After pulling changes, run `npm run deploy` again. From your dev machine, the
 `deploy-remote` skill (`/deploy-remote` in Claude Code) does it the same way as
@@ -80,7 +99,9 @@ npm run backup
 ```
 
 This writes `backups/punch-list-YYYYMMDD-HHMMSS.db` next to the database (or to
-`PUNCH_BACKUP_DIR`), and it's safe while the server is running. To schedule it
+`PUNCH_BACKUP_DIR`), and it's safe while the server is running. Backups pile up
+forever by default; set `PUNCH_BACKUP_KEEP=14` (any positive number) to keep only
+that many of the newest and delete older ones after each successful backup. To schedule it
 like Zero:
 
 ```bash
@@ -89,7 +110,9 @@ crontab -e
 0 */6 * * * cd /home/me/harbingers-tools && /usr/bin/npm run backup >> /home/me/punch-list-backup.log 2>&1
 ```
 
-To restore: stop the server (`pm2 stop harbingers-tools`), copy the backup over the
+To restore: stop the server (`pm2 stop harbingers-tools`), delete any
+`punch-list.db-wal` and `punch-list.db-shm` files next to the database (a stale
+WAL could be replayed onto the restored file), copy the backup over the
 database file, then `pm2 start harbingers-tools`.
 
 You can also export a JSON backup from any device: **··· → Export backup** on
@@ -105,6 +128,10 @@ Bandcamp or Apple Music (and only those sites and their image hosts), so the
 server needs outbound internet access for that one feature.
 
 ## Developing
+
+Needs Node 20.19+ (22.12+ to run the tests). Run these from `apps/punch-list`
+(from the repo root, `npm run dev:punch-list` and `npm run dev:server` do the
+first two, and `npm test` runs every tool's tests):
 
 ```bash
 npm run dev:server   # sync server on :4050 (restarts on change), DB in data/
