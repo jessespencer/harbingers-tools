@@ -1,14 +1,14 @@
 import { Wordmark } from './Wordmark'
 import { confirmDelete, toast } from './Toasts'
 import { useFocusTrap } from '../useFocusTrap'
-import { Select } from './Select'
 import { Menu, MenuDivider, MenuItem, useMenuKeys } from './Menu'
 import { IconButton } from './IconButton'
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Ellipsis, Pencil, Lock, Plus, Presentation, SlidersVertical, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
-import { PHASES, phaseIndex, phaseSummary, pct, projectDone, projectStatus, projectTally, readyToMix, songDone, songStage, songTally, stateOf } from '../progress'
-import { cellKey, type CellState, type Column, type ColumnKind, type Project } from '../types'
+import { phaseIndex, phasesOf, phaseSummary, pct, projectDone, projectStatus, projectTally, readyToMix, songDone, songStage, songTally, stateOf } from '../progress'
+import { cellKey, type CellState, type Column, type Project } from '../types'
+import { AddColumnDialog } from './AddColumnDialog'
 import { CellView, Led } from './CellView'
 import { Meter } from './ProgressBar'
 import { SongDrawer } from './SongDrawer'
@@ -25,7 +25,7 @@ const KEY_STATE: Record<string, CellState> = { '1': 'next', '2': 'progress', '3'
 
 export function Board({ project }: { project: Project }) {
   const settings = useStore((s) => s.settings)
-  const { setCells, cycleCell, setNote, updateSong, placeSong, addSong, addColumn, renameColumn, deleteColumn, moveColumn, placeColumn, updateSettings, updateProject, deleteProject } = useStore()
+  const { setCells, cycleCell, setNote, updateSong, placeSong, addSong, renameColumn, deleteColumn, moveColumn, placeColumn, updateSettings, updateProject, deleteProject } = useStore()
   const whiteboard = settings.boardStyle === 'whiteboard'
   const w = settings.inProgressWeight
 
@@ -38,7 +38,8 @@ export function Board({ project }: { project: Project }) {
   const [cellMenu, setCellMenu] = useState<{ x: number; y: number; songId: string; columnId: string } | null>(null)
   const [drawerSong, setDrawerSong] = useState<string | null>(null)
   const [renaming, setRenaming] = useState<string | null>(null)
-  const [adding, setAdding] = useState<'song' | ColumnKind | null>(null)
+  const [adding, setAdding] = useState<'song' | null>(null)
+  const [addingColumn, setAddingColumn] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
   const [glow, setGlow] = useState<Set<string>>(new Set())
   // keyboard mode shows the cursor box; in mouse mode the highlight just follows the pointer
@@ -64,7 +65,7 @@ export function Board({ project }: { project: Project }) {
   const [celebrate, setCelebrate] = useState(false)
   const prevStages = useRef<{ stages: Map<string, number>; done: boolean } | null>(null)
   useEffect(() => {
-    const N = PHASES.length
+    const N = phasesOf(project).length
     // songs with nothing to do sit at -1, so they never "finish"
     const stageOf = (sid: string) => {
       const s = project.songs.find((x) => x.id === sid)!
@@ -87,7 +88,7 @@ export function Board({ project }: { project: Project }) {
           if (these.length) toast(`${these.map((s) => s.title).join(', ')} ${these.length > 1 ? 'are' : 'is'} ${what}`, { good: true })
           return these
         }
-        const shown = [...say(phaseIndex('mix'), 'ready to mix'), ...say(phaseIndex('master'), 'ready to master'), ...say(N, 'done')]
+        const shown = [...say(phaseIndex(project, 'mix'), 'ready to mix'), ...say(phaseIndex(project, 'master'), 'ready to master'), ...say(N, 'done')]
         if (shown.length) lit(shown.map((s) => s.id))
       }
     }
@@ -139,7 +140,7 @@ export function Board({ project }: { project: Project }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement
-      if (el.closest('input, textarea, select, [contenteditable]') || noteFor || adding || settingsOpen) return
+      if (el.closest('input, textarea, select, [contenteditable]') || noteFor || adding || addingColumn || settingsOpen) return
       if (e.metaKey || e.ctrlKey) return
       if (cellMenu) {
         // while the menu is open its own shortcuts apply
@@ -338,14 +339,17 @@ export function Board({ project }: { project: Project }) {
   const narrow = useNarrow()
   // compact rail: just the % (no meter) when the panel is open or the screen is narrow
   const compactRail = !!drawerSong || narrow
-  // columns are kept in phase order; each phase with columns is one section
-  const groups = PHASES.map((ph) => ({ ph, start: cols.findIndex((c) => c.kind === ph.kind), count: cols.filter((c) => c.kind === ph.kind).length })).filter((g) => g.count)
+  // columns are kept in section order; each section with columns gets a label
+  const groups = phasesOf(project).map((ph) => ({ ph, start: cols.findIndex((c) => c.kind === ph.kind), count: cols.filter((c) => c.kind === ph.kind).length })).filter((g) => g.count)
   const startsGroup = (i: number) => groups.some((g, gi) => gi > 0 && g.start === i)
   const filterName = cols.find((c) => c.id === filterCol)?.name
   const status = projectStatus(project)
   const summary = phaseSummary(project, w)
 
-  // grid: [song][meter][tracking...][gap][edit...][gap][mix...][gap][master...][add]
+  // grid: [song][meter][tracking...][add][gap][edit...][gap][mix...][gap][master...][marker]
+  // the add-column button sits after the last tracking column (or after everything, with no tracking columns)
+  const lastPart = cols.reduce((at, c, i) => (c.kind === 'part' ? i : at), -1)
+  const addAfter = lastPart >= 0 ? lastPart : cols.length - 1
   // each column is at least as wide as the longest word in its label (mono 11.5px ≈ 7.9px/char + padding)
   const cellW = (c: Column) => {
     if (whiteboard) return 'minmax(58px, 1fr)'
@@ -353,12 +357,19 @@ export function Board({ project }: { project: Project }) {
     return `minmax(${Math.max(58, Math.ceil(longest * 7.9 + 14))}px, 1fr)`
   }
   const progW = compactRail ? 60 : 168
-  const colTracks = cols.map((c, i) => (startsGroup(i) ? `${whiteboard ? 14 : 20}px ${cellW(c)}` : cellW(c))).join(' ')
+  const addW = whiteboard ? 40 : 44
+  const colTracks = [
+    ...(addAfter < 0 ? [`${addW}px`] : []),
+    ...cols.map((c, i) => [startsGroup(i) ? `${whiteboard ? 14 : 20}px ${cellW(c)}` : cellW(c), ...(i === addAfter ? [`${addW}px`] : [])].join(' ')),
+  ].join(' ')
   const gridTemplate = whiteboard
-    ? `${narrow ? 'minmax(150px, 190px)' : 'minmax(220px, 320px)'} 132px ${colTracks} 40px`
+    ? `${narrow ? 'minmax(150px, 190px)' : 'minmax(220px, 320px)'} 132px ${colTracks} 32px`
     : `${narrow ? 'minmax(150px, 190px)' : 'minmax(220px, 320px)'} ${progW}px ${colTracks} 48px`
   // grid column (1-based) for column index i
-  const gc = (i: number) => 3 + i + groups.filter((g, gi) => gi > 0 && g.start <= i).length
+  const gc = (i: number) => 3 + i + groups.filter((g, gi) => gi > 0 && g.start <= i).length + (i > addAfter ? 1 : 0)
+  // the add button's grid column, and the last one (the RDY / DONE marker)
+  const addCol = addAfter < 0 ? 3 : gc(addAfter) + 1
+  const endCol = (cols.length ? gc(cols.length - 1) : 2) + 1 + (addAfter === cols.length - 1 ? 1 : 0)
 
   const lineCls = whiteboard ? 'border-t-2 wb-line' : 'border-t border-[var(--line)]'
 
@@ -534,8 +545,8 @@ export function Board({ project }: { project: Project }) {
                   }, () => deleteColumn(project.id, c.id))} />
               </div>
             ))}
-            <div style={{ gridColumn: gc(cols.length - 1) + 1 }} className="flex items-end justify-center pb-2">
-              <button data-tip="Add column" aria-label="Add column" onClick={() => setAdding('part')}
+            <div style={{ gridColumn: addCol }} className="flex items-end justify-center pb-2">
+              <button data-tip="Add column" aria-label="Add column" onClick={() => setAddingColumn(true)}
                 className={`size-6 rounded font-mono ${whiteboard ? 'text-[var(--wb-ink)]/65 hover:bg-[var(--wb-ink)]/10' : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--hover-2)]'} grid place-items-center`}><Plus size={14} strokeWidth={1.75} /></button>
             </div>
           </div>
@@ -594,7 +605,7 @@ export function Board({ project }: { project: Project }) {
                   const cell = project.cells[cellKey(s.id, c.id)]
                   const hotCol = showHot && cursor.c === ci
                   // a later phase waits, dimmed, until the one before is done (still clickable)
-                  const waiting = phaseIndex(c.kind) > stage && (cell?.state ?? 'next') === 'next'
+                  const waiting = phaseIndex(project, c.kind) > stage && (cell?.state ?? 'next') === 'next'
                   return (
                     <div key={c.id} style={{ gridColumn: gc(ci) }}
                       className={`${s.locked ? 'cursor-not-allowed' : 'cursor-pointer'} ${whiteboard ? 'border-l wb-line' : hotCol ? 'bg-[var(--hover)]' : ''} ${dragColId === c.id ? 'opacity-40' : waiting ? '[&>*]:opacity-35' : ''}`}
@@ -611,7 +622,7 @@ export function Board({ project }: { project: Project }) {
                   )
                 })}
                 {(ready || finished) && !whiteboard && (
-                  <div style={{ gridColumn: gc(cols.length - 1) + 1 }} className="grid place-items-center" data-tip={finished ? 'Mixed and mastered' : 'Tracked and edited: ready to mix'}>
+                  <div style={{ gridColumn: endCol }} className="grid place-items-center" data-tip={finished ? 'Mixed and mastered' : 'Tracked and edited: ready to mix'}>
                     <span className={`font-mono text-[9px] tracking-wider ${finished ? 'font-semibold text-[var(--ok-text)]' : 'text-[var(--ok-text)]'}`}>{finished ? 'DONE' : 'RDY'}</span>
                   </div>
                 )}
@@ -643,15 +654,6 @@ export function Board({ project }: { project: Project }) {
           )}
         </div>
 
-        {adding && adding !== 'song' && (
-          <div className="mt-4 flex items-center gap-2 max-w-md">
-            <Select aria-label="Phase" value={adding} onChange={(e) => setAdding(e.target.value as ColumnKind)} wrapperClassName="shrink-0 w-32"
-              className="field">
-              {PHASES.map((ph) => <option key={ph.kind} value={ph.kind}>{ph.name}</option>)}
-            </Select>
-            <InlineInput key={adding} placeholder={`Column name, e.g. ${EXAMPLE[adding]}`} onSubmit={(v) => { if (v) addColumn(project.id, v, adding); setAdding(null) }} onCancel={() => setAdding(null)} />
-          </div>
-        )}
       </div>
 
       {/* ---------- legend strip ---------- */}
@@ -688,6 +690,8 @@ export function Board({ project }: { project: Project }) {
 
     </div>
 
+      {addingColumn && <AddColumnDialog project={project} onClose={() => setAddingColumn(false)} />}
+
       {settingsOpen && <ProjectSettingsDialog project={project} focus={settingsOpen === 'release' ? 'release' : undefined} onClose={() => setSettingsOpen(false)} />}
 
       {cellMenu && (
@@ -715,7 +719,6 @@ export function Board({ project }: { project: Project }) {
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n))
 
-const EXAMPLE: Record<ColumnKind, string> = { part: 'Banjo', edit: 'Tune', mix: 'Stems', master: 'Vinyl master' }
 
 function Stat({ label, value, color, tip }: { label: string; value: number | string; color?: string; tip?: string }) {
   return (
