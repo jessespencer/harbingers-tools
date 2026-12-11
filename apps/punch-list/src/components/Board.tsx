@@ -362,6 +362,11 @@ export function Board({ project }: { project: Project }) {
   const gc = (i: number) => 3 + i + groups.filter((g, gi) => gi > 0 && g.start <= i).length
 
   const lineCls = whiteboard ? 'border-t-2 wb-line' : 'border-t border-[var(--line)]'
+  // one + for every section: top right of the header
+  const addColumnButton = (
+    <button data-tip="Add column or section" aria-label="Add column" onClick={() => setAddingColumn(true)}
+      className={`size-6 rounded font-mono ${whiteboard ? 'text-[var(--wb-ink)]/65 hover:bg-[var(--wb-ink)]/10' : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--hover-2)]'} grid place-items-center`}><Plus size={14} strokeWidth={1.75} /></button>
+  )
   // a rule down the gap before each section after the first, so sections read as blocks
   const sectionRules = groups.slice(1).map((g) => (
     <div key={`rule-${g.ph.kind}`} aria-hidden style={{ gridColumn: gc(g.start) - 1, gridRow: 1 }} className="flex justify-center pointer-events-none">
@@ -512,8 +517,9 @@ export function Board({ project }: { project: Project }) {
                 <div className="label pl-1 pb-2">{compactRail ? '%' : 'Progress'}</div>
               </div>
               {sectionRules}
+              <div style={{ gridColumn: gc(cols.length - 1) + 1, gridRow: 1 }} className="flex items-end justify-center pb-1">{addColumnButton}</div>
               {groups.map((g) => (
-                <div key={g.ph.kind} className="pt-4 px-2" style={{ gridColumn: `${gc(g.start)} / span ${g.count}` }}>
+                <div key={g.ph.kind} className="pt-4 px-2" style={{ gridColumn: `${gc(g.start)} / span ${g.count}`, gridRow: 1 }}>
                   <div className="label !text-[9.5px] pb-2 text-center whitespace-nowrap">{g.ph.name}</div>
                 </div>
               ))}
@@ -543,10 +549,7 @@ export function Board({ project }: { project: Project }) {
                   }, () => deleteColumn(project.id, c.id))} />
               </div>
             ))}
-            <div style={{ gridColumn: gc(cols.length - 1) + 1 }} className="flex items-end justify-center pb-2">
-              <button data-tip="Add column" aria-label="Add column" onClick={() => setAddingColumn(true)}
-                className={`size-6 rounded font-mono ${whiteboard ? 'text-[var(--wb-ink)]/65 hover:bg-[var(--wb-ink)]/10' : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--hover-2)]'} grid place-items-center`}><Plus size={14} strokeWidth={1.75} /></button>
-            </div>
+            {whiteboard && <div style={{ gridColumn: gc(cols.length - 1) + 1, gridRow: 1 }} className="flex items-start justify-center pt-1">{addColumnButton}</div>}
           </div>
 
           {/* rows */}
