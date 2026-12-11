@@ -56,7 +56,7 @@ function Routes() {
   const m = route.match(/^\/p\/([^/]+)/)
   if (m) {
     const project = projects.find((p) => p.id === m[1])
-    if (project) return <><SkipLink /><Board project={project} /><ConflictBanner /><WelcomeHost /><DialogHost /><TooltipLayer /><ToastHost /></>
+    if (project) return <><SkipLink /><Board key={project.id} project={project} /><ConflictBanner /><WelcomeHost /><DialogHost /><TooltipLayer /><ToastHost /></>
   }
   return <><SkipLink /><Dashboard /><ConflictBanner /><WelcomeHost /><DialogHost /><TooltipLayer /><ToastHost /></>
 }
