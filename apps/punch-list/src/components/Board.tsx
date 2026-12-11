@@ -346,7 +346,7 @@ export function Board({ project }: { project: Project }) {
   const status = projectStatus(project)
   const summary = phaseSummary(project, w)
 
-  // grid: [song][meter][tracking...][gap][edit...][gap][mix...][gap][master...][add]
+  // grid: [song][meter][tracking...][edit...][mix...][master...][add]; a rule starts each section after the first
   // each column is at least as wide as the longest word in its label (mono 11.5px ≈ 7.9px/char + padding)
   const cellW = (c: Column) => {
     if (whiteboard) return 'minmax(58px, 1fr)'
@@ -354,12 +354,12 @@ export function Board({ project }: { project: Project }) {
     return `minmax(${Math.max(58, Math.ceil(longest * 7.9 + 14))}px, 1fr)`
   }
   const progW = compactRail ? 60 : 168
-  const colTracks = cols.map((c, i) => (startsGroup(i) ? `${whiteboard ? 14 : 20}px ${cellW(c)}` : cellW(c))).join(' ')
+  const colTracks = cols.map(cellW).join(' ')
   const gridTemplate = whiteboard
     ? `${narrow ? 'minmax(150px, 190px)' : 'minmax(220px, 320px)'} 132px ${colTracks} 40px`
     : `${narrow ? 'minmax(150px, 190px)' : 'minmax(220px, 320px)'} ${progW}px ${colTracks} 48px`
   // grid column (1-based) for column index i
-  const gc = (i: number) => 3 + i + groups.filter((g, gi) => gi > 0 && g.start <= i).length
+  const gc = (i: number) => 3 + i
 
   const lineCls = whiteboard ? 'border-t-2 wb-line' : 'border-t border-[var(--line)]'
   // one + for every section: top right of the header
@@ -367,12 +367,8 @@ export function Board({ project }: { project: Project }) {
     <button data-tip="Add column or section" aria-label="Add column" onClick={() => setAddingColumn(true)}
       className={`size-6 rounded font-mono ${whiteboard ? 'text-[var(--wb-ink)]/65 hover:bg-[var(--wb-ink)]/10' : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--hover-2)]'} grid place-items-center`}><Plus size={14} strokeWidth={1.75} /></button>
   )
-  // a rule down the gap before each section after the first, so sections read as blocks
-  const sectionRules = groups.slice(1).map((g) => (
-    <div key={`rule-${g.ph.kind}`} aria-hidden style={{ gridColumn: gc(g.start) - 1, gridRow: 1 }} className="flex justify-center pointer-events-none">
-      <span className={whiteboard ? 'w-[2px] h-full rounded-full bg-[var(--wb-line)]' : 'w-px h-full bg-[var(--line)]'} />
-    </div>
-  ))
+  // the line down the left of each section after the first, so sections read as blocks
+  const rule = (i: number) => (startsGroup(i) ? (whiteboard ? 'border-l-2 wb-line' : 'border-l border-[var(--line)]') : '')
 
   return (
     <div className="h-full flex">
@@ -512,15 +508,14 @@ export function Board({ project }: { project: Project }) {
           {/* section labels */}
           {!whiteboard && (
             <div className="grid border-b border-[var(--line)]" style={{ gridTemplateColumns: gridTemplate }}>
-              <div className="sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)] rounded-tl-xl grid pt-4" style={{ gridColumn: '1 / span 2', gridTemplateColumns: `1fr ${progW}px` }}>
-                <div className="label px-3 md:px-5 pb-2">Song</div>
-                <div className="label pl-1 pb-2">{compactRail ? '%' : 'Progress'}</div>
+              <div className="sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)] rounded-tl-xl grid items-center py-3" style={{ gridColumn: '1 / span 2', gridTemplateColumns: `1fr ${progW}px` }}>
+                <div className="label px-3 md:px-5">Song</div>
+                <div className="label pl-1">{compactRail ? '%' : 'Progress'}</div>
               </div>
-              {sectionRules}
-              <div style={{ gridColumn: gc(cols.length - 1) + 1, gridRow: 1 }} className="flex items-end justify-center pb-1">{addColumnButton}</div>
+              <div style={{ gridColumn: gc(cols.length - 1) + 1, gridRow: 1 }} className="flex items-center justify-center py-3"><span className="-my-2 flex">{addColumnButton}</span></div>
               {groups.map((g) => (
-                <div key={g.ph.kind} className="pt-4 px-2" style={{ gridColumn: `${gc(g.start)} / span ${g.count}`, gridRow: 1 }}>
-                  <div className="label !text-[9.5px] pb-2 text-center whitespace-nowrap">{g.ph.name}</div>
+                <div key={g.ph.kind} className={`py-3 px-2 flex items-center justify-center ${rule(g.start)}`} style={{ gridColumn: `${gc(g.start)} / span ${g.count}`, gridRow: 1 }}>
+                  <div className="label !text-[9.5px] text-center whitespace-nowrap">{g.ph.name}</div>
                 </div>
               ))}
             </div>
@@ -528,11 +523,10 @@ export function Board({ project }: { project: Project }) {
 
           {/* column headers */}
           <div className="grid" style={{ gridTemplateColumns: gridTemplate }}>
-            {sectionRules}
             <div style={{ gridColumn: '1 / span 2' }} className={whiteboard ? 'font-marker text-[var(--wb-ink)]/65 px-3 flex items-end pb-2' : 'sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)]'}>{whiteboard ? 'SONG' : ''}</div>
             {cols.map((c, i) => (
               <div key={c.id} style={{ gridColumn: gc(i) }} data-col-head={c.id} data-col-kind={c.kind}
-                className={dragColId === c.id ? 'opacity-40' : ''}
+                className={`${rule(i)} ${dragColId === c.id ? 'opacity-40' : ''}`}
                 onPointerDown={(e) => { if (e.button === 0 && renaming !== c.id && !(e.target as HTMLElement).closest('[data-col-tools]')) colPress.current = { id: c.id, x: e.clientX, moved: false } }}>
                 <ColumnHeader col={c} whiteboard={whiteboard} active={filterCol === c.id} hot={showHot && cursor.c === i}
                   renaming={renaming === c.id}
@@ -602,7 +596,6 @@ export function Board({ project }: { project: Project }) {
                     )}
                   </span>
                 </button>
-                {sectionRules}
                 {cols.map((c, ci) => {
                   const cell = project.cells[cellKey(s.id, c.id)]
                   const hotCol = showHot && cursor.c === ci
@@ -610,7 +603,7 @@ export function Board({ project }: { project: Project }) {
                   const waiting = phaseIndex(project, c.kind) > stage && (cell?.state ?? 'next') === 'next'
                   return (
                     <div key={c.id} style={{ gridColumn: gc(ci) }}
-                      className={`${s.locked ? 'cursor-not-allowed' : 'cursor-pointer'} ${whiteboard ? 'border-l wb-line' : hotCol ? 'bg-[var(--hover)]' : ''} ${dragColId === c.id ? 'opacity-40' : waiting ? '[&>*]:opacity-35' : ''}`}
+                      className={`${s.locked ? 'cursor-not-allowed' : 'cursor-pointer'} ${whiteboard ? (startsGroup(ci) ? 'border-l-2 wb-line' : 'border-l wb-line') : `${rule(ci)} ${hotCol ? 'bg-[var(--hover)]' : ''}`} ${dragColId === c.id ? 'opacity-40' : waiting ? '[&>*]:opacity-35' : ''}`}
                       onMouseDown={(e) => onCellDown(e, r, ci)} onMouseEnter={(e) => onCellEnter(e, r, ci)} onMouseUp={onCellUp}
                       onContextMenu={(e) => {
                         e.preventDefault()
