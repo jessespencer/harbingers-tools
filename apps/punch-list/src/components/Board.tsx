@@ -141,7 +141,7 @@ export const Board = memo(function Board({ project }: { project: Project }) {
           {/* section labels */}
           {!whiteboard && (
             <div className="grid border-b border-[var(--line)]" style={{ gridTemplateColumns: gridTemplate }}>
-              <div className="sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)] rounded-tl-xl grid items-center py-3" style={{ gridColumn: '1 / span 2', gridTemplateColumns: `1fr ${progW}px` }}>
+              <div className="sticky -left-3 md:-left-8 z-[5] bg-[var(--rail)] border-r border-[var(--line)] rounded-tl-xl grid items-center py-3" style={{ gridColumn: '1 / span 2', gridTemplateColumns: `1fr ${progW}px` }}>
                 <div className="label px-3 md:px-5">Song</div>
                 <div className="label pl-1">{compactRail ? '%' : 'Progress'}</div>
               </div>
@@ -160,7 +160,7 @@ export const Board = memo(function Board({ project }: { project: Project }) {
           <div role="grid" aria-label={project.title || 'Untitled project'} aria-multiselectable="true">
           {/* column headers */}
           <div role="row" className="grid" style={{ gridTemplateColumns: gridTemplate }}>
-            <div role="columnheader" style={{ gridColumn: '1 / span 2' }} className={whiteboard ? 'font-marker text-[var(--wb-ink)]/65 px-3 flex items-end pb-2' : 'sticky left-0 z-[5] bg-[var(--rail)] border-r border-[var(--line)]'}>{whiteboard ? 'SONG' : <span className="sr-only">Song</span>}</div>
+            <div role="columnheader" style={{ gridColumn: '1 / span 2' }} className={whiteboard ? 'font-marker text-[var(--wb-ink)]/65 px-3 flex items-end pb-2' : 'sticky -left-3 md:-left-8 z-[5] bg-[var(--rail)] border-r border-[var(--line)]'}>{whiteboard ? 'SONG' : <span className="sr-only">Song</span>}</div>
             {cols.map((c, i) => (
               <div key={c.id} role="columnheader" aria-label={c.name} style={{ gridColumn: gc(i) }} data-col-head={c.id} data-col-kind={c.kind}
                 className={`no-callout ${rule(i)} ${dragColId === c.id ? 'opacity-40' : ''}`}
@@ -203,7 +203,7 @@ export const Board = memo(function Board({ project }: { project: Project }) {
                 )}
                 {/* row header: number, title, progress. Click to open the song panel.
                     The rowheader wrapper takes the grid placement and the sticky rail; the button fills it */}
-                <div role="rowheader" style={{ gridColumn: '1 / span 2' }} className={`grid grid-cols-[minmax(0,1fr)] min-w-0 ${whiteboard ? '' : 'sticky left-0 z-[5]'}`}>
+                <div role="rowheader" style={{ gridColumn: '1 / span 2' }} className={`grid grid-cols-[minmax(0,1fr)] min-w-0 ${whiteboard ? '' : 'sticky -left-3 md:-left-8 z-[5]'}`}>
                 <button onClick={() => {
                     if (suppressClick.current) { suppressClick.current = false; return }
                     setDrawerSong((cur) => (cur === s.id ? null : s.id))
