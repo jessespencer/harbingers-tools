@@ -41,13 +41,24 @@ async function safeFetch(fetchImpl, url, hosts, accept, notFound) {
   throw new CoverError('Too many redirects', 502)
 }
 
-/** Read a response body, refusing anything larger than `limit`. */
+/** Read a response body, refusing anything larger than `limit`, counted as it streams in (the header can lie or be missing). */
 async function readLimited(r, limit) {
-  const len = Number(r.headers.get('content-length'))
-  if (len > limit) throw new CoverError('Too large', 502)
-  const buf = Buffer.from(await r.arrayBuffer())
-  if (buf.length > limit) throw new CoverError('Too large', 502)
-  return buf
+  if (Number(r.headers.get('content-length')) > limit) {
+    await r.body?.cancel().catch(() => {})
+    throw new CoverError('Too large', 502)
+  }
+  if (!r.body) return Buffer.alloc(0)
+  const reader = r.body.getReader()
+  const chunks = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.length
+    if (size > limit) { await reader.cancel().catch(() => {}); throw new CoverError('Too large', 502) }
+    chunks.push(value)
+  }
+  return Buffer.concat(chunks)
 }
 
 /** The cover image URL for a release link. */

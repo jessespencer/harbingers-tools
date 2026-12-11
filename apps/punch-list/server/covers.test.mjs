@@ -67,6 +67,20 @@ test('non-image and oversized covers are refused', async () => {
   await assert.rejects(fetchCover(ALBUM, big.impl), /Too large/)
 })
 
+test('a body with no content-length is cut off as it streams, not read to the end', async () => {
+  let pulled = 0
+  let cancelled = false
+  // an endless image: buffering it whole would never finish
+  const endless = () => new Response(new ReadableStream({
+    pull(c) { pulled++; c.enqueue(new Uint8Array(64 * 1024)) },
+    cancel() { cancelled = true },
+  }), { headers: { 'content-type': 'image/jpeg' } })
+  const web = fakeWeb({ [OEMBED]: json({ thumbnail_url: 'https://i.scdn.co/x' }), 'https://i.scdn.co/x': endless })
+  await assert.rejects(fetchCover(ALBUM, web.impl), /Too large/)
+  assert.ok(cancelled)
+  assert.ok(pulled * 64 * 1024 <= 6 * 1024 * 1024, `read ${pulled} chunks`)
+})
+
 async function withServer(fn, fetchImpl) {
   const store = makeStore(openDb(':memory:'))
   const api = makeApi(store, { fetch: fetchImpl })
@@ -98,5 +112,14 @@ test('POST /api/covers explains what went wrong', async () => {
     const missing = await post(base, { url: ALBUM })
     assert.equal(missing.status, 502)
     assert.match((await missing.json()).error, /Couldn’t find a release/)
+  }, web.impl)
+})
+
+test('POST /api/covers only takes JSON, so another site can’t send it a text/plain form post', async () => {
+  const web = fakeWeb({})
+  await withServer(async (base) => {
+    const r = await fetch(`${base}/api/covers`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ url: ALBUM }) })
+    assert.equal(r.status, 415)
+    assert.deepEqual(web.seen, [])
   }, web.impl)
 })
