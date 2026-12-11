@@ -20,6 +20,30 @@ cp -R apps/patchbay/dist dist-public/patchbay
 # hash routing, so any unknown path under a tool just opens that tool
 for tool in punch-list patchbay; do cp "dist-public/$tool/index.html" "dist-public/$tool/404.html"; done
 
+cp apps/punch-list/THIRD_PARTY_NOTICES.md dist-public/punch-list/THIRD_PARTY_NOTICES.md
+
+# Security + caching headers (Workers static assets read _headers; matching rules
+# are all applied and repeated headers are comma-joined). Only frame-ancestors is
+# in the CSP: both apps have an inline theme script, so no script-src yet. The
+# immutable rules cover only hashed assets/ files, never sw.js or index.html.
+cat > dist-public/_headers <<'H'
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/punch-list/sw.js
+  Cache-Control: no-cache
+
+/punch-list/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/patchbay/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+H
+
 # the tools are listed on the marketing site
 cat > dist-public/_redirects <<'R'
 / https://weareharbingers.com/tools 302
