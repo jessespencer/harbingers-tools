@@ -19,5 +19,11 @@
     "preview:public": "npm run build:public && npx wrangler dev",
     "deploy:public": "npm run build:public && npx wrangler deploy",
     "backup": "npm run backup -w punch-list"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
   }
 }

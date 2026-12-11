@@ -11,7 +11,7 @@ The audio plugins live elsewhere; these are the web tools.
 
 ## Develop
 
-Node 20+. One install at the root covers every tool.
+Node 20.19+ (22.12+ to run the tests). One install at the root covers every tool.
 
 ```bash
 npm install

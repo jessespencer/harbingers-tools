@@ -43,6 +43,8 @@ Bugs and ideas: [GitHub issues](https://github.com/jessespencer/harbingers-tools
 
 ## Developing
 
+Node 20.19+ (22.12+ to run the tests). From `apps/punch-list`:
+
 ```bash
 npm run dev:server   # sync server on :4050 with a local DB in data/
 npm run dev          # the app on :5173, /api forwarded to the server
