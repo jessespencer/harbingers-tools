@@ -4,7 +4,7 @@ Small, free web tools for the studio, from [Harbingers](https://jessespencer.dev
 
 | Tool | What it does |
 |---|---|
-| [Punch List](apps/punch-list) | Studio progress board: songs down the side, parts across the top, a light in every cell. Syncs between devices. |
+| [Punch List](apps/punch-list) ([try it](https://tools.weareharbingers.com/punch-list/)) | Studio progress board: songs down the side, parts across the top, a light in every cell. Runs in your browser, or syncs between devices when self-hosted. |
 | [Patchbay](apps/patchbay) | A virtual patchbay rack: label every point, set normalling, patch cables and trace signal flow. |
 
 The audio plugins live elsewhere; these are the web tools.
