@@ -154,14 +154,7 @@ export function Board({ project }: { project: Project }) {
       }
       const moves: Record<string, [number, number]> = {
         ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1],
-        k: [-1, 0], j: [1, 0], h: [0, -1], l: [0, 1], K: [-1, 0], J: [1, 0], H: [0, -1], L: [0, 1],
-      }
-      // ⌥L locks the song (by code: on a Mac ⌥L types ¬)
-      if (e.altKey && !e.shiftKey && e.code === 'KeyL') {
-        e.preventDefault()
-        const song = songs[cursor.r]
-        if (song) updateSong(project.id, song.id, { locked: !song.locked })
-        return
+        k: [-1, 0], j: [1, 0], h: [0, -1], l: [0, 1], K: [-1, 0], J: [1, 0], H: [0, -1],
       }
       if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
         // Alt+↑/↓: move the song itself
@@ -191,6 +184,7 @@ export function Board({ project }: { project: Project }) {
         case '0': e.preventDefault(); applyToSelection('na'); break
         case ' ': if (song && col) { e.preventDefault(); if (unlockedOnly([{ songId: song.id, columnId: col.id }]).length) cycleCell(project.id, song.id, col.id) } break
         case 'n': if (song && col) { e.preventDefault(); setNoteFor({ songId: song.id, columnId: col.id }) } break
+        case 'L': if (song) updateSong(project.id, song.id, { locked: !song.locked }); break
         case 'Enter': if (song) { e.preventDefault(); setDrawerSong(song.id) } break
         case 'w': updateSettings({ boardStyle: whiteboard ? 'clean' : 'whiteboard' }); break
         case '/': e.preventDefault(); if (col) { setFilterCol((f) => (f === col.id ? null : col.id)); setCursor((p) => ({ ...p, r: 0 })); setAnchor(null) } break
@@ -661,7 +655,7 @@ export function Board({ project }: { project: Project }) {
                     )}
                     <span data-tip-overflow className={`truncate ${whiteboard ? (hotRow ? 'text-[var(--wb-blue)]' : '') : `text-[15px] md:text-[16px] font-medium ${hotRow || open ? 'text-[var(--text)]' : 'text-[var(--text)]/85'}`}`}>{s.title}</span>
                     {finished && <span data-tip="Mixed and mastered" className="shrink-0 text-[var(--ok-text)]"><Check size={14} strokeWidth={2.5} aria-label="Done" /></span>}
-                    {s.locked && <span data-tip="Locked" data-tip-key="⌥L" className="opacity-60 shrink-0"><Lock size={12} strokeWidth={2} /></span>}
+                    {s.locked && <span data-tip="Locked" data-tip-key="L" className="opacity-60 shrink-0"><Lock size={12} strokeWidth={2} /></span>}
                     {!whiteboard && <span className={`ml-auto shrink-0 text-[var(--muted)] transition-opacity ${open ? 'opacity-100' : 'opacity-0 group-hover/rh:opacity-100'}`}>›</span>}
                   </span>
                   <span className="flex items-center gap-2.5 pr-2 md:pr-3">
@@ -896,12 +890,12 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
   ]
   const keys: [string[], string][] = [
     [['←', '↑', '→', '↓'], 'Move cursor (Shift selects)'],
-    [['h', 'j', 'k', 'l'], 'Move cursor, Vim-style (Shift selects)'],
+    [['h', 'j', 'k', 'l'], 'Move cursor, Vim-style'],
     [['1', '2', '3', '0'], 'Next / In progress / Done / N/A'],
     [['Space'], 'Cycle the cursor cell'],
     [['n'], 'Note on the cursor cell'],
     [['Enter'], 'Open song'],
-    [['⌥', 'L'], 'Lock / unlock song'],
+    [['L'], 'Lock / unlock song'],
     [['⌥', '↑ ↓'], 'Move song up / down'],
     [['/'], 'Filter to songs still needing this column'],
     [['w'], 'Toggle whiteboard style'],
