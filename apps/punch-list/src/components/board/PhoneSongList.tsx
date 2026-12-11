@@ -47,9 +47,10 @@ export function PhoneSongList({ project, songs, filtered, glow, onOpen }: {
               <ChevronRight size={16} strokeWidth={1.75} className="shrink-0 mt-[2px] -mr-1 text-[var(--muted)]" />
             </span>
             {/* read-only: the row's name carries the numbers */}
-            <span aria-hidden className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pl-8">
+            {/* each phase sits on its own track, so the groups read as one segmented bar */}
+            <span aria-hidden className="flex flex-wrap items-center gap-x-1 gap-y-1.5 pl-8">
               {songPhaseGroups(project, s).map((g) => (
-                <span key={g.phase.kind} className="flex gap-[5px]">
+                <span key={g.phase.kind} className="phase-track flex items-center gap-[4px] h-[15px] px-[3px] rounded-full">
                   {g.columns.map((c) => {
                     const st = stateOf(project, s.id, c.id)
                     return <span key={c.id} className={`grid ${isWaiting(project, s, c, st) ? 'opacity-35' : ''}`}><Led state={st} size="xs" animate={false} /></span>
