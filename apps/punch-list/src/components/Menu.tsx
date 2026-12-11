@@ -30,8 +30,10 @@ export function useMenuKeys(ref: RefObject<HTMLElement | null>, onClose: () => v
 }
 
 /** A `···`-style icon button that opens a menu below it. Focus goes back to the button on close. */
-export function Menu({ label, icon, text, align = 'right', width = 'w-52', children }: {
+export function Menu({ label, icon, text, align = 'right', width = 'w-52', triggerClassName, children }: {
   label: string; icon: ReactNode; width?: string
+  /** Extra classes for the icon-only trigger (the phone header makes it 44px). */
+  triggerClassName?: string
   /** Show the label and this value beside the icon (with a chevron) instead of an icon-only button. */
   text?: string
   align?: 'left' | 'right'
@@ -49,7 +51,7 @@ export function Menu({ label, icon, text, align = 'right', width = 'w-52', child
           {icon}<span className="whitespace-nowrap">{label}<span className="text-[var(--faint)] mx-1.5" aria-hidden>·</span><span className="text-[var(--text)]">{text}</span></span><ChevronDown size={14} strokeWidth={1.75} aria-hidden />
         </button>
       ) : (
-        <IconButton ref={trigger} label={label} active={open} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <IconButton ref={trigger} label={label} active={open} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={triggerClassName}>
           {icon}
         </IconButton>
       )}
@@ -80,10 +82,10 @@ export function MenuItem({ danger, className = '', ...props }: ButtonHTMLAttribu
 }
 
 /** One choice in a pick-one menu: a check marks the current one. */
-export function MenuRadio({ checked, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { checked: boolean }) {
+export function MenuRadio({ checked, children, className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { checked: boolean }) {
   return (
     <button role="menuitemradio" aria-checked={checked} type="button" {...props}
-      className={`w-full flex items-center gap-3 text-left px-2.5 py-2 rounded-md text-[13.5px] outline-offset-[-2px] hover:bg-[var(--hover-2)] ${checked ? 'text-[var(--text)]' : 'text-[var(--text)]/85'}`}>
+      className={`w-full flex items-center gap-3 text-left px-2.5 py-2 rounded-md text-[13.5px] outline-offset-[-2px] hover:bg-[var(--hover-2)] ${checked ? 'text-[var(--text)]' : 'text-[var(--text)]/85'}${className ? ` ${className}` : ''}`}>
       <span className="w-3.5 shrink-0 text-[var(--gold)]">{checked && <Check size={14} strokeWidth={2} aria-hidden />}</span>
       {children}
     </button>

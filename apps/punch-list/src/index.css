@@ -192,6 +192,13 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .led-na {
   width: 14px; height: 2px; border-radius: 2px; background: var(--line-2); box-shadow: none;
 }
+/* the phone board's sizes: a strip of small read-only LEDs per song, and big ones on the part rows */
+.led-xs { width: 9px; height: 9px; box-shadow: inset 0 0 0 1px var(--led-ring), inset 0 1px 2px var(--led-socket-depth); }
+.led-xs.led-done { box-shadow: 0 0 4px color-mix(in srgb, var(--led-green) 40%, transparent); }
+.led-xs.led-progress { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--led-amber) 70%, var(--led-ring)); animation: none; }
+.led-xs.led-na { width: 9px; height: 2px; box-shadow: none; }
+.led-lg { width: 22px; height: 22px; }
+.led-lg.led-na { width: 18px; height: 3px; }
 @keyframes led-pop {
   0% { transform: scale(.5); filter: brightness(2.2); }
   55% { transform: scale(1.3); }
@@ -273,6 +280,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
   to { transform: none; opacity: 1; }
 }
 .toast-pop { animation: dialog-pop 160ms ease-out; }
+/* the phone's song sheet rises over the board */
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet-in { animation: sheet-in 220ms cubic-bezier(.2,.8,.3,1); }
 
 /* ---------- whiteboard ---------- */
 @keyframes stroke-in {
