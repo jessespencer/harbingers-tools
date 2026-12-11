@@ -304,6 +304,15 @@ kbd {
   .hit::after { content: ''; position: absolute; inset: -6px; }
 }
 
+/* board cells and drag handles: a touch hold opens the cell menu or starts a drag,
+   so no iOS callout, text selection or tap flash */
+.no-callout {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* the skip link lands here; no ring around the whole page */
 #main:focus-visible { outline: none; }
 
