@@ -1,6 +1,7 @@
 import { confirmDelete } from './Toasts'
 import { IconButton } from './IconButton'
 import { Lock, LockOpen, X } from 'lucide-react'
+import { useShallow } from 'zustand/react/shallow'
 import { useStore } from '../store'
 import { songTally, pct } from '../progress'
 import { ProgressBar } from './ProgressBar'
@@ -9,7 +10,7 @@ import { cellKey, type Project } from '../types'
 export function SongDrawer({ project, songId, onClose }: { project: Project; songId: string; onClose: () => void }) {
   const song = project.songs.find((s) => s.id === songId)
   const w = useStore((s) => s.settings.inProgressWeight)
-  const { updateSong, deleteSong, moveSong } = useStore()
+  const { updateSong, deleteSong, moveSong } = useStore(useShallow((s) => ({ updateSong: s.updateSong, deleteSong: s.deleteSong, moveSong: s.moveSong })))
   if (!song) return null
   const t = songTally(project, song, w)
   const notes = project.columns
