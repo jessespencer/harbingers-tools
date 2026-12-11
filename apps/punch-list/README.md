@@ -35,7 +35,7 @@ Then open `http://localhost:4050`. Running it on a Raspberry Pi, keeping it alwa
 
 ## Privacy
 
-No account, no analytics, no cookies. In the browser version your boards never leave your browser; only you can export them. The self-hosted version stores them on your own server. Fonts are currently loaded from Google Fonts, so your browser contacts Google to fetch them. The self-hosted server fetches cover art from Spotify, Bandcamp or Apple Music only when you paste a release link (see the [install guide](docs/INSTALL.md)).
+No account, no analytics, no cookies. In the browser version your boards never leave your browser; only you can export them. The self-hosted version stores them on your own server. The self-hosted server fetches cover art from Spotify, Bandcamp or Apple Music only when you paste a release link (see the [install guide](docs/INSTALL.md)).
 
 ## Feedback
 
