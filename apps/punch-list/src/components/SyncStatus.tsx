@@ -8,6 +8,7 @@ const LOOK: Record<Exclude<Status, 'local'>, { label: string; dot: string }> = {
   synced: { label: 'Synced', dot: 'bg-[var(--led-green)] shadow-[0_0_6px_var(--led-green)]' },
   saving: { label: 'Saving', dot: 'bg-[var(--led-amber)] shadow-[0_0_6px_var(--led-amber)] animate-pulse' },
   offline: { label: 'Offline', dot: 'border border-[var(--muted)]' },
+  error: { label: 'Sync error', dot: 'bg-[var(--danger)] shadow-[0_0_6px_var(--danger)]' },
   conflict: { label: 'Conflict', dot: 'bg-[var(--danger)] shadow-[0_0_6px_var(--danger)]' },
 }
 
@@ -21,7 +22,7 @@ function ago(iso: string | null) {
 
 /** Small chip in the toolbar: is this device's data on the server? */
 export function SyncStatus() {
-  const { status, lastSyncedAt, dirty } = useSync()
+  const { status, lastSyncedAt, dirty, errorMessage } = useSync()
   const [, tick] = useState(0)
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 30_000); return () => clearInterval(t) }, [])
   // browser-only build: nothing to sync, so no chip
@@ -30,13 +31,21 @@ export function SyncStatus() {
   const title =
     status === 'offline'
       ? `Can't reach the sync server. Everything is saved on this device${dirty ? ' and will sync when it’s back' : ''}. Last synced: ${ago(lastSyncedAt)}.`
-      : status === 'conflict'
-        ? 'This device and the server both changed. Choose which copy to keep.'
-        : `Last synced: ${ago(lastSyncedAt)}`
+      : status === 'error'
+        ? `${errorMessage ?? 'The sync server rejected this save.'} Everything is still saved on this device. It will try again on your next change or when you return to this tab. Last synced: ${ago(lastSyncedAt)}.`
+        : status === 'conflict'
+          ? 'This device and the server both changed. Choose which copy to keep.'
+          : `Last synced: ${ago(lastSyncedAt)}`
   return (
-    <span data-tip={title} className="h-8 px-3 hidden sm:flex items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--bg)] label !text-[10px]">
+    <span
+      tabIndex={0}
+      role="status"
+      aria-label={`Sync: ${look.label}. ${title}`}
+      data-tip={title}
+      className="h-8 px-2.5 sm:px-3 flex items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--bg)] label !text-[10px] cursor-default hover:border-[var(--line-2)]"
+    >
       <span className={`size-2 rounded-full ${look.dot}`} />
-      {look.label}{status === 'offline' && dirty ? ' ·  unsynced' : ''}
+      <span className="hidden sm:inline">{look.label}{status === 'offline' && dirty ? ' ·  unsynced' : ''}</span>
     </span>
   )
 }
