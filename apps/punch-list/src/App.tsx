@@ -8,6 +8,7 @@ import { DialogHost } from './components/Dialog'
 import { TooltipLayer } from './components/Tooltip'
 import { ToastHost } from './components/Toasts'
 import { WelcomeHost } from './components/LocalNotice'
+import { ErrorBoundary } from './components/ErrorBoundary'
 
 startSync()
 
@@ -26,6 +27,10 @@ export const navigate = (path: string) => {
 }
 
 export default function App() {
+  return <ErrorBoundary><Routes /></ErrorBoundary>
+}
+
+function Routes() {
   const route = useHashRoute()
   // a new page starts at the top
   useEffect(() => { window.scrollTo(0, 0) }, [route])
