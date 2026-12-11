@@ -1,17 +1,18 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { createJSONStorage, persist } from 'zustand/middleware'
 import { nanoid } from 'nanoid'
 import { seedProjects } from './seed'
 import { TEMPLATES } from './templates'
 import { migrateProjects, SCHEMA } from './migrate'
 import { phaseIndex } from './progress'
+import { readItem, safeStorage } from './storage'
 import type { AppData } from './data'
 import { cellKey, STATE_ORDER, type CellState, type ColumnKind, type Project, type ProjectType, type Settings } from './types'
 
 const MAX_EVENTS = 5000
 
 /** Whether this browser had saved data before this page load (false on a brand-new device). */
-export const hadSavedData = typeof localStorage !== 'undefined' && localStorage.getItem('punch-list') !== null
+export const hadSavedData = readItem('punch-list') !== null
 
 /** Set when this load migrated saved data: sync writes the new shape back once. */
 let migratedOnLoad = false
@@ -73,6 +74,16 @@ function move<T>(arr: T[], index: number, delta: number): T[] {
   const [item] = next.splice(index, 1)
   next.splice(to, 0, item)
   return next
+}
+
+/** Drop the cells (and, for a column, the history) that belong to a deleted song or column. */
+function pruneCells(p: Project, gone: { songId?: string; columnId?: string }): Pick<Project, 'cells' | 'events'> {
+  const cells = Object.fromEntries(Object.entries(p.cells).filter(([k]) => {
+    const [songId, columnId] = k.split(':')
+    return songId !== gone.songId && columnId !== gone.columnId
+  }))
+  const events = gone.columnId ? p.events.filter((e) => e.columnId !== gone.columnId) : p.events
+  return { cells, events }
 }
 
 function applyStates(p: Project, targets: { songId: string; columnId: string }[], to: CellState): Project {
@@ -151,7 +162,9 @@ export const useStore = create<State>()(
         })),
       deleteSong: (projectId, songId) =>
         set((s) => ({
-          projects: mapProject(s.projects, projectId, (p) => ({ ...p, songs: p.songs.filter((x) => x.id !== songId) })),
+          projects: mapProject(s.projects, projectId, (p) => ({
+            ...p, songs: p.songs.filter((x) => x.id !== songId), ...pruneCells(p, { songId }),
+          })),
         })),
       moveSong: (projectId, songId, delta) =>
         set((s) => ({
@@ -210,11 +223,12 @@ export const useStore = create<State>()(
         set((s) => ({
           projects: mapProject(s.projects, projectId, (p) => {
             const columns = p.columns.filter((c) => c.id !== columnId)
+            const pruned = pruneCells(p, { columnId })
             // a section of the project's own goes when its last column does; the ones after it close up
             const gone = (p.sections ?? []).find((sec) => !columns.some((c) => c.kind === sec.id))
-            if (!gone) return { ...p, columns }
+            if (!gone) return { ...p, ...pruned, columns }
             const sections = p.sections!.filter((sec) => sec !== gone).map((sec) => (sec.after === gone.id ? { ...sec, after: gone.after } : sec))
-            return { ...p, columns, sections }
+            return { ...p, ...pruned, columns, sections }
           }),
         })),
       moveColumn: (projectId, columnId, delta) =>
@@ -246,6 +260,8 @@ export const useStore = create<State>()(
     }),
     {
       name: 'punch-list', version: 2,
+      // never throws: blocked storage runs in memory, a full one raises one warning (see storage.ts)
+      storage: createJSONStorage(() => safeStorage),
       // saved data from before phases: migrate it the same way synced data is
       migrate: (state) => {
         const s = state as { projects?: Project[] }

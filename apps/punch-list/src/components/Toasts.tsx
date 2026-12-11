@@ -3,6 +3,9 @@ import { useEffect } from 'react'
 import { create } from 'zustand'
 import { IconButton } from './IconButton'
 import { useStore } from '../store'
+import { useStorageProblem, type StorageProblem } from '../storage'
+import { exportBackup } from '../backup'
+import { SYNC_ON } from '../sync'
 import { ask } from './Dialog'
 
 interface Toast {
@@ -12,17 +15,44 @@ interface Toast {
   good?: boolean
   action?: { label: string; run: () => void }
   ms: number
+  /** A toast with a key replaces the one already showing with that key. */
+  key?: string
+  /** Stays until dismissed (no timer), and isn't pushed out by newer toasts. */
+  sticky?: boolean
+  /** Runs when the Dismiss button is pressed. */
+  onClose?: () => void
 }
 
 const useToasts = create<{ list: Toast[] }>(() => ({ list: [] }))
 let seq = 0
 
+type ToastOptions = Partial<Pick<Toast, 'good' | 'action' | 'ms' | 'key' | 'sticky' | 'onClose'>>
+
 /** Show a toast. Each one runs its own timer; with an Undo it stays a little longer. */
-export function toast(text: string, opts: { good?: boolean; action?: Toast['action']; ms?: number } = {}) {
+export function toast(text: string, opts: ToastOptions = {}) {
   const t: Toast = { id: ++seq, text, ms: opts.ms ?? (opts.action ? 6000 : 3200), ...opts }
-  useToasts.setState((s) => ({ list: [...s.list.slice(-2), t] }))
+  useToasts.setState((s) => {
+    const rest = s.list.filter((x) => !t.key || x.key !== t.key)
+    const transient = rest.filter((x) => !x.sticky)
+    return { list: [...rest.filter((x) => x.sticky || transient.indexOf(x) >= transient.length - 2), t] }
+  })
 }
 const dismiss = (id: number) => useToasts.setState((s) => ({ list: s.list.filter((t) => t.id !== id) }))
+/** Take down the toast with this key, if it's showing. */
+export const dismissToast = (key: string) => useToasts.setState((s) => ({ list: s.list.filter((t) => t.key !== key) }))
+
+const STORAGE_TOAST = 'storage'
+const STORAGE_TEXT: Record<Exclude<StorageProblem, null>, string> = {
+  full: 'Browser storage is full, so your latest changes aren’t saved. Export a backup to keep them.',
+  blocked: 'This browser is blocking storage, so changes won’t be kept after you close the tab. Export a backup to keep them.',
+}
+
+/** One sticky warning per storage problem; it goes away once a save works again. */
+function showStorageProblem(problem: StorageProblem) {
+  if (!problem) { dismissToast(STORAGE_TOAST); return }
+  if (problem === 'blocked' && SYNC_ON) return // the server keeps the data
+  toast(STORAGE_TEXT[problem], { key: STORAGE_TOAST, sticky: true, action: { label: 'Export backup', run: exportBackup } })
+}
 
 /** Undo-able change: do it now, offer Undo in a toast. */
 export function withUndo(text: string, undo: () => void) {
@@ -31,6 +61,10 @@ export function withUndo(text: string, undo: () => void) {
 
 export function ToastHost() {
   const list = useToasts((s) => s.list)
+  useEffect(() => {
+    showStorageProblem(useStorageProblem.getState().problem)
+    return useStorageProblem.subscribe((s, prev) => { if (s.problem !== prev.problem) showStorageProblem(s.problem) })
+  }, [])
   return (
     <div aria-live="polite" className="fixed bottom-16 left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-2 pointer-events-none w-[min(440px,calc(100vw-2rem))]">
       {list.map((t) => <ToastItem key={t.id} t={t} />)}
@@ -40,9 +74,10 @@ export function ToastHost() {
 
 function ToastItem({ t }: { t: Toast }) {
   useEffect(() => {
+    if (t.sticky) return
     const timer = setTimeout(() => dismiss(t.id), t.ms)
     return () => clearTimeout(timer)
-  }, [t.id, t.ms])
+  }, [t.id, t.ms, t.sticky])
   return (
     <div role="status" className="toast-rise pointer-events-auto panel !bg-[var(--panel-2)] rounded-lg pl-4 pr-1.5 py-1.5 flex items-center gap-3 shadow-[var(--shadow-pop)] max-w-full">
       {t.good && <span className="led led-done shrink-0" />}
@@ -53,7 +88,7 @@ function ToastItem({ t }: { t: Toast }) {
           {t.action.label}
         </button>
       )}
-      <IconButton variant="ghost" label="Dismiss" onClick={() => dismiss(t.id)}><X size={14} strokeWidth={1.75} /></IconButton>
+      <IconButton variant="ghost" label="Dismiss" onClick={() => { t.onClose?.(); dismiss(t.id) }}><X size={14} strokeWidth={1.75} /></IconButton>
     </div>
   )
 }
