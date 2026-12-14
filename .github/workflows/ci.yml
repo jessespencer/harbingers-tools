@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# read-only: CI checks the code, it never deploys (Cloudflare Workers Builds and the Pi do that)
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      # also type-checks the TypeScript apps
+      - name: Build
+        run: npm run build
+
+      # what tools.weareharbingers.com serves: no server, no /api
+      - name: Public build
+        run: npm run build:public
