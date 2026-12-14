@@ -33,7 +33,7 @@
   </tr>
 </table>
 
-No account, nothing to install. The audio plugins live elsewhere; these are the web tools.
+No account, nothing to install.
 
 ## Develop
 
