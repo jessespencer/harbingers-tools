@@ -14,7 +14,17 @@ export const SCHEMA = 2
 
 const BUILTIN = new Set<string>(PHASES.map((p) => p.kind))
 
-export function migrateProject(p: Project): Project {
+/**
+ * Seed artwork was saved with the app's base path, and self-hosted copies
+ * served the app at / before it moved to /punch-list/. Point those old
+ * /seed/… paths at the app's own copy.
+ */
+export function moveSeedArtwork(p: Project, base = import.meta.env.BASE_URL): Project {
+  return p.artwork?.startsWith('/seed/') && base !== '/' ? { ...p, artwork: `${base}${p.artwork.slice(1)}` } : p
+}
+
+export function migrateProject(input: Project): Project {
+  const p = moveSeedArtwork(input)
   const old = (p.schema ?? 1) < SCHEMA
   // the built-in phases plus the project's own sections
   const KINDS = new Set<string>([...BUILTIN, ...(p.sections ?? []).map((s) => s.id)])

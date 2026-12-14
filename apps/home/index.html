@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Harbingers Tools</title>
+    <meta name="description" content="Small, free web tools for the studio, from Harbingers. Each one runs in your browser." />
+    <meta name="theme-color" content="#131110" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f2efe9" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Harbingers Tools" />
+    <meta property="og:description" content="Small, free web tools for the studio." />
+    <meta property="og:image" content="/punch-list/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Punch List used to live at /. Its old links (/#/project/…) and phones
+      // that added it to the home screen (they open / full-screen) go on to it.
+      (function () {
+        var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+        if (location.hash.indexOf('#/') === 0 || standalone) location.replace('/punch-list/' + location.hash)
+      })()
+      // apply the saved theme before first paint; 'system' (the default) follows the OS
+      ;(function () {
+        var t = 'system'
+        try { t = localStorage.getItem('harbingers-theme') || 'system' } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = t
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

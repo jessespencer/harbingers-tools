@@ -46,8 +46,8 @@ repo: Patchbay is at `/patchbay/` on the same port.
    pm2 startup             # follow the sudo prompt
    pm2 save
    ```
-4. Open `http://<pi-address>:4050` on each device (Patchbay is at
-   `http://<pi-address>:4050/patchbay/`, or use the switcher on the wordmark).
+4. Open `http://<pi-address>:4050` on each device: the home page links every
+   tool (Punch List is at `/punch-list/`, Patchbay at `/patchbay/`).
    Zero uses 4040, so the two run side by side.
 
 Behind a reverse proxy, pass the original Host through (nginx:
@@ -70,7 +70,7 @@ in `~/zero`) after any Node upgrade.
 ## Reaching it away from home
 
 Use the same Tailscale tailnet as Zero: open
-`http://<pi-tailnet-name>:4050` from the laptop or iPad. See Zero's
+`http://<pi-tailnet-name>:4050/punch-list/` from the laptop or iPad. See Zero's
 `docs/REMOTE-ACCESS.md` for the options.
 
 ## How sync behaves
@@ -138,7 +138,7 @@ first two, and `npm test` runs every tool's tests):
 
 ```bash
 npm run dev:server   # sync server on :4050 (restarts on change), DB in data/
-npm run dev          # the app on :5173; /api is forwarded to :4050
+npm run dev          # the app on :5173/punch-list/; /api is forwarded to :4050
 npm test             # app tests (progress math, data migration)
 npm run test:server  # server tests
 ```

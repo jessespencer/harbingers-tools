@@ -1,11 +1,11 @@
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   plugins: [react(), tailwindcss()],
-  // the Pi serves Punch List at /; the public Cloudflare build sets VITE_PUNCH_LIST_BASE=/punch-list/
-  base: loadEnv(mode, '.', 'VITE_').VITE_PUNCH_LIST_BASE || '/',
+  // served at /punch-list/ by the tools server and the public site (the home page owns /)
+  base: '/punch-list/',
   // In dev, `npm run dev:server` runs the sync server; Vite forwards /api to it.
   server: { port: 5173, proxy: { '/api': { target: 'http://localhost:4050' } } },
-}))
+})

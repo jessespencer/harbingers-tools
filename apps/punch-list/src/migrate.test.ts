@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { migrateProject, migrateProjects, SCHEMA } from './migrate'
+import { migrateProject, migrateProjects, moveSeedArtwork, SCHEMA } from './migrate'
 import type { Project } from './types'
 
 /** A project as saved before phases: parts plus old "stage" columns. */
@@ -52,5 +52,25 @@ describe('migrating to phases', () => {
     const once = migrateProject(legacy())
     const shuffled = { ...once, columns: [once.columns[2], ...once.columns.filter((_, i) => i !== 2)] }
     expect(migrateProject(shuffled).columns.map((c) => c.kind)).toEqual(['part', 'edit', 'mix', 'master'])
+  })
+})
+
+describe('seed artwork from when the app lived at /', () => {
+  const project = (artwork?: string) => ({ id: 'p', artwork }) as unknown as Project
+
+  it('points an old /seed/ path at the app under its base', () => {
+    expect(moveSeedArtwork(project('/seed/abc.webp'), '/punch-list/').artwork).toBe('/punch-list/seed/abc.webp')
+  })
+
+  it('leaves current paths, uploads and missing artwork untouched', () => {
+    for (const art of ['/punch-list/seed/abc.webp', '/api/images/123', 'data:image/png;base64,xx', undefined]) {
+      const p = project(art)
+      expect(moveSeedArtwork(p, '/punch-list/')).toBe(p)
+    }
+  })
+
+  it('is idempotent', () => {
+    const once = moveSeedArtwork(project('/seed/abc.webp'), '/punch-list/')
+    expect(moveSeedArtwork(once, '/punch-list/')).toBe(once)
   })
 })

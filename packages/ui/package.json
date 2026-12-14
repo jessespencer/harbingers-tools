@@ -6,7 +6,8 @@
   "type": "module",
   "description": "Shared pieces for the Harbingers web tools: the tool list and the switcher.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./tools": "./src/tools.ts"
   },
   "peerDependencies": {
     "lucide-react": "*",

@@ -41,7 +41,7 @@ export function registerServiceWorker(): void {
 async function removeServiceWorker(base: string) {
   try {
     const regs = await navigator.serviceWorker.getRegistrations()
-    // only ours: at / other tools could one day have their own
+    // only ours: other tools could one day have their own
     await Promise.all(regs.filter((r) => new URL(r.scope).pathname === base).map((r) => r.unregister()))
     const keys = await caches.keys()
     await Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX)).map((k) => caches.delete(k)))
