@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ArrowRight, ArrowUpRight, Check, Moon, Sun, SunMoon } from 'lucide-react'
-import { TOOLS, toolHref } from '@harbingers/ui/tools'
-import logo from './harbingers-logo.svg'
+import { TOOLS, ToolSwitcher, toolHref } from '@harbingers/ui'
 import { useTheme, type Theme } from './theme'
 
 const WEBSITE = 'https://weareharbingers.com'
@@ -19,9 +18,9 @@ export function App() {
     <>
       <a className="skip" href="#tools">Skip to the tools</a>
       <header className="bar">
-        <a className="mark" href={WEBSITE} aria-label="Harbingers website">
-          <span className="wordmark" aria-hidden style={{ mask: `url(${logo}) center / contain no-repeat`, WebkitMask: `url(${logo}) center / contain no-repeat` }} />
-        </a>
+        <Tip text="Switch tool">
+          <ToolSwitcher current="home" />
+        </Tip>
         <ThemeMenu />
       </header>
       <main id="tools" className="page" tabIndex={-1}>
@@ -125,7 +124,10 @@ function ThemeMenu() {
 function Tip({ text, hidden, children }: { text: string; hidden?: boolean; children: ReactNode }) {
   const [shown, setShown] = useState(false)
   const timer = useRef<number | undefined>(undefined)
-  const show = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setShown(true), 350) }
+  const host = useRef<HTMLSpanElement>(null)
+  // quiet while the control it labels has its menu open
+  const open = () => !!host.current?.querySelector('[aria-expanded="true"]')
+  const show = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => { if (!open()) setShown(true) }, 350) }
   const hide = () => { window.clearTimeout(timer.current); setShown(false) }
   useEffect(() => {
     if (!shown) return
@@ -136,15 +138,17 @@ function Tip({ text, hidden, children }: { text: string; hidden?: boolean; child
   useEffect(() => () => window.clearTimeout(timer.current), [])
   return (
     <span
+      ref={host}
       className="tip-host"
       onPointerEnter={show}
       onPointerLeave={hide}
       onPointerDown={hide}
       onFocus={(e) => { if (e.target.matches(':focus-visible')) show() }}
+      onClick={hide}
       onBlur={hide}
     >
       {children}
-      {shown && !hidden && <span className="tip" role="tooltip">{text}</span>}
+      {shown && !hidden && !open() && <span className="tip" role="tooltip">{text}</span>}
     </span>
   )
 }
