@@ -4,15 +4,15 @@
 // caches the page, its hashed assets and its icons.
 //
 // Plain JS with no build step: Vite copies public/ as is, so this lands at
-// <base>sw.js and its scope is the app's base (/punch-list/ on the public site,
-// / self-hosted). At / the scope also covers /patchbay/, /api/ and any other
-// tool, so route() only answers for this app's own files and leaves everything
-// else to the network, exactly as if there were no worker.
+// /punch-list/sw.js and its scope is /punch-list/. route() only answers for
+// this app's own files and leaves everything else to the network, exactly as
+// if there were no worker. (Self-hosted copies once ran it at /; the home
+// page's public/sw.js retires that old worker.)
 //
 // route() and assetsIn() are top-level functions so src/sw.test.ts can run
 // this file and test them directly.
 
-const CACHE = 'punch-list-v1' // bump to drop every cached copy on the next activate
+const CACHE = 'punch-list-v2' // bump to drop every cached copy on the next activate (v2: the move off /)
 const NAV_TIMEOUT = 3000 // ms to wait for the network before opening the cached app
 
 // our own files outside assets/, relative to the base: cached, refreshed in the background

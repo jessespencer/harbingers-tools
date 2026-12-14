@@ -1,6 +1,7 @@
-// Punch List server: serves the built app (dist/) and syncs its data to one
-// SQLite file. It also hosts the other Harbingers tools in this monorepo:
-// apps/<tool>/dist is served at /<tool>/, so one process on one port runs them all. Same shape as Zero's self-hosting: better-sqlite3 in WAL mode,
+// Punch List server: syncs its data to one SQLite file, and serves every
+// Harbingers tool in this monorepo: apps/<tool>/dist at /<tool>/ (Punch List at
+// /punch-list/) and the home page (apps/home/dist) at /, so one process on one
+// port runs them all. Same shape as Zero's self-hosting: better-sqlite3 in WAL mode,
 // the DB path from an env var, .env.local for config, pm2 to keep it running.
 //
 // No login, by design: keep it on your own machine, home network or tailnet.
@@ -22,9 +23,11 @@ loadEnvFile(path.join(ROOT, '.env.local'))
 const DB_PATH = expandHome(process.env.PUNCH_DB_PATH || path.join(ROOT, 'data', 'punch-list.db'))
 const PORT = Number(process.env.PUNCH_PORT || 4050)
 const HOST = process.env.PUNCH_HOST || '0.0.0.0'
-const DIST = path.join(ROOT, 'dist')
-// sibling tools (apps/<tool>/dist), each built with Vite's base set to /<tool>/
+// every tool (apps/<tool>/dist), each built with Vite's base set to /<tool>/
 const APPS = path.resolve(ROOT, '..')
+// the home page at /: a card for each tool
+const HOME = 'home'
+const HOME_DIST = path.join(APPS, HOME, 'dist')
 const HISTORY_KEEP = Number(process.env.PUNCH_HISTORY_KEEP || 500)
 const MB = 1024 * 1024
 const HISTORY_MAX_BYTES = Number(process.env.PUNCH_HISTORY_MAX_MB || 50) * MB
@@ -355,9 +358,9 @@ function sendText(res, status, text) {
   res.end(text)
 }
 
-/** The built dist/ of another tool in the monorepo, or null if there's no such built tool. */
+/** The built dist/ of a tool in the monorepo, or null if there's no such built tool. */
 function toolDist(name) {
-  if (!/^[a-z0-9-]+$/.test(name) || name === path.basename(ROOT)) return null
+  if (!/^[a-z0-9-]+$/.test(name) || name === HOME) return null
   const dist = path.join(APPS, name, 'dist')
   return fs.existsSync(path.join(dist, 'index.html')) ? dist : null
 }
@@ -379,10 +382,15 @@ function serveStatic(req, res, url) {
     }
     return sendFile(res, other, rest)
   }
-  if (!fs.existsSync(path.join(DIST, 'index.html'))) {
-    return sendText(res, 503, 'Punch List hasn’t been built yet. Run `npm run build`, then restart the server.')
+  // Punch List lived at / before the home page: its old seed artwork paths still point there
+  if (pathname.startsWith('/seed/') && toolDist('punch-list')) {
+    res.writeHead(301, { location: `/punch-list${pathname}` })
+    return res.end()
   }
-  sendFile(res, DIST, pathname)
+  if (!fs.existsSync(path.join(HOME_DIST, 'index.html'))) {
+    return sendText(res, 503, 'The tools haven’t been built yet. Run `npm run build`, then restart the server.')
+  }
+  sendFile(res, HOME_DIST, pathname)
 }
 
 /** A file from one tool's dist/; anything that isn't a file gets that tool's index.html. */

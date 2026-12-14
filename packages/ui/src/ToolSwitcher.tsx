@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowUpRight, Check, ChevronsUpDown } from 'lucide-react'
 import logo from './harbingers-logo.svg'
-import { TOOLS, toolHref } from './tools'
+import { TOOLS, homeHref, toolHref } from './tools'
 import './tool-switcher.css'
 
 const ITEMS = '[role="menuitem"]'
@@ -11,7 +11,8 @@ const WEBSITE = 'https://weareharbingers.com'
  * The Harbingers wordmark as a menu of every web tool. Sits where each tool's
  * app bar shows the wordmark. Styled from the tools' shared theme tokens
  * (--text, --muted, --panel-2, --line-2, --gold, --focus-ring…), so it follows
- * light and dark with the app.
+ * light and dark with the app. `current` is a tool's id, or 'home' on the
+ * home page (which checks All tools).
  */
 export function ToolSwitcher({ current, className = '' }: { current: string; className?: string }) {
   const [open, setOpen] = useState(false)
@@ -58,7 +59,7 @@ export function ToolSwitcher({ current, className = '' }: { current: string; cla
         className="hb-switcher-trigger hit"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Harbingers tools${here ? `, now in ${here.name}` : ''}`}
+        aria-label={`Harbingers tools${here ? `, now in ${here.name}` : current === 'home' ? ', now on All tools' : ''}`}
         data-tip="Switch tool"
         onClick={() => setOpen((v) => !v)}
       >
@@ -72,14 +73,21 @@ export function ToolSwitcher({ current, className = '' }: { current: string; cla
       {open && (
         <div ref={panel} role="menu" aria-label="Harbingers tools" className="hb-switcher-panel" onKeyDown={onKeyDown}>
           <a role="menuitem" href={WEBSITE} className="hb-switcher-item">
-            <span className="hb-switcher-text">
-              <span className="hb-switcher-name">Website</span>
-              <span className="hb-switcher-blurb">weareharbingers.com</span>
-            </span>
+            <span className="hb-switcher-name">weareharbingers.com</span>
             <ArrowUpRight className="hb-switcher-trail" size={14} strokeWidth={1.75} aria-hidden />
           </a>
           <div role="separator" className="hb-switcher-sep" />
           <div className="hb-switcher-heading">Harbingers tools</div>
+          <a
+            role="menuitem"
+            href={homeHref()}
+            aria-current={current === 'home' ? 'page' : undefined}
+            className="hb-switcher-item"
+            onClick={(e) => { if (current === 'home') { e.preventDefault(); close() } }}
+          >
+            <span className="hb-switcher-name">All tools</span>
+            {current === 'home' && <Check className="hb-switcher-check" size={14} strokeWidth={2} aria-hidden />}
+          </a>
           {TOOLS.map((t) => {
             const isHere = t.id === current
             return (

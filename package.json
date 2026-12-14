@@ -7,6 +7,7 @@
     "packages/*"
   ],
   "scripts": {
+    "dev:home": "npm run dev -w home",
     "dev:patchbay": "npm run dev -w patchbay",
     "dev:punch-list": "npm run dev -w punch-list",
     "dev:server": "npm run dev:server -w punch-list",

@@ -1,2 +1,2 @@
 export { ToolSwitcher } from './ToolSwitcher'
-export { TOOLS, toolHref, type Tool } from './tools'
+export { TOOLS, homeHref, toolHref, type Tool } from './tools'

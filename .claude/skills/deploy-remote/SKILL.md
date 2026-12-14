@@ -5,7 +5,7 @@ description: Deploy the current origin/main of the Harbingers tools monorepo to 
 
 # Deploy to the remote server
 
-Deploys the current `origin/main` to the production pm2 process on your self-hosted server. One process serves every tool on one port: Punch List at `/` (with its sync API), the others at `/<tool>/`. Only deploys code that is **already committed and pushed**. Same flow as Zero's deploy-remote.
+Deploys the current `origin/main` to the production pm2 process on your self-hosted server. One process serves every tool on one port: the home page at `/`, each tool at `/<tool>/` (Punch List's carries the sync API). Only deploys code that is **already committed and pushed**. Same flow as Zero's deploy-remote.
 
 ## Configuration
 

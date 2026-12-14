@@ -166,7 +166,7 @@ describe('service worker fetch handling', () => {
 
   it('replaces the cached app on a deploy and drops the assets only the old one used', async () => {
     const sw = loadWorker(PUBLIC, net)
-    const cache = () => sw.stores.get('punch-list-v1')!
+    const cache = () => sw.stores.get('punch-list-v2')!
     const page = (js: string) => basic(new Response(`<script src="/punch-list/assets/${js}"></script>`))
 
     net.mockResolvedValueOnce(page('index-OLD.js'))
@@ -214,7 +214,7 @@ describe('service worker fetch handling', () => {
     sw.on.fetch(e)
     expect((await e.response!).status).toBe(503) // nothing cached yet to fall back to
     await e.settled()
-    expect(sw.stores.get('punch-list-v1')?.has(PUBLIC)).toBeFalsy()
+    expect(sw.stores.get('punch-list-v2')?.has(PUBLIC)).toBeFalsy()
   })
 })
 

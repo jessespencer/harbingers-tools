@@ -29,7 +29,7 @@ npm run build
 npm start
 ```
 
-Then open `http://localhost:4050`. Running it on a Raspberry Pi, keeping it always on, backups and updates: see the **[install guide](docs/INSTALL.md)**.
+Then open `http://localhost:4050/punch-list/`. Running it on a Raspberry Pi, keeping it always on, backups and updates: see the **[install guide](docs/INSTALL.md)**.
 
 > **Punch List has no login, by design.** Keep it on your own machine or a private network, never on the open internet — see [SECURITY.md](SECURITY.md).
 
