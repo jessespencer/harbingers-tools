@@ -31,7 +31,7 @@ npm start
 
 Then open `http://localhost:4050/punch-list/`. Running it on a Raspberry Pi, keeping it always on, backups and updates: see the **[install guide](docs/INSTALL.md)**.
 
-> **Punch List has no login, by design.** Keep it on your own machine or a private network, never on the open internet — see [SECURITY.md](SECURITY.md).
+> **Punch List has no login, by design.** Keep it on your own machine or a private network, never on the open internet — see [SECURITY.md](../../SECURITY.md).
 
 ## Privacy
 
@@ -39,7 +39,7 @@ No account, no analytics, no cookies. In the browser version your boards never l
 
 ## Feedback
 
-Bugs and ideas: [GitHub issues](https://github.com/jessespencer/harbingers-tools/issues). Security problems: report them privately, see [SECURITY.md](SECURITY.md).
+Bugs and ideas: [GitHub issues](https://github.com/jessespencer/harbingers-tools/issues). Security problems: report them privately, see [SECURITY.md](../../SECURITY.md).
 
 ## Developing
 

@@ -1,0 +1,32 @@
+name: Feature idea
+description: Suggest something a tool should do, or a new tool
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Which tool?
+      options:
+        - Punch List
+        - Patchbay
+        - Home page (tools list)
+        - A new tool
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do in the studio that the tools make hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you have in mind
+      description: How you'd like it to work. Rough is fine.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: How you handle it now
+      description: Workarounds, a spreadsheet, or how another app does it.

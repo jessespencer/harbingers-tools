@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in one of the tools isn't working the way it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. Issues are public: **don't paste unreleased song names, notes or a backup you'd rather keep private**. Describe them, or rename things before you share a screenshot.
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Which tool?
+      options:
+        - Punch List
+        - Patchbay
+        - Home page (tools list)
+        - More than one
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a project
+        2. Mark Vocals done on the first song
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: How do you use it?
+      options:
+        - In the browser at tools.weareharbingers.com
+        - Self-hosted (my own server)
+        - Development (npm run dev)
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Safari on iPhone, Chrome on macOS…
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots, the browser console, or server log output (self-hosted).

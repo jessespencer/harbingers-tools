@@ -10,7 +10,7 @@ Public monorepo of Harbingers **web tools**: browser apps for the studio. Audio 
 - npm workspaces, one lockfile at the root. Run a tool's script with `npm run <script> -w <tool>`.
 - Two deploy targets:
   - **Pi (private, synced):** `/deploy-remote` (root `.claude/skills`), configured by `TOOLS_REMOTE_*` in the root `.env.local`. On the Pi it's one pm2 process, `harbingers-tools`. Default build: sync on.
-  - **Cloudflare (public, browser-only):** deployed by Workers Builds on every push to `main` (build command `npm run build:public`, set in the dashboard), or by hand with `npm run deploy:public` → `bin/build-public.sh` builds with `VITE_SYNC=off` into `dist-public/` (home page at the root, each tool in `<tool>/`), then `npx wrangler deploy` (`wrangler.jsonc`, custom domain `tools.weareharbingers.com`). Each tool's `404.html` is its `index.html` (hash routing). `npm run preview:public` serves it with `wrangler dev`.
+  - **Cloudflare (public, browser-only):** deployed by Workers Builds on every push to `main` (build command `npm run build:public`, set in the dashboard), or by hand with `npm run deploy:public` → `bin/build-public.sh` builds with `VITE_SYNC=off` into `dist-public/` (home page at the root, each tool in `<tool>/`), then `npx wrangler deploy` (`wrangler.jsonc`, custom domain `tools.weareharbingers.com`). Each tool's `404.html` is its `index.html` (hash routing). `npm run preview:public` serves it with `wrangler dev`. `build:public` writes over `apps/*/dist`, so run `npm run build` before serving the private build from the same checkout. Workers Builds also builds a preview for each PR; it never touches the Pi.
 - Any new server feature needs a `VITE_SYNC=off` path (hide it or keep it local); the public build must never call `/api`. A new tool also gets a line in `bin/build-public.sh`.
 
 ## Conventions
@@ -18,3 +18,4 @@ Public monorepo of Harbingers **web tools**: browser apps for the studio. Audio 
 - History before the monorepo was imported with `git subtree`, so older commits show each app's files at the repo root.
 - Release tags per tool: `<tool>/v<X.Y.Z>`, the same pattern as the plugins.
 - Patchbay is still plain JS; new code and new tools are TypeScript.
+- CI (`.github/workflows/ci.yml`) runs `lint`, `test`, `build` and `build:public` on every PR. Contributor-facing rules live in `CONTRIBUTING.md`; keep it in step when a convention here changes.

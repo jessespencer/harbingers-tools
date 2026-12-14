@@ -35,39 +35,15 @@
 
 No account, nothing to install.
 
-## Develop
+## Two ways to use it
 
-Node 20.19+ (22.12+ to run the tests). One install at the root covers every tool.
-
-```bash
-npm install
-npm run dev:punch-list   # or dev:patchbay, dev:home
-npm run build            # builds every tool
-npm test
-```
-
-Each tool's own README covers it in more detail.
-
-## Two ways it's deployed
-
-| | Public | Private |
+| | In your browser | On your own server |
 |---|---|---|
-| Where | [tools.weareharbingers.com](https://tools.weareharbingers.com/) (Cloudflare Workers static assets) | Your own server, e.g. a Raspberry Pi (pm2) |
-| Saves | In the browser only, with JSON export / import | In the browser, and syncs between devices through the server |
-| Paths | Home page at `/`, then `/punch-list/`, `/patchbay/` | The same |
-| Deploy | Automatic on push to `main` (Workers Builds), or `npm run deploy:public` | `npm run deploy` (or `/deploy-remote` from a dev machine) |
+| Where | [tools.weareharbingers.com](https://tools.weareharbingers.com/) | A Raspberry Pi, home server or any machine with Node |
+| Saves | In that browser only, with JSON export / import | In the browser, and syncs between your devices through the server |
+| Setup | None | [Below](#run-it-on-your-own-server) |
 
-The public build is the same apps built with `VITE_SYNC=off` (no `/api` calls, no sync chip; Punch List keeps artwork inline and skips "cover from release link"). Both tools show a first-visit welcome plus a "This browser only" chip explaining that changes stay in the browser until exported.
-
-```bash
-npm run build:public     # the home page and every tool into dist-public/
-npm run preview:public   # build, then serve it locally with wrangler dev (:8787)
-npm run deploy:public    # build, then wrangler deploy (needs `npx wrangler login`)
-```
-
-Cloudflare Workers Builds is connected to this repo: every push to `main` runs `npm run build:public`, then `npx wrangler deploy`, and other branches and PRs get a preview version. Pushing never touches the Pi; that still deploys only through `npm run deploy` / `/deploy-remote`.
-
-`wrangler.jsonc` sets the Worker (`harbingers-tools`), the `workers.dev` address and the `tools.weareharbingers.com` custom domain. `build:public` writes over `apps/*/dist`, so run `npm run build` again before serving the private build from the same checkout.
+tools.weareharbingers.com updates on its own whenever a change lands on `main`.
 
 ## Run it on your own server
 
@@ -76,13 +52,19 @@ One small Node server runs every tool on one port: a home page at `/`, Punch Lis
 > **Upgrading from when Punch List lived at `/`?** Nothing to do. Your boards stay put, old `/#/…` links and home-screen icons open Punch List at its new address, and the old offline copy at `/` retires itself on the next visit.
 
 ```bash
+git clone https://github.com/jessespencer/harbingers-tools.git
+cd harbingers-tools
 npm install
 npm run deploy    # build every tool + start (or restart) the "harbingers-tools" pm2 process
 ```
 
 Then open `http://<server>:4050`. Setting up a Raspberry Pi, backups and updating from your dev machine: [Punch List's install guide](apps/punch-list/docs/INSTALL.md).
 
-> **No login, by design.** Keep it on your own machine, home network or tailnet, never on the open internet.
+> **No login, by design.** Keep it on your own machine, home network or tailnet, never on the open internet. See [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+Bug fixes are welcome as pull requests; for new features or a new tool, [open an issue](https://github.com/jessespencer/harbingers-tools/issues/new/choose) first. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, commands and conventions, and [SECURITY.md](SECURITY.md) how to report a vulnerability privately.
 
 ## License
 
