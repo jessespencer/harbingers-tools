@@ -72,7 +72,7 @@ export function ToolSwitcher({ current, className = '' }: { current: string; cla
       </button>
       {open && (
         <div ref={panel} role="menu" aria-label="Harbingers tools" className="hb-switcher-panel" onKeyDown={onKeyDown}>
-          <a role="menuitem" href={WEBSITE} className="hb-switcher-item">
+          <a role="menuitem" href={WEBSITE} target="_blank" rel="noopener noreferrer" className="hb-switcher-item">
             <span className="hb-switcher-name">weareharbingers.com</span>
             <ArrowUpRight className="hb-switcher-trail" size={14} strokeWidth={1.75} aria-hidden />
           </a>
