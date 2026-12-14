@@ -17,6 +17,7 @@ export function App() {
   return (
     <>
       <a className="skip" href="#tools">Skip to the tools</a>
+      <div className="shell">
       <header className="bar">
         <Tip text="Switch tool">
           <ToolSwitcher current="home" />
@@ -45,6 +46,7 @@ export function App() {
         <a href={WEBSITE}>weareharbingers.com <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden /></a>
         <a href={SOURCE}>Source on GitHub <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden /></a>
       </footer>
+      </div>
     </>
   )
 }
