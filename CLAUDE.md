@@ -5,7 +5,7 @@ Public monorepo of Harbingers **web tools**: browser apps for the studio. Audio 
 ## Layout
 
 - `apps/<tool>/`: one Vite + React app per tool, each self-contained with its own README. `apps/home` is not a tool: it's the page at `/`, a card per entry in `TOOLS` (image: the tool's `public/og.png`).
-- `packages/ui` (`@harbingers/ui`): the tool list (`TOOLS`) and the wordmark tool switcher, styled with plain CSS from the apps' shared theme tokens. More shared UI moves here over time; until then the apps copy each other's look, so keep token names matching Punch List's.
+- `packages/ui` (`@harbingers/ui`): the tool list (`TOOLS`) and the wordmark tool switcher (links the site, the home page at `/` and every tool), styled with plain CSS from the apps' shared theme tokens. More shared UI moves here over time; until then the apps copy each other's look, so keep token names matching Punch List's.
 - Production: Punch List's server (`apps/punch-list/server`) is the one server. It serves `apps/home` at `/` and every tool at `/<tool>/` (Punch List included, since it moved off `/`; `apps/home/public/sw.js` retires its old root service worker). A new tool needs an entry in `packages/ui/src/tools.ts`, Vite `base: '/<tool>/'` and its own dev port. A tool that syncs stores one JSON document at `/api/docs/<tool>` (versioned PUTs, see Patchbay's `src/sync.js`).
 - npm workspaces, one lockfile at the root. Run a tool's script with `npm run <script> -w <tool>`.
 - Two deploy targets:

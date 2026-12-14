@@ -19,6 +19,18 @@ export const TOOLS: Tool[] = [
   { id: 'patchbay', name: 'Patchbay', blurb: 'Label, normal and patch your rack', path: '/patchbay/', devPort: 5174 },
 ]
 
+/** The home page's dev port (apps/home); in production it's /. */
+const HOME_DEV_PORT = 5172
+
+/** The home page (every tool) from wherever we are now. */
+export function homeHref(): string {
+  if (import.meta.env.DEV) {
+    const { protocol, hostname } = window.location
+    return `${protocol}//${hostname}:${HOME_DEV_PORT}/`
+  }
+  return '/'
+}
+
 /** The URL of a tool from wherever we are now (dev servers each run on their own port). */
 export function toolHref(tool: Tool): string {
   if (import.meta.env.DEV) {
