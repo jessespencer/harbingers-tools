@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, ArrowUpRight, Moon, Sun, SunMoon } from 'lucide-react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { ArrowRight, ArrowUpRight, Check, Moon, Sun, SunMoon } from 'lucide-react'
 import { TOOLS, toolHref } from '@harbingers/ui/tools'
 import logo from './harbingers-logo.svg'
 import { useTheme, type Theme } from './theme'
@@ -7,10 +7,11 @@ import { useTheme, type Theme } from './theme'
 const WEBSITE = 'https://weareharbingers.com'
 const SOURCE = 'https://github.com/jessespencer/harbingers-tools'
 
-const THEMES: { v: Theme; label: string; icon: ReactNode }[] = [
-  { v: 'system', label: 'System theme', icon: <SunMoon size={16} strokeWidth={1.75} aria-hidden /> },
-  { v: 'light', label: 'Light theme', icon: <Sun size={16} strokeWidth={1.75} aria-hidden /> },
-  { v: 'dark', label: 'Dark theme', icon: <Moon size={16} strokeWidth={1.75} aria-hidden /> },
+/** The three theme choices, in the tools' order and with their icons. */
+const THEMES: { v: Theme; name: string; Icon: typeof Sun }[] = [
+  { v: 'system', name: 'System', Icon: SunMoon },
+  { v: 'light', name: 'Light', Icon: Sun },
+  { v: 'dark', name: 'Dark', Icon: Moon },
 ]
 
 export function App() {
@@ -21,7 +22,7 @@ export function App() {
         <a className="mark" href={WEBSITE} aria-label="Harbingers website">
           <span className="wordmark" aria-hidden style={{ mask: `url(${logo}) center / contain no-repeat`, WebkitMask: `url(${logo}) center / contain no-repeat` }} />
         </a>
-        <ThemeSwitch />
+        <ThemeMenu />
       </header>
       <main id="tools" className="page" tabIndex={-1}>
         <h1>Tools for the studio</h1>
@@ -49,37 +50,86 @@ export function App() {
   )
 }
 
-function ThemeSwitch() {
+/** Theme menu, as in the tools: the button shows the current choice; the menu lists all three. */
+function ThemeMenu() {
   const [theme, setTheme] = useTheme()
+  const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const current = THEMES.find((o) => o.v === theme) ?? THEMES[0]
+  const close = (refocus = true) => { setOpen(false); if (refocus) trigger.current?.focus() }
+
+  // open on the current choice; a click anywhere else closes it
+  useEffect(() => {
+    if (!open) return
+    panel.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node
+      if (!panel.current?.contains(t) && !trigger.current?.contains(t)) close(false)
+    }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [open])
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const items = [...(panel.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])]
+    const i = items.indexOf(document.activeElement as HTMLElement)
+    const go = (n: number) => { e.preventDefault(); items[(n + items.length) % items.length]?.focus() }
+    switch (e.key) {
+      case 'ArrowDown': return go(i + 1)
+      case 'ArrowUp': return go(i < 0 ? -1 : i - 1)
+      case 'Home': return go(0)
+      case 'End': return go(-1)
+      case 'Escape': case 'Tab': e.preventDefault(); close(); return
+    }
+  }
+
   return (
-    <div className="switch" role="radiogroup" aria-label="Theme">
-      {THEMES.map((o) => (
-        <Tip key={o.v} text={o.label}>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={theme === o.v}
-            aria-label={o.label}
-            className="switch-btn"
-            onClick={() => setTheme(o.v)}
-          >
-            {o.icon}
-          </button>
-        </Tip>
-      ))}
+    <div className="menu">
+      <Tip text={`Theme: ${current.name}`} hidden={open}>
+        <button
+          ref={trigger}
+          type="button"
+          className="icon-btn"
+          aria-label={`Theme: ${current.name}`}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <current.Icon size={15} strokeWidth={1.75} aria-hidden />
+        </button>
+      </Tip>
+      {open && (
+        <div ref={panel} role="menu" aria-label="Theme" className="menu-panel" onKeyDown={onKeyDown}>
+          {THEMES.map(({ v, name, Icon }) => (
+            <button
+              key={v}
+              type="button"
+              role="menuitemradio"
+              aria-checked={theme === v}
+              className="menu-item"
+              onClick={() => { setTheme(v); close() }}
+            >
+              <span className="menu-check">{theme === v && <Check size={14} strokeWidth={2} aria-hidden />}</span>
+              <Icon size={14} strokeWidth={1.75} aria-hidden />
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
 
 /** A styled tooltip: shows after a short delay on hover or keyboard focus, hides at once, Esc dismisses. */
-function Tip({ text, children }: { text: string; children: ReactNode }) {
+function Tip({ text, hidden, children }: { text: string; hidden?: boolean; children: ReactNode }) {
   const [shown, setShown] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   const show = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setShown(true), 350) }
   const hide = () => { window.clearTimeout(timer.current); setShown(false) }
   useEffect(() => {
     if (!shown) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') hide() }
+    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') hide() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [shown])
@@ -94,7 +144,7 @@ function Tip({ text, children }: { text: string; children: ReactNode }) {
       onBlur={hide}
     >
       {children}
-      {shown && <span className="tip" role="tooltip">{text}</span>}
+      {shown && !hidden && <span className="tip" role="tooltip">{text}</span>}
     </span>
   )
 }

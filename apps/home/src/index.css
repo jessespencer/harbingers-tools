@@ -77,20 +77,34 @@ a { color: inherit; }
 .mark:hover { color: var(--gold); }
 .wordmark { display: block; height: 32px; aspect-ratio: 104 / 32; background: currentColor; transition: color 0.15s; }
 
-.switch {
-  display: inline-flex; gap: 2px; padding: 3px;
-  border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel);
-}
 .tip-host { position: relative; display: inline-flex; }
-.switch-btn {
-  display: grid; place-items: center;
-  width: var(--control); height: var(--control);
-  border: 0; border-radius: 999px; background: transparent; color: var(--muted);
-  cursor: pointer; transition: background-color 0.15s, color 0.15s;
+/* the tools' 32px chip button (Punch List's IconButton), with a 44px touch target */
+.menu { position: relative; }
+.icon-btn {
+  position: relative; display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+  cursor: pointer; transition: color 0.15s, border-color 0.15s, background-color 0.15s;
 }
-.switch-btn:hover { background: var(--hover); color: var(--text-strong); }
-.switch-btn:active { transform: translateY(1px); }
-.switch-btn[aria-checked='true'] { background: var(--panel-2); color: var(--text-strong); box-shadow: 0 0 0 1px var(--line-2); }
+.icon-btn::after { content: ''; position: absolute; inset: -6px; }
+.icon-btn:hover { color: var(--text-strong); border-color: var(--line-2); }
+.icon-btn:active { transform: scale(0.96); }
+.icon-btn[aria-expanded='true'] { color: var(--text-strong); border-color: var(--line-2); background: var(--panel-2); }
+.menu-panel {
+  position: absolute; right: 0; top: 40px; z-index: 30; width: 160px;
+  padding: 6px; border-radius: 8px;
+  background: var(--panel-2); border: 1px solid var(--line-2); box-shadow: var(--shadow-pop);
+  animation: menu-in 0.14s ease-out;
+}
+.menu-item {
+  display: flex; align-items: center; gap: var(--space-3); width: 100%;
+  padding: var(--space-2) 10px; border: 0; border-radius: 6px; background: transparent;
+  text-align: left; font-size: 13.5px; color: var(--text); cursor: pointer;
+}
+.menu-item:hover { background: var(--hover); }
+.menu-item:focus-visible { outline-offset: -2px; }
+.menu-check { display: inline-flex; width: 14px; flex-shrink: 0; color: var(--gold); }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .tip {
   position: absolute; top: calc(100% + var(--space-2)); right: 0; z-index: 20;
   white-space: nowrap; pointer-events: none;
