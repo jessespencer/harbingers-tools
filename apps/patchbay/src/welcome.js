@@ -8,7 +8,7 @@ function readStorage(key) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
 // someone who already has a rack saved has used it before
-const hadSavedRack = readStorage('patchbay-state') !== null || readStorage('patchdesk-state') !== null;
+export const hadSavedRack = readStorage('patchbay-state') !== null || readStorage('patchdesk-state') !== null;
 
 let open = LOCAL_ONLY && !hadSavedRack && readStorage(SEEN_KEY) === null;
 const subs = new Set();

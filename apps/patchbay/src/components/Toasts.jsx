@@ -14,9 +14,10 @@ export function ToastHost() {
 
 function ToastItem({ t }) {
   useEffect(() => {
+    if (t.sticky) return undefined;
     const timer = setTimeout(() => dismiss(t.id), t.ms);
     return () => clearTimeout(timer);
-  }, [t.id, t.ms]);
+  }, [t.id, t.ms, t.sticky]);
   return (
     <div role="status" className="toast-rise pointer-events-auto panel !bg-[var(--panel-2)] rounded-lg pl-4 pr-1.5 py-1.5 flex items-center gap-3 shadow-[var(--shadow-pop)] max-w-full">
       {t.tone === 'good' && <span className="led led-green" aria-hidden />}
@@ -31,7 +32,7 @@ function ToastItem({ t }) {
           {t.action.label}
         </button>
       )}
-      <IconButton variant="ghost" label="Dismiss" onClick={() => dismiss(t.id)}><X size={14} strokeWidth={1.75} aria-hidden /></IconButton>
+      <IconButton variant="ghost" label="Dismiss" onClick={() => { t.onClose?.(); dismiss(t.id); }}><X size={14} strokeWidth={1.75} aria-hidden /></IconButton>
     </div>
   );
 }
