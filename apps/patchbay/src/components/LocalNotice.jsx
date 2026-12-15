@@ -1,6 +1,8 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Ellipsis, HardDrive } from 'lucide-react';
-import { LOCAL_ONLY, closeWelcome, getWelcomeOpen, openWelcome, subscribeWelcome } from '../welcome';
+import { LOCAL_ONLY, closeWelcome, hadSavedRack, getWelcomeOpen, openWelcome, subscribeWelcome } from '../welcome';
+import { exportReminderText, firstSeenAt, lastExportedAt, reminderSnoozedUntil, shouldRemindExport, snoozeReminder } from '../backup';
+import { toast } from '../toast';
 
 // Browser-only (public) build: nothing is synced, so tell people up front that
 // their rack lives in this browser alone, show them how to use it, and point
@@ -26,9 +28,34 @@ export function LocalChip() {
   );
 }
 
-/** Mount once. onExport / onLoadStudio come from the rack's state. */
-export function WelcomeHost({ onExport, onLoadStudio, rackIsEmpty }) {
+/**
+ * Once per page load, on a return visit with work saved here: ask the browser
+ * to keep our storage (Firefox asks the user, which is a lot for a first
+ * visit), and if it hasn't been exported in a week, say so quietly.
+ * Same as Punch List's checkStorage.
+ */
+let checkedStorage = false;
+function checkStorage(onExport) {
+  checkedStorage = true;
+  navigator.storage?.persist?.().catch(() => {});
+  const now = Date.now();
+  const lastExport = lastExportedAt();
+  const firstSeen = firstSeenAt(now);
+  if (!shouldRemindExport({ lastExport, firstSeen, now, hasData: true, dismissedUntil: reminderSnoozedUntil() })) return;
+  toast(exportReminderText(lastExport, now), {
+    sticky: true,
+    onClose: () => snoozeReminder(),
+    action: { label: 'Export config', run: onExport },
+  });
+}
+
+/** Mount once. onExport / onLoadStudio come from the rack's state; hasWork: anything labelled, patched or saved. */
+export function WelcomeHost({ onExport, onLoadStudio, rackIsEmpty, hasWork }) {
   const isOpen = useSyncExternalStore(subscribeWelcome, getWelcomeOpen);
+  // not while the welcome is up: it says the same thing
+  useEffect(() => {
+    if (LOCAL_ONLY && hadSavedRack && hasWork && !isOpen && !checkedStorage) checkStorage(onExport);
+  }, [hasWork, isOpen, onExport]);
   if (!isOpen || !LOCAL_ONLY) return null;
   return <Welcome onClose={closeWelcome} onExport={onExport} onLoadStudio={rackIsEmpty ? onLoadStudio : null} />;
 }

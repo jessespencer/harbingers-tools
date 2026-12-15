@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { createRack, createUnit, makePair, migrate, MAX_UNITS, pairKey, parseJack } from '../rack';
 import { useServerSync } from '../sync';
+import { downloadBackup, parseBackup } from '../backup';
 
 const CABLE_COLORS = ['#f5c542', '#e8735a', '#4ecdc4', '#b39ddb', '#ff8a65'];
 const STORAGE_KEY = 'patchbay-state';
@@ -237,40 +238,33 @@ export function usePatchbayState() {
     });
   }, []);
 
-  const exportState = useCallback(() => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'patchbay-config.json';
-    a.click();
-    URL.revokeObjectURL(url);
-  }, [state]);
+  const exportState = useCallback(() => downloadBackup(state, presets), [state, presets]);
 
-  /** Resolves { ok: true } or { ok: false, reason }. */
+  /** Resolves { ok: true } or { ok: false, reason }. Restores the presets too when the file has them. */
   const importState = useCallback((file) => new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (e) => {
-      try {
-        const data = migrate(JSON.parse(e.target.result));
-        if (data) {
-          setState(data);
-          setActivePreset(null);
-          resolve({ ok: true });
-        } else {
-          resolve({ ok: false, reason: 'That file isn\u2019t a Patchbay config.' });
-        }
-      } catch {
+      let json;
+      try { json = JSON.parse(e.target.result); } catch {
         resolve({ ok: false, reason: 'That file isn\u2019t valid JSON.' });
+        return;
       }
+      const res = parseBackup(json);
+      if (res.ok) {
+        setState(res.state);
+        if (res.presets) setPresets(res.presets);
+        setActivePreset(null);
+      }
+      resolve(res.ok ? { ok: true } : res);
     };
     reader.onerror = () => resolve({ ok: false, reason: 'The file couldn\u2019t be read.' });
     reader.readAsText(file);
   }), []);
 
   /** Put back a whole earlier state (for Undo). */
-  const replaceState = useCallback((next, preset = null) => {
+  const replaceState = useCallback((next, preset = null, nextPresets = null) => {
     setState(next);
+    if (nextPresets) setPresets(nextPresets);
     setActivePreset(preset);
   }, []);
 

@@ -105,9 +105,9 @@ export function Patchbay() {
     withUndo('Cable unplugged', restore(prev));
   };
   const onImportFile = async (file) => {
-    const prev = snapshot();
+    const prev = [...snapshot(), structuredClone(presets)];
     const res = await importState(file);
-    if (res.ok) withUndo(`Imported ${file.name}`, restore(prev));
+    if (res.ok) withUndo(`Imported ${file.name}`, () => replaceState(...prev));
     else toast(`Couldn’t import ${file.name}. ${res.reason}`, { tone: 'error', ms: 6000 });
   };
   const onClearCables = async () => {
@@ -238,7 +238,12 @@ export function Patchbay() {
         }}
       />
 
-      <WelcomeHost onExport={exportState} onLoadStudio={onLoadStudio} rackIsEmpty={stats.labelled === 0 && stats.cables === 0} />
+      <WelcomeHost
+        onExport={exportState}
+        onLoadStudio={onLoadStudio}
+        rackIsEmpty={stats.labelled === 0 && stats.cables === 0}
+        hasWork={stats.labelled > 0 || stats.cables > 0 || presets.some((p) => p.data)}
+      />
       <main id="main" tabIndex={-1} className="flex-1 flex flex-col min-w-0">
         {/* the rack is wider than most screens: it scrolls on its own, the page doesn't */}
         <div ref={scrollerRef} className="enter overflow-x-auto px-4 md:px-8 py-6 md:my-auto" style={{ '--i': 2 }}>
