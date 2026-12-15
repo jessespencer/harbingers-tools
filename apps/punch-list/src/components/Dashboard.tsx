@@ -260,12 +260,13 @@ export function Dashboard() {
           small print shares the next row (counts | meter). Stacks on phones. */}
       <header className="enter mt-12 sm:mt-16 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-x-8 items-baseline">
         <h1 className="md:order-1 text-[clamp(2rem,1.2rem+3vw,2.75rem)] leading-[1.05] font-semibold tracking-tight">Punch List</h1>
-        <p className="md:order-3 mt-3 font-mono text-[12px] text-[var(--muted)] tabular-nums self-center">
-          {/* each count stays whole when the line wraps */}
-          {[`${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`, `${projects.reduce((n, p) => n + p.songs.length, 0)} songs`, `${t.done} parts done`, `${t.applicable - t.done - t.progress} to go`]
-            .map((x, i, all) => <Fragment key={i}><span className="whitespace-nowrap">{x}{i < all.length - 1 && ' ·'}</span>{' '}</Fragment>)}
-        </p>
+        {/* no counts or meter until there's a project: "0 projects · 0 songs…" says nothing */}
         {projects.length > 0 && <>
+          <p className="md:order-3 mt-3 font-mono text-[12px] text-[var(--muted)] tabular-nums self-center">
+            {/* each count stays whole when the line wraps */}
+            {[`${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`, `${projects.reduce((n, p) => n + p.songs.length, 0)} songs`, `${t.done} parts done`, `${t.applicable - t.done - t.progress} to go`]
+              .map((x, i, all) => <Fragment key={i}><span className="whitespace-nowrap">{x}{i < all.length - 1 && ' ·'}</span>{' '}</Fragment>)}
+          </p>
           <div className="md:order-2 mt-8 md:mt-0 flex items-baseline justify-between">
             <span className="label">Overall</span>
             {/* the title's size × 0.96: JetBrains Mono digits stand ~4% taller than
