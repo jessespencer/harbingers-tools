@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { create } from 'zustand'
 import { Ellipsis, HardDrive } from 'lucide-react'
 import { SYNC_ON } from '../sync'
@@ -6,8 +6,8 @@ import { useStore, hadSavedData } from '../store'
 import { exportBackup, exportReminderText, firstSeenAt, lastExportedAt, reminderSnoozedUntil, shouldRemindExport, snoozeReminder } from '../backup'
 import { useFocusTrap } from '../useFocusTrap'
 import { Led } from './CellView'
-import { ask } from './Dialog'
 import { toast } from './Toasts'
+import { setExamples } from './examples'
 import type { CellState } from '../types'
 
 // Browser-only (public) build: nothing is synced, so tell people up front that
@@ -77,36 +77,19 @@ const LEGEND: [CellState, string][] = [['next', 'Next up'], ['progress', 'In pro
 function Welcome({ onClose }: { onClose: () => void }) {
   const trap = useFocusTrap<HTMLDivElement>()
   const hasProjects = useStore((s) => s.projects.length > 0)
-  const [busy, setBusy] = useState(false)
-
-  const startFresh = async () => {
-    setBusy(true)
-    const ok = await ask({
-      title: 'Remove the example projects?',
-      body: 'You’ll start with an empty Punch List. You can bring the examples back from the ··· menu.',
-      confirmLabel: 'Remove examples', danger: true,
-    })
-    setBusy(false)
-    if (!ok) return
-    const s = useStore.getState()
-    s.replaceData({ projects: [], inProgressWeight: s.settings.inProgressWeight })
-    onClose()
-  }
-
   const btn = 'h-9 px-3.5 rounded-md text-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]'
   return (
-    // the confirm dialog sits on top while it's asking, so this one ignores keys then
-    <div className="fixed inset-0 z-50 bg-[var(--overlay)] grid place-items-center p-4 overflow-auto" onMouseDown={() => !busy && onClose()}>
+    <div className="fixed inset-0 z-50 bg-[var(--overlay)] grid place-items-center p-4 overflow-auto" onMouseDown={onClose}>
       <div ref={trap} role="dialog" aria-modal="true" aria-labelledby="welcome-title"
         onMouseDown={(e) => e.stopPropagation()}
-        onKeyDown={(e) => { if (e.key === 'Escape' && !busy) { e.stopPropagation(); onClose() } }}
+        onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }}
         className="toast-pop w-full max-w-lg rounded-xl bg-[var(--panel)] border border-[var(--line-2)] shadow-[var(--shadow-pop)] p-6 sm:p-7 flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <span className="label">Harbingers tools</span>
           <h2 id="welcome-title" className="text-xl font-semibold tracking-tight">Welcome to Punch List</h2>
           <p className="text-sm text-[var(--muted)] leading-relaxed">
-            Track a record song by song, part by part, until it’s mixed and mastered. The projects here are real
-            Harbingers releases to poke around in. Make your own with <b className="font-medium text-[var(--text)]">New project</b>.
+            Track a record song by song, part by part, until it’s mixed and mastered. Make your own with{' '}
+            <b className="font-medium text-[var(--text)]">New project</b>, or load a few real Harbingers releases to poke around in.
           </p>
         </div>
 
@@ -149,10 +132,10 @@ function Welcome({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="flex flex-wrap justify-end gap-2">
-          {hasProjects && (
-            <button onClick={startFresh}
+          {!hasProjects && (
+            <button onClick={() => { setExamples(true); onClose() }}
               className={`${btn} mr-auto border border-[var(--line)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--line-2)]`}>
-              Start empty
+              Load example projects
             </button>
           )}
           {hasProjects && (
@@ -161,7 +144,8 @@ function Welcome({ onClose }: { onClose: () => void }) {
               Export backup
             </button>
           )}
-          <button onClick={onClose} className={`${btn} font-medium bg-[var(--text)] text-[var(--bg)] hover:opacity-90`}>
+          {/* focus the main action, not the first link in reading order */}
+          <button autoFocus onClick={onClose} className={`${btn} font-medium bg-[var(--text)] text-[var(--bg)] hover:opacity-90`}>
             Got it
           </button>
         </div>

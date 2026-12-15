@@ -7,10 +7,11 @@ import { exportBackup } from '../backup'
 import { ask, tell } from './Dialog'
 import { MenuDivider } from './Menu'
 import { SYNC_ON } from '../sync'
-import { seedProjects } from '../seed'
+import { hasExamples } from '../seed'
+import { setExamples } from './examples'
 import { openWelcome } from './LocalNotice'
 
-/** "···" menu on the dashboard: export and import a JSON backup. */
+/** "···" menu on the dashboard: backups, plus (browser-only build) the example projects toggle and a clear-all. */
 export function DataMenu() {
   const fileRef = useRef<HTMLInputElement>(null)
   const replaceData = useStore((s) => s.replaceData)
@@ -37,17 +38,18 @@ export function DataMenu() {
     if (ok) replaceData(res.data)
   }
 
-  const restoreExamples = async () => {
+  const showingExamples = useStore((s) => hasExamples(s.projects))
+  const hasProjects = useStore((s) => s.projects.length > 0)
+
+  const clearAll = async () => {
     const { projects, settings } = useStore.getState()
-    if (projects.length) {
-      const ok = await ask({
-        title: `Replace your ${projects.length} project${projects.length === 1 ? '' : 's'} with the examples?`,
-        body: 'Everything currently in Punch List will be overwritten, so export first if you want to keep it.',
-        confirmLabel: 'Replace', danger: true,
-      })
-      if (!ok) return
-    }
-    replaceData({ projects: seedProjects(), inProgressWeight: settings.inProgressWeight })
+    if (!projects.length) return
+    const ok = await ask({
+      title: `Delete all ${projects.length} project${projects.length === 1 ? '' : 's'}?`,
+      body: 'You’ll start with an empty Punch List. This can’t be undone, so export first if you want to keep anything.',
+      confirmLabel: 'Delete all', danger: true,
+    })
+    if (ok) replaceData({ projects: [], inProgressWeight: settings.inProgressWeight })
   }
 
   return (
@@ -59,7 +61,10 @@ export function DataMenu() {
           {!SYNC_ON && <>
             <MenuDivider />
             <MenuItem onClick={() => { close(); openWelcome() }}>How Punch List works</MenuItem>
-            <MenuItem onClick={() => { close(); restoreExamples() }}>Load the example projects…</MenuItem>
+            <MenuItem onClick={() => { close(); setExamples(!showingExamples) }}>
+              {showingExamples ? 'Hide example projects' : 'Show example projects'}
+            </MenuItem>
+            {hasProjects && <MenuItem danger onClick={() => { close(); clearAll() }}>Delete all projects…</MenuItem>}
           </>}
         </>}
       </Menu>

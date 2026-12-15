@@ -11,6 +11,8 @@ import { navigate } from '../App'
 import type { DashboardGroup, DashboardSort, Project } from '../types'
 import { ThemeToggle } from './ThemeToggle'
 import { DataMenu } from './DataMenu'
+import { setExamples } from './examples'
+import { SYNC_ON } from '../sync'
 import { SyncStatus } from './SyncStatus'
 import { LocalChip } from './LocalNotice'
 import { Cover } from './Cover'
@@ -287,7 +289,22 @@ export function Dashboard() {
       </div>
 
       {projects.length === 0 ? (
-        <div className="text-center text-[var(--muted)] py-24 border border-dashed border-[var(--line)] rounded-xl">No projects yet. Start one.</div>
+        <div className="enter flex flex-col items-center gap-5 text-center px-6 py-20 sm:py-24 border border-dashed border-[var(--line)] rounded-xl">
+          <div className="flex flex-col gap-1.5 max-w-sm">
+            <h2 className="text-lg font-semibold tracking-tight">No projects yet</h2>
+            <p className="text-sm text-[var(--muted)] leading-relaxed">
+              {SYNC_ON
+                ? 'Start one with New project.'
+                : 'Start one with New project, or load a few real Harbingers releases to see how a board fills in.'}
+            </p>
+          </div>
+          {!SYNC_ON && (
+            <button onClick={() => setExamples(true)}
+              className="hit h-9 px-4 rounded-md text-sm font-medium border border-[var(--line-2)] text-[var(--text)] hover:bg-[var(--hover-2)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
+              Load example projects
+            </button>
+          )}
+        </div>
       ) : (
         <>
           <div className="flex flex-col gap-14">

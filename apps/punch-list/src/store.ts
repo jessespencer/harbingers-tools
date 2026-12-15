@@ -105,7 +105,9 @@ function applyStates(p: Project, targets: { songId: string; columnId: string }[]
 export const useStore = create<State>()(
   persist(
     (set) => ({
-      projects: seedProjects(),
+      // the public build starts empty (the examples are one click away);
+      // the Pi build shows the examples on a brand-new device until it syncs
+      projects: import.meta.env.VITE_SYNC === 'off' ? [] : seedProjects(),
       settings: { inProgressWeight: 0.5, boardStyle: 'clean', theme: 'system' },
 
       createProject: ({ title, artist, type, templateId, songTitles, accent, year }) => {
